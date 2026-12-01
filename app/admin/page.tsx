@@ -392,6 +392,11 @@ export default function AdminPage() {
     const [pendingRookieCount, setPendingRookieCount] = useState(0);
     const [pendingFbCount, setPendingFbCount] = useState(0);
     const [pendingSkillCount, setPendingSkillCount] = useState(0);
+    /** 承認・見送りのあと、スキル・STAGE認定の承認待ち件数を数え直す */
+    const refreshSkillPending = async () => {
+        const cs = await Promise.all(["skill_checks", "skill_claims", "stage_claims"].map((t) => supabase.from(t).select("*", { count: "exact", head: true }).eq("status", "pending")));
+        setPendingSkillCount(cs.reduce((n, c) => n + (c.count ?? 0), 0));
+    };
     const [pendingQuestionCount, setPendingQuestionCount] = useState(0);
     const [pendingMgrTestCount, setPendingMgrTestCount] = useState(0);
     // ===== 人材アーカイブ =====
@@ -2168,7 +2173,7 @@ export default function AdminPage() {
                 {activeTab === "rookie" && <RookieTab />}
                 {activeTab === "fb_requests" && <FbRequestTab />}
                 {activeTab === "career_docs" && <CareerDocTab />}
-                {activeTab === "skill_check" && <SkillCheckTab />}
+                {activeTab === "skill_check" && <SkillCheckTab onChanged={refreshSkillPending} />}
                 {activeTab === "skill_progress" && <SkillProgressTab />}
                 {activeTab === "script_practice" && <ScriptPracticeTab />}
                 {activeTab === "course" && <CourseManageTab />}

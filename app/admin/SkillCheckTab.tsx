@@ -16,6 +16,7 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
   const [comment, setComment] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [loadErr, setLoadErr] = useState<string[]>([]);
+  const [actErr, setActErr] = useState("");
   const [kind, setKind] = useState<"all" | "skill" | "stage">("all");
   const [reeval, setReeval] = useState<{ running: boolean; done: number; total: number; log: string[] }>({ running: false, done: 0, total: 0, log: [] });
 
@@ -79,7 +80,13 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
   async function decide(r: Row, status: "approved" | "rejected") {
     const { data: { user } } = await supabase.auth.getUser();
     const table = r.kind === "check" ? "skill_checks" : r.kind === "claim" ? "skill_claims" : "stage_claims";
-    await supabase.from(table).update({ status, checker_id: user?.id ?? null, comment: comment[r.id] ?? null, decided_at: new Date().toISOString() }).eq("id", r.id);
+    setActErr("");
+    // 更新できたかを必ず確かめる。できていないのに解除や通知だけ進むのを防ぐ
+    const { data: upd, error: updErr } = await supabase.from(table).update({ status, checker_id: user?.id ?? null, comment: comment[r.id] ?? null, decided_at: new Date().toISOString() }).eq("id", r.id).select("id");
+    if (updErr || !upd || upd.length === 0) {
+      setActErr(`${r.user_name} さんの「${r.node_name}」を${status === "approved" ? "承認" : "見送り"}にできませんでした。` + (updErr ? `理由：${updErr.message}` : "理由：この申告を書き換える権限がデータベースにありません。"));
+      return;
+    }
     if (r.kind === "stage") {
       if (status === "approved") {
         await supabase.from("user_stages").upsert({ user_id: r.user_id, stage_id: r.node_id }, { onConflict: "user_id,stage_id" });
@@ -107,6 +114,7 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
     <div>
       <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10, lineHeight: 1.7 }}>スキルの認定と、STAGE（全体MTG参加・見学・実践・初稼働など）の申告を、ここでまとめて承認します。</div>
       {loadErr.length > 0 && <div role="alert" style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, padding: "10px 14px", marginBottom: 12, fontSize: 13, color: "#991b1b" }}>{loadErr.join("・")} を読み込めませんでした。この一覧に出ていない申告があるかもしれません。</div>}
+      {actErr && <div role="alert" style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, padding: "10px 14px", marginBottom: 12, fontSize: 13, color: "#991b1b", lineHeight: 1.7 }}>{actErr}</div>}
       <div style={{ display: "flex", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
         {([["all", "すべて"], ["stage", `STAGE申告 (${pendingOf("stage")})`], ["skill", `スキル (${pendingOf("skill")})`]] as const).map(([k, label]) => (
           <button key={k} onClick={() => setKind(k)} style={{ padding: "5px 12px", borderRadius: 20, border: "1px solid " + (kind === k ? "#1454B8" : "#cbd5e1"), background: kind === k ? "#eaf2ff" : "#fff", color: kind === k ? "#1454B8" : "#475569", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{label}</button>

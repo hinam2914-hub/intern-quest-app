@@ -192,6 +192,7 @@ export default function DashboardHome({ stats, onNavigate, notSubmittedList = []
 
   // 管理アクション（既存の未処理カウントのみ）
   const actions = [
+    { label: "スキル・STAGE申告の承認", n: stats.pendingSkill || 0, key: "skill_check" },
     { label: "申請の承認", n: stats.pendingRequest || 0, key: "requests" },
     { label: "FBリクエストの確認", n: stats.pendingFb || 0, key: "fb_requests" },
     { label: "ショップ申請の確認", n: stats.pendingShop || 0, key: "shop" },
