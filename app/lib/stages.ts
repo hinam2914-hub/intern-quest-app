@@ -64,9 +64,6 @@ export const IP_STAGES: StageDef[] = [
   { id: "ip_ref_work", point: "recruit", order_no: 103, track: "ref", name: "採用した子が稼働", icon: "🌱", label: claim("採用した子が稼働する"), dept: "IP", type: "stage_claim", threshold: 1, claimHint: "誰が、いつ稼働したかを書いてください" },
   { id: "ip_ref_4", point: "recruit", order_no: 104, track: "ref", name: "稼働した子が4解除", icon: "🔓", label: claim("稼働した子が4解除する"), dept: "IP", type: "stage_claim", threshold: 1, claimHint: "誰が、何月に達成したかを書いてください" },
   { id: "ip_ref_7", point: "recruit", order_no: 105, track: "ref", name: "稼働した子が7解除", icon: "🔓", label: claim("稼働した子が7解除する"), dept: "IP", type: "stage_claim", threshold: 1, claimHint: "誰が、何月に達成したかを書いてください" },
-  { id: "ip_hr_watch", point: "recruit", order_no: 106, track: "ref", name: "人事面談見学", icon: "🎤", label: claim("人事面談を見学する"), dept: "IP", type: "stage_claim", threshold: 1, claimHint: "見学した日を書いてください" },
-  { id: "ip_hr_training", point: "recruit", order_no: 107, track: "ref", name: "人事研修実施", icon: "📚", label: claim("人事研修を実施する"), dept: "IP", type: "stage_claim", threshold: 1, claimHint: "実施した日を書いてください" },
-  { id: "ip_hr_member", point: "recruit", order_no: 108, track: "ref", name: "人事メンバーへ", icon: "🏅", label: claim("人事メンバーになる"), dept: "IP", type: "stage_claim", threshold: 1, claimHint: "いつから人事メンバーになったかを書いてください" },
 ];
 /** IPの拠点（地図に置く建物）。SALESエリアの街道の下を、営業配属から順に進む。採用コースは山道の入口 */
 export const IP_POINTS: { key: string; name: string; img: string; x: number; y: number }[] = [
