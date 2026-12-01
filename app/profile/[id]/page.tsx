@@ -366,6 +366,13 @@ export default function ProfilePage() {
                         </div>
                     )}
 
+                    {tab === "achievements" && isMyself && (
+                        <button className="pr-kpi" onClick={() => router.push("/kpi")}>
+                            <img src="/report/icon_rate.webp" alt="" />
+                            <span><b>月次KPIのグラフを見る</b><small>目標の達成率の推移（自分だけに表示されます）</small></span>
+                            <i aria-hidden>›</i>
+                        </button>
+                    )}
                     {tab === "achievements" && (
                         <div className="pr-cols">
                             <section className="pr-box">
@@ -467,6 +474,13 @@ const CSS = `
 .pr-chip.dept{background:#2a4aa6;color:#fff}
 .pr-chip.title{background:#fff6d6;color:#7a5a12;border-color:#e2bf63}
 .pr-chip.edit{background:#fff;color:#17397d;border-color:#7f95d6;cursor:pointer;min-height:32px}
+.pr-kpi{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border-radius:16px;border:2.5px solid #e2bf63;background:linear-gradient(180deg,#fffdf6,#f6ecd4);cursor:pointer;font-family:inherit;text-align:left;color:#17397d;box-shadow:0 4px 10px rgba(31,63,158,.14)}
+.pr-kpi img{width:46px;height:46px;object-fit:contain;flex-shrink:0}
+.pr-kpi span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.pr-kpi b{font-size:15px;font-weight:900}
+.pr-kpi small{font-size:12px;font-weight:700;color:#6b7591}
+.pr-kpi i{font-style:normal;font-size:24px;font-weight:900;color:#b98a1e}
+.pr-kpi:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 .pr-lics{display:flex;gap:10px;flex-wrap:wrap;flex-shrink:0}
 .pr-lic{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:900;white-space:nowrap}
 .pr-lic img{display:block;object-fit:contain}
