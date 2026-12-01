@@ -770,7 +770,8 @@ export default function AdminPage() {
             const { count: fbC } = await supabase.from("fb_requests").select("*", { count: "exact", head: true }).eq("status", "pending");
             const { count: skC1 } = await supabase.from("skill_checks").select("*", { count: "exact", head: true }).eq("status", "pending");
             const { count: skC2 } = await supabase.from("skill_claims").select("*", { count: "exact", head: true }).eq("status", "pending");
-            setPendingSkillCount((skC1 ?? 0) + (skC2 ?? 0));
+            const { count: skC3 } = await supabase.from("stage_claims").select("*", { count: "exact", head: true }).eq("status", "pending");
+            setPendingSkillCount((skC1 ?? 0) + (skC2 ?? 0) + (skC3 ?? 0));
             setPendingFbCount(fbC || 0);
             const { count: questionC } = await supabase.from("questions_box").select("*", { count: "exact", head: true }).is("answered_at", null);
             setPendingQuestionCount(questionC || 0);

@@ -15,6 +15,8 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
   const [filter, setFilter] = useState<"pending" | "done">("pending");
   const [comment, setComment] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [loadErr, setLoadErr] = useState<string[]>([]);
+  const [kind, setKind] = useState<"all" | "skill" | "stage">("all");
   const [reeval, setReeval] = useState<{ running: boolean; done: number; total: number; log: string[] }>({ running: false, done: 0, total: 0, log: [] });
 
   /** 全メンバーを再評価：取れているのに未取得のスキル・STAGE を一括で解除する（告知前などに実行） */
@@ -67,6 +69,7 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
       user_name: pm.get(r.user_id) ?? "?", node_name: nm.get(r.node_id)?.name ?? r.node_id,
       node_icon: nm.get(r.node_id)?.icon ?? null, node_category: nm.get(r.node_id)?.category ?? "",
     });
+    setLoadErr([checks.error && "メンター認定", claims.error && "スキルの自己申告", stageClaims.error && "STAGE申告"].filter(Boolean) as string[]);
     const all = [...(checks.data ?? []).map((r: any) => mk(r, "check")), ...(claims.data ?? []).map((r: any) => mk(r, "claim")), ...(stageClaims.data ?? []).map(mkStage)]
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
     setRows(all); setLoading(false);
@@ -95,11 +98,20 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
     await load(); onChanged?.();
   }
 
-  const shown = rows.filter((r) => (filter === "pending" ? r.status === "pending" : r.status !== "pending"));
+  const inKind = (r: Row) => kind === "all" || (kind === "stage" ? r.kind === "stage" : r.kind !== "stage");
+  const shown = rows.filter((r) => inKind(r) && (filter === "pending" ? r.status === "pending" : r.status !== "pending"));
+  const pendingOf = (k: "skill" | "stage") => rows.filter((r) => r.status === "pending" && (k === "stage" ? r.kind === "stage" : r.kind !== "stage")).length;
   const pendingCount = rows.filter((r) => r.status === "pending").length;
 
   return (
     <div>
+      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10, lineHeight: 1.7 }}>スキルの認定と、STAGE（全体MTG参加・見学・実践・初稼働など）の申告を、ここでまとめて承認します。</div>
+      {loadErr.length > 0 && <div role="alert" style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, padding: "10px 14px", marginBottom: 12, fontSize: 13, color: "#991b1b" }}>{loadErr.join("・")} を読み込めませんでした。この一覧に出ていない申告があるかもしれません。</div>}
+      <div style={{ display: "flex", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
+        {([["all", "すべて"], ["stage", `STAGE申告 (${pendingOf("stage")})`], ["skill", `スキル (${pendingOf("skill")})`]] as const).map(([k, label]) => (
+          <button key={k} onClick={() => setKind(k)} style={{ padding: "5px 12px", borderRadius: 20, border: "1px solid " + (kind === k ? "#1454B8" : "#cbd5e1"), background: kind === k ? "#eaf2ff" : "#fff", color: kind === k ? "#1454B8" : "#475569", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>{label}</button>
+        ))}
+      </div>
       <div style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "center", flexWrap: "wrap" }}>
         {(["pending", "done"] as const).map((f) => (
           <button key={f} onClick={() => setFilter(f)} style={{ padding: "6px 14px", borderRadius: 20, border: "1px solid #cbd5e1", background: filter === f ? "#1e293b" : "#fff", color: filter === f ? "#fff" : "#334155", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
