@@ -52,6 +52,27 @@ async function fetchAllUserIds(table: string, filters: [string, string | boolean
     return rows;
 }
 
+// 任意の列を、1,000行上限を超えて全件取得する（並びを固定して取りこぼし・重複を防ぐ）
+async function fetchAllRows(table: string, cols: string, orderCol: string, filters: [string, string | boolean][] = []): Promise<any[]> {
+    const run = async (ordered: boolean): Promise<any[] | null> => {
+        const rows: any[] = [];
+        for (let from = 0; ; from += 1000) {
+            let q: any = supabase.from(table).select(cols);
+            if (ordered) q = q.order(orderCol, { ascending: true });
+            q = q.range(from, from + 999);
+            for (const [col, val] of filters) q = q.eq(col, val);
+            const { data: chunk, error } = await q;
+            if (error) return null;
+            if (!chunk || chunk.length === 0) break;
+            rows.push(...chunk);
+            if (chunk.length < 1000) break;
+        }
+        return rows;
+    };
+    // 並び替えの列が無いテーブルでも止まらないよう、失敗したら並び替えなしで取り直す
+    return (await run(true)) ?? (await run(false)) ?? [];
+}
+
 /** チームのロゴ（各チームから届いた画像をそのまま使用）。チーム名で決める。ロゴが無いチーム（ドットなど）は従来の色つきアイコン */
 function teamLogo(name: string): string | null {
     const n = (name || "").replace(/\s/g, "");
@@ -289,7 +310,9 @@ export default function RankingPage() {
                 .filter((u) => u.points > 0)
                 .sort((a, b) => b.points - a.points));
             // ===== サンキュー受信数ランキング =====
-            const { data: thanksAllRows } = await supabase.from("thanks").select("to_user_id");
+            // サンキューは1,000件を超えているので、全件を取ってから数える（上限のままだと新しいぶんが数に入らない）
+            const thanksEvery = await fetchAllRows("thanks", "to_user_id, from_user_id", "created_at");
+            const thanksAllRows = thanksEvery;
             const thanksCounts: { [id: string]: number } = {};
             (thanksAllRows || []).forEach((row: any) => { if (row.to_user_id) thanksCounts[row.to_user_id] = (thanksCounts[row.to_user_id] || 0) + 1; });
             const sankyuIds = Object.keys(thanksCounts);
@@ -319,7 +342,7 @@ export default function RankingPage() {
                 })).sort((a, b) => b.points - a.points));
             }
             // ===== サンキュー送信数ランキング =====
-            const { data: thanksSentRows } = await supabase.from("thanks").select("from_user_id");
+            const thanksSentRows = thanksEvery;
             const thanksSentCounts: { [id: string]: number } = {};
             (thanksSentRows || []).forEach((row: any) => { if (row.from_user_id) thanksSentCounts[row.from_user_id] = (thanksSentCounts[row.from_user_id] || 0) + 1; });
             const sankyuSentIds = Object.keys(thanksSentCounts);
@@ -373,7 +396,7 @@ export default function RankingPage() {
                 })).sort((a, b) => b.points - a.points));
             }
             // ===== もらったIPPON数ランキング =====
-            const { data: ipponRows } = await supabase.from("thinking_ippon").select("answer_id");
+            const ipponRows = await fetchAllRows("thinking_ippon", "answer_id", "answer_id");
             const ipponAnswerIds = Array.from(new Set((ipponRows || []).map((r: any) => r.answer_id).filter(Boolean)));
             if (ipponAnswerIds.length > 0) {
                 const { data: ansOwners } = await supabase.from("thinking_answers").select("id, user_id").in("id", ipponAnswerIds);
@@ -421,7 +444,7 @@ export default function RankingPage() {
                 };
             }).filter((u) => u.points > 0).sort((a, b) => b.points - a.points));
             // ===== アドバイス送信数ランキング（承認済みのみ） =====
-            const { data: adviceAllRows } = await supabase.from("advice_logs").select("sender_id").eq("status", "approved");
+            const adviceAllRows = await fetchAllRows("advice_logs", "sender_id", "created_at", [["status", "approved"]]);
             const adviceCounts: { [id: string]: number } = {};
             (adviceAllRows || []).forEach((row: { sender_id: string }) => { if (row.sender_id) adviceCounts[row.sender_id] = (adviceCounts[row.sender_id] || 0) + 1; });
             const adviceIds = Object.keys(adviceCounts);
@@ -459,7 +482,7 @@ export default function RankingPage() {
                 if (row.user_id) salesMonthByUser[row.user_id] = (salesMonthByUser[row.user_id] || 0) + (row.amount || 0);
             });
             // ===== 販売額ランキング（累計） =====
-            const { data: salesTotalRows } = await supabase.from("sales").select("user_id, amount");
+            const salesTotalRows = await fetchAllRows("sales", "user_id, amount", "created_at");
             const salesTotalByUser: { [uid: string]: number } = {};
             (salesTotalRows || []).forEach((row: { user_id: string; amount: number }) => {
                 if (row.user_id) salesTotalByUser[row.user_id] = (salesTotalByUser[row.user_id] || 0) + (row.amount || 0);
