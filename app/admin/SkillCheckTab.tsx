@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { STAGES, evaluateStages } from "../lib/stages";
+import { CA_NAME } from "../skill-board/extras";
 import { evaluateUser, syncUnlocks } from "../lib/skills";
 
 type Row = {
@@ -62,7 +63,7 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
     const mkStage = (r: any): Row => { const st = STAGES.find((x) => x.id === r.stage_id); return ({
       id: r.id, kind: "stage", user_id: r.user_id, node_id: r.stage_id, status: r.status, description: r.description, url: r.url,
       comment: r.comment, created_at: r.created_at, decided_at: r.decided_at,
-      user_name: pm.get(r.user_id) ?? "?", node_name: st?.name ?? r.stage_id, node_icon: st?.icon ?? "🏁", node_category: "stage",
+      user_name: pm.get(r.user_id) ?? "?", node_name: st?.name ?? CA_NAME[r.stage_id] ?? r.stage_id, node_icon: st?.icon ?? "🏁", node_category: "stage",
     }); };
     const mk = (r: any, kind: "check" | "claim"): Row => ({
       id: r.id, kind, user_id: r.user_id, node_id: r.node_id, status: r.status, description: r.description, url: r.url,

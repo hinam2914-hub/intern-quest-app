@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { questMission, type EvalResult, type NodeState, type JobState, type Focus, type Reco } from "../lib/skills";
 import { WORLD_W, WORLD_H, START, NODE_POS, JOB_POS, AREAS, AREA_COLOR, ROADS, JOURNEY_POS, pt, curve, type Pt } from "./world";
+import { EXTRA_DEFS, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
 import { IP_POINTS, type StageState } from "../lib/stages";
 import AvatarLayered from "../components/AvatarLayered";
 import type { AvatarConfig } from "../lib/avatar/catalog";
@@ -75,7 +76,9 @@ function useTerrainImages(): Record<string, boolean> {
   return ok;
 }
 
-export default function SkillWorld({ res, avatarId, layered, selectedId, onSelect, focusTo, focus, locNodeId, walk, onWalkEnd, recos, title, camCmd, onAreaTap, onCamMode, hud, stages, onStageTap, journey, journeySel, onJourneyTap, stagePoints, onStagePointTap }: {
+export default function SkillWorld({ extras, res, avatarId, layered, selectedId, onSelect, focusTo, focus, locNodeId, walk, onWalkEnd, recos, title, camCmd, onAreaTap, onCamMode, hud, stages, onStageTap, journey, journeySel, onJourneyTap, stagePoints, onStagePointTap }: {
+  /** やることのマス（学習・チャレンジ・練習）と CAへの道。渡されたときだけ描く */
+  extras?: { st: Record<string, ExtraState>; ca: Record<string, CaStatus>; onSpot: (id: string) => void; onCa: () => void };
   stagePoints?: StagePoint[]; onStagePointTap?: (key: string) => void;
   /** 冒険マップの7STEP（START→SALES の道沿い） */
   journey?: JourneyMark[]; journeySel?: number | null; onJourneyTap?: (no: number) => void;
@@ -652,6 +655,53 @@ export default function SkillWorld({ res, avatarId, layered, selectedId, onSelec
             </div>
           );
         })}
+
+        {/* ---------- やることのマス（広場）と CAへの道 ---------- */}
+        {extras && (() => {
+          const tap = (fn: () => void) => (e: React.MouseEvent) => { e.stopPropagation(); if (drag.current?.moved) return; nodeClicked.current = true; fn(); };
+          const caDone = CA_LEVELS.filter((l) => extras.ca[l.id] === "done").length;
+          const gateOk = extras.ca[CA_GATE.id] === "done";
+          const caNext = gateOk ? CA_LEVELS.find((l) => extras.ca[l.id] !== "done") : null;
+          const plate: React.CSSProperties = { position: "absolute", transform: "translate(-50%,-50%)", background: "linear-gradient(180deg,#fff,#eef6ff)", border: "2.5px solid #D9A441", color: "#102F70", fontWeight: 900, borderRadius: 999, padding: "4px 14px", whiteSpace: "nowrap", boxShadow: "0 4px 0 rgba(16,47,112,.25)", fontSize: 14, zIndex: 11 };
+          const label: React.CSSProperties = { fontSize: 9.5, fontWeight: 800, lineHeight: 1.2, color: "#102F70", background: "rgba(255,255,255,.95)", borderRadius: 7, padding: "2px 5px", textAlign: "center", boxShadow: "0 1px 4px rgba(16,47,112,.2)" };
+          // 印（絵）の上に、状態の小さなしるしを重ねる
+          const badge = (st: string, text?: string) => st === "done" ? <i style={{ position: "absolute", right: -3, top: -3, width: 16, height: 16, borderRadius: "50%", background: "#1F9D6B", border: "2px solid #fff", display: "grid", placeItems: "center" }}><b style={{ width: 4, height: 8, borderRight: "2.5px solid #fff", borderBottom: "2.5px solid #fff", transform: "rotate(45deg) translate(-1px,-1px)" }} /></i>
+            : text ? <i style={{ position: "absolute", right: -5, top: -5, minWidth: 17, height: 17, borderRadius: 999, background: st === "pending" ? "#1454B8" : "#7A5AD9", border: "2px solid #fff", color: "#fff", fontSize: 9.5, fontWeight: 900, fontStyle: "normal", display: "grid", placeItems: "center", padding: "0 3px" }}>{text}</i> : null;
+          return (
+            <>
+              {/* 絵：広場の地面、CAへの道の地面（どちらも草原の上に重ねる） */}
+              <img src="/world/sw2/plaza.webp" alt="" draggable={false} style={{ position: "absolute", left: PLAZA_BOX.x, top: PLAZA_BOX.y, width: PLAZA_BOX.w, zIndex: 4, pointerEvents: "none" }} />
+              <img src="/world/sw2/land_ca.webp" alt="" draggable={false} style={{ position: "absolute", left: CA_LAND.x, top: CA_LAND.y, width: CA_LAND.w, zIndex: 4, pointerEvents: "none" }} />
+              <img src="/world/sw2/ca_tower.webp" alt="キャリアアドバイザーの塔" draggable={false} style={{ position: "absolute", left: CA_TOWER.x - 120, top: CA_TOWER.y - 205, width: 240, zIndex: 7, pointerEvents: "none", filter: "drop-shadow(0 10px 10px rgba(16,47,112,.25))" }} />
+              <div onClick={tap(extras.onCa)} style={{ position: "absolute", left: CA_GATE_POS.x - 62, top: CA_GATE_POS.y - 112, width: 124, zIndex: 9, cursor: "pointer", textAlign: "center" }}>
+                <img src="/world/sw2/gate_3.webp" alt="" draggable={false} style={{ width: "100%", filter: gateOk ? "none" : "grayscale(.55) brightness(1.05)" }} />
+                <div style={{ ...label, display: "inline-block", marginTop: -8, fontSize: 10.5, border: "2px solid #D9A441", borderRadius: 999, padding: "2px 9px", whiteSpace: "nowrap", color: gateOk ? "#8a5a00" : "#102F70", background: gateOk ? "#fff3d1" : "#fff" }}>{gateOk ? "内定：承認ずみ" : extras.ca[CA_GATE.id] === "pending" ? "内定：承認待ち" : "入口：内定が出たら"}</div>
+              </div>
+              {CA_LEVELS.map((l) => { const st = extras.ca[l.id] ?? "todo"; const now = caNext?.id === l.id; const dim = st === "todo" && !now; return (
+                <div key={l.id} onClick={tap(extras.onCa)} style={{ position: "absolute", left: l.pos.x - 46, top: l.pos.y - 22, width: 92, zIndex: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+                  <div style={{ position: "relative", width: 40, height: 41, filter: now ? "drop-shadow(0 0 7px rgba(122,90,217,.95))" : "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }}>
+                    <img src="/world/sw2/token_ca.webp" alt="" draggable={false} style={{ width: "100%", opacity: dim ? 0.6 : 1, filter: dim ? "grayscale(.7)" : "none" }} />
+                    {badge(st, String(l.lv))}
+                  </div>
+                  <div style={{ ...label, whiteSpace: "nowrap" }}>{l.title}</div>
+                </div>
+              ); })}
+              <div onClick={tap(extras.onCa)} style={{ ...plate, left: CA_SIGN.x, top: CA_SIGN.y, cursor: "pointer" }}>CAへの道 <span style={{ color: "#7A5AD9" }}>{caDone} / 12</span></div>
+
+              {/* 広場の看板とマス */}
+              <div style={{ ...plate, left: PLAZA_SIGN.x, top: PLAZA_SIGN.y, pointerEvents: "none", fontSize: 12.5 }}>学びとチャレンジの広場</div>
+              {EXTRA_DEFS.map((d) => { const x = extras.st[d.id]; const st = x?.state ?? "soon"; const dim = st === "soon"; return (
+                <div key={d.id} onClick={tap(() => extras.onSpot(d.id))} style={{ position: "absolute", left: d.x - 34, top: d.y - 19, width: 68, zIndex: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+                  <div style={{ position: "relative", width: 32, height: 33, filter: "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }}>
+                    <img src={`/world/sw2/token_${d.kind}.webp`} alt="" draggable={false} style={{ width: "100%", opacity: dim ? 0.6 : 1, filter: dim ? "grayscale(.7)" : "none" }} />
+                    {badge(st, st === "doing" && x?.total ? `${x.done}/${x.total}` : undefined)}
+                  </div>
+                  <div style={{ ...label, fontSize: 8.5, maxWidth: 68 }}>{d.title}</div>
+                </div>
+              ); })}
+            </>
+          );
+        })()}
 
         {/* ---------- アバター ---------- */}
         <div style={{ position: "absolute", left: avatarAt.x - 64 - 74, top: avatarAt.y - 150, width: 128, zIndex: 30, pointerEvents: "none" }}>

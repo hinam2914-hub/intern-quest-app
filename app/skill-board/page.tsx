@@ -7,6 +7,8 @@ import { supabase } from "../lib/supabase";
 import TutorialMark from "../components/TutorialMark";
 import { evaluateUser, syncUnlocks, requestCheck, getFocus, focusOp, nextQuestCandidates, questMission, ruleRecommendations, getMentorRecommendations, type EvalResult, type NodeState, type Focus, type Reco } from "../lib/skills";
 import SkillWorld, { type Walk } from "./SkillWorld";
+import { EXTRA_DEFS, CA_LEVELS, CA_GATE, CA_CENTER, loadExtras, type ExtrasResult } from "./extras";
+import { SpotPanel, CaPanel } from "./ExtraPanel";
 import DetailPanel from "./DetailPanel";
 import { AREAS, NODE_POS, START, AREA_COLOR, type Pt } from "./world";
 import type { CamCmd } from "./camera";
@@ -39,6 +41,10 @@ export default function SkillBoardPage() {
   const [questOpen, setQuestOpen] = useState(false);
   const [stageRes, setStageRes] = useState<StageResult | null>(null);
   const [stageOpen, setStageOpen] = useState(false);
+  // やることのマス（学習・チャレンジ・練習）と CAへの道
+  const [extras, setExtras] = useState<ExtrasResult | null>(null);
+  const [spotSel, setSpotSel] = useState<string | null>(null);
+  const [caOpen, setCaOpen] = useState(false);
   const [stageFocus, setStageFocus] = useState<string | null>(null);   // STAGEパネルで最初に見せる拠点
   const locRef = useRef<string | null>(null);
   // 冒険マップ（7STEP）。地図の「はじまりの道」に並べ、タップで申請カードを開く
@@ -82,6 +88,7 @@ export default function SkillBoardPage() {
     // STAGE（キャリアの階段）
     try {
       const st = await evaluateStages(supabase, user.id); setStageRes(st);
+      loadExtras(supabase, user.id).then(setExtras).catch(() => {});
       if (st.newCleared.length && !initial) setCelebrate((q) => [...q, ...st.newCleared.map((x) => ({ title: x.name, sub: "STAGE CLEAR", icon: x.icon, key: true }))]);
       else if (st.newCleared.length && initial) {
         // 初回ロード時に新規クリアがあれば演出（過去分の一括付与は演出なし：3件以上は静かに）
@@ -193,7 +200,7 @@ export default function SkillBoardPage() {
   return (
     <div style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
       <TutorialMark id="skill" />
-      <SkillWorld res={res} avatarId={avatarId} layered={layered} selectedId={sel?.id ?? null} onSelect={(n) => { if (n) setJrSel(null); setSel(n); }} focusTo={focusTo} focus={focus} locNodeId={locId} walk={walk} onWalkEnd={onWalkEnd} recos={recos} title={title} camCmd={camCmd} stages={stageRes?.stages} onStageTap={() => setStageOpen(true)} onAreaTap={(k) => setNavArea(k)} onCamMode={(m, a) => { if (m === "area" && a) setNavArea(a); }} journey={jr.loading ? undefined : jr.steps.map((s) => ({ no: s.no, displayNo: s.displayNo ?? s.no, img: s.img, title: s.title, state: jr.stateOf(s.no) }))} journeySel={jrSel} onJourneyTap={(no) => { setSel(null); setStageOpen(false); setJrSel(no); }}
+      <SkillWorld extras={extras ? { st: extras.spots, ca: extras.ca, onSpot: (id) => { setSel(null); setJrSel(null); setStageOpen(false); setCaOpen(false); setSpotSel(id); }, onCa: () => { setSel(null); setJrSel(null); setStageOpen(false); setSpotSel(null); setCaOpen(true); } } : undefined} res={res} avatarId={avatarId} layered={layered} selectedId={sel?.id ?? null} onSelect={(n) => { if (n) setJrSel(null); setSel(n); }} focusTo={focusTo} focus={focus} locNodeId={locId} walk={walk} onWalkEnd={onWalkEnd} recos={recos} title={title} camCmd={camCmd} stages={stageRes?.stages} onStageTap={() => setStageOpen(true)} onAreaTap={(k) => setNavArea(k)} onCamMode={(m, a) => { if (m === "area" && a) setNavArea(a); }} journey={jr.loading ? undefined : jr.steps.map((s) => ({ no: s.no, displayNo: s.displayNo ?? s.no, img: s.img, title: s.title, state: jr.stateOf(s.no) }))} journeySel={jrSel} onJourneyTap={(no) => { setSel(null); setStageOpen(false); setJrSel(no); }}
         stagePoints={stageRes?.dept === "IP" ? IP_POINTS.map((q) => { const ss = stageRes.stages.filter((x) => x.point === q.key); return { ...q, done: ss.filter((x) => x.cleared).length, total: ss.length, cur: ss.some((x) => x.id === stageRes.current?.id || x.id === stageRes.currentRef?.id) }; }) : undefined}
         onStagePointTap={(k) => { setSel(null); setJrSel(null); setStageFocus(k); setStageOpen(true); }} />
 
@@ -233,6 +240,7 @@ export default function SkillBoardPage() {
           <button onClick={() => router.back()} style={{ pointerEvents: "auto", border: "2px solid #fff", background: "linear-gradient(180deg,#fff,#eef6ff)", borderRadius: 999, padding: "9px 14px", fontWeight: 900, fontSize: 13, color: "#1e3a5f", cursor: "pointer", boxShadow: "0 4px 12px rgba(30,58,95,.18)" }}>← 戻る</button>
           <div style={{ background: "linear-gradient(180deg,#fff,#eef6ff)", border: "2px solid #fff", borderRadius: 999, padding: "9px 16px", fontWeight: 900, fontSize: 13, color: "#1e3a5f", boxShadow: "0 4px 12px rgba(30,58,95,.18)", whiteSpace: "nowrap" }}>🌱 SKILL WORLD <span style={{ color: "#8b5cf6", marginLeft: 6 }}>{total} / {res.nodes.length}</span></div>
           {!jr.loading && <button onClick={() => goJourney(true)} style={{ pointerEvents: "auto", border: "2px solid #16a34a", background: "linear-gradient(180deg,#fff,#dcfce7)", borderRadius: 999, padding: "9px 14px", fontWeight: 900, fontSize: 13, color: "#166534", cursor: "pointer", boxShadow: "0 4px 12px rgba(22,101,52,.2)", whiteSpace: "nowrap" }}>🗺️ 冒険マップ <span style={{ marginLeft: 4 }}>{jr.doneCount} / {jr.steps.length}</span></button>}
+          {extras && <button onClick={() => { setNavArea(null); setCamCmd({ key: Date.now(), mode: "quest", target: CA_CENTER }); setSel(null); setSpotSel(null); setCaOpen(true); }} style={{ pointerEvents: "auto", border: "2px solid #7A5AD9", background: "linear-gradient(180deg,#fff,#efeaff)", borderRadius: 999, padding: "9px 14px", fontWeight: 900, fontSize: 13, color: "#4b32a8", cursor: "pointer", boxShadow: "0 4px 12px rgba(75,50,168,.2)", whiteSpace: "nowrap" }}>CAへの道 <span style={{ marginLeft: 4 }}>{CA_LEVELS.filter((l) => extras.ca[l.id] === "done").length} / 12</span></button>}
           <div style={{ flex: 1 }} />
           {stageRes && (
             <button onClick={() => setStageOpen(true)} style={{ pointerEvents: "auto", border: "2px solid #fbbf24", background: "linear-gradient(180deg,#fff,#fff7ed)", borderRadius: 16, padding: "7px 12px", textAlign: "left", cursor: "pointer", boxShadow: "0 4px 12px rgba(180,120,0,.2)", maxWidth: 240 }}>
@@ -284,6 +292,17 @@ export default function SkillBoardPage() {
       {stageOpen && stageRes && <StagePanel key={stageFocus ?? "all"} focusPoint={stageFocus} res={stageRes} isMobile={isMobile} onClose={() => { setStageOpen(false); setStageFocus(null); }} onClaim={onStageClaim} />}
       {sel && <DetailPanel node={sel} jobs={res.jobs} isMobile={isMobile} onClose={() => setSel(null)} onRequestCheck={onRequestCheck} onClaim={onClaim} focusState={focusState} nextNode={nextNode} prevNode={prevNode} recos={recos} onChallenge={async (n) => { await onChallenge(n); setSel(null); }} onPromote={async (n) => { await onPromote(n); setSel(null); }} onRemoveFocus={async (n) => { await onRemoveFocus(n); setSel(null); }} />}
 
+      {spotSel && extras && (() => { const d = EXTRA_DEFS.find((x) => x.id === spotSel); return d ? <SpotPanel def={d} st={extras.spots[d.id]} onClose={() => setSpotSel(null)} onGo={(h) => router.push(h)} /> : null; })()}
+      {caOpen && extras && <CaPanel ca={extras.ca} comment={extras.caComment} onClose={() => setCaOpen(false)} onClaim={async (id, text, url) => {
+        if (!uid) return "ログインし直してください。";
+        // 入口（内定）→ Lv.01 → … の順にだけ申告できる
+        const order = [CA_GATE.id, ...CA_LEVELS.map((l) => l.id)]; const i = order.indexOf(id);
+        if (i < 0 || order.slice(0, i).some((x) => extras.ca[x] !== "done") || extras.ca[id] !== "todo") return "この段階はまだ申告できません。";
+        const { error } = await supabase.from("stage_claims").insert({ user_id: uid, stage_id: id, description: text.trim(), url: url.trim() || null });
+        if (error) return "申告を送れませんでした。時間をおいてもう一度お試しください。";
+        setExtras(await loadExtras(supabase, uid));
+        return null;
+      }} />}
       {/* 冒険マップのSTEP詳細（申請カード） */}
       {jrSel !== null && (() => {
         const idx = jr.steps.findIndex((s) => s.no === jrSel); const step = jr.steps[idx]; if (!step) return null;
