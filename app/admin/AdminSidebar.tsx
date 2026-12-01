@@ -51,6 +51,7 @@ const GROUPS: Group[] = [
             { key: "rookie", label: "一人前チャレンジ", badge: "pendingRookie" },
             { key: "fb_requests", label: "FBリクエスト" },
             { key: "skill_check", label: "スキル認定", badge: "pendingSkill" },
+            { key: "skill_progress", label: "スキル進捗（全員）" },
             { key: "journey", label: "冒険マップ進捗", badge: "pendingJourney" },
             { key: "script_practice", label: "スクリプト練習" },
             { key: "roadmap", label: "ロードマップ" },
