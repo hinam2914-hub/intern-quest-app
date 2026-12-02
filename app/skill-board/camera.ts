@@ -1,5 +1,5 @@
 // SKILL WORLD カメラ制御（表示専用）。WORLD / AREA / QUEST の3段階とトゥイーン
-import { WORLD_W, WORLD_H, NODE_POS, type Pt } from "./world";
+import { WORLD_W, WORLD_H, WORLD_TOP, NODE_POS, type Pt } from "./world";
 
 export type Cam = { x: number; y: number; s: number };
 export type Box = { x: number; y: number; w: number; h: number };
@@ -13,7 +13,12 @@ export const AREA_BOX: Record<string, Box> = {
   think: { x: 270, y: 590, w: 970, h: 350 },
   mgmt: { x: 1150, y: 230, w: 910, h: 470 },
   ai: { x: 200, y: 130, w: 900, h: 290 },
-  world: { x: 0, y: 0, w: WORLD_W, h: WORLD_H },
+  world: { x: 0, y: WORLD_TOP, w: WORLD_W, h: WORLD_H },
+  // 東に足した土地（座標は extras.ts の絵の位置に合わせる）
+  plaza: { x: 2040, y: 360, w: 880, h: 1000 },
+  academy: { x: 2040, y: -190, w: 840, h: 600 },
+  life: { x: 1930, y: 1330, w: 1060, h: 760 },
+  ca: { x: 2830, y: 120, w: 690, h: 1200 },
 };
 
 /** スマホ AREA VIEW 用：6スキルの並びに合わせた狭い範囲（建物を大きく見せる） */
@@ -51,7 +56,9 @@ export function clampCam(c: Cam, vp: Viewport, slack: { x: number; y: number } =
   // slack: ワールドの端を画面内まで寄せられる余裕（スマホで下側のエリアを中央に置くため）
   const lo = (size: number, view: number, sl: number) => (size + sl <= view ? [0, view - size] : [view - size - sl, sl]);
   const [xmin, xmax] = lo(ww, vp.w, slack.x), [ymin, ymax] = lo(wh, vp.h, slack.y);
-  return { s: c.s, x: Math.min(xmax, Math.max(xmin, c.x)), y: Math.min(ymax, Math.max(ymin, c.y)) };
+  // 地図の上の端は WORLD_TOP（マイナス）なので、縦はそのぶんずらして計算する
+  const oy = WORLD_TOP * c.s;
+  return { s: c.s, x: Math.min(xmax, Math.max(xmin, c.x)), y: Math.min(ymax, Math.max(ymin, c.y + oy)) - oy };
 }
 export const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 /** from→to を ms かけて補間（scale は対数補間で自然に）。cancel 関数を返す */

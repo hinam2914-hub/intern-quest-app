@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { questMission, type EvalResult, type NodeState, type JobState, type Focus, type Reco } from "../lib/skills";
-import { WORLD_W, WORLD_H, START, NODE_POS, JOB_POS, AREAS, AREA_COLOR, ROADS, JOURNEY_POS, pt, curve, type Pt } from "./world";
-import { EXTRA_DEFS, DECOS, LINK_PATH, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
+import { WORLD_W, WORLD_H, WORLD_TOP, START, NODE_POS, JOB_POS, AREAS, AREA_COLOR, ROADS, JOURNEY_POS, pt, curve, type Pt } from "./world";
+import { EXTRA_DEFS, DECOS, LINK_PATH, ACADEMY_LAND, ACADEMY_DOOR, ACADEMY_SIGN, LIFE_LAND, LIFE_FACS, LIFE_SIGN, NS_ROADS, type MapExtra, type LifeKey, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
 import { IP_POINTS, type StageState } from "../lib/stages";
 import AvatarLayered from "../components/AvatarLayered";
 import type { AvatarConfig } from "../lib/avatar/catalog";
@@ -63,8 +63,13 @@ function treeSeeds(): { x: number; y: number; k: number; s: number }[] {
 /** 地形の塗り（CSS clip-path ＋ background-image）。SVG <pattern> は iOS Safari で黒くなるため使わない */
 function Fill({ d, dy = 0, img, size, pos, color, mask, opacity }: { d: string; dy?: number; img?: string; size?: number | string; pos?: string; color?: string; mask?: string; opacity?: number }) {
   const bg = [img ? `url(${img})` : "", color ?? ""].filter(Boolean).join(",");
-  const clip = `path("${d}")`;
-  return <div style={{ position: "absolute", left: 0, top: dy, width: WORLD_W, height: WORLD_H, clipPath: clip, WebkitClipPath: clip, backgroundImage: bg || undefined, backgroundSize: img ? `${typeof size === "number" ? `${size}px ${size}px` : size}, auto` : undefined, backgroundPosition: pos, backgroundRepeat: "repeat", opacity, WebkitMaskImage: mask, maskImage: mask, pointerEvents: "none" }} />;
+  // 地図の上の端は WORLD_TOP（マイナス）。塗りの箱をそこから始めるので、形と模様の位置を同じぶんだけ下げて、見た目の位置を変えない
+  const up = -WORLD_TOP;
+  const clip = `path("${d.replace(/(-?\d+(?:\.\d+)?)[ ,]+(-?\d+(?:\.\d+)?)/g, (_m, x, y) => `${x} ${(Number(y) + up).toFixed(1)}`)}")`;
+  const m = pos ? /^(\S+) (-?\d+(?:\.\d+)?)px$/.exec(pos) : null;
+  const bgPos = m ? `${m[1]} ${Number(m[2]) + up}px` : pos;
+  const mk = mask?.replace(/ at (-?\d+(?:\.\d+)?)px (-?\d+(?:\.\d+)?)px/, (_m, x, y) => ` at ${x}px ${Number(y) + up}px`);
+  return <div style={{ position: "absolute", left: 0, top: dy + WORLD_TOP, width: WORLD_W, height: WORLD_H, clipPath: clip, WebkitClipPath: clip, backgroundImage: bg || undefined, backgroundSize: img ? `${typeof size === "number" ? `${size}px ${size}px` : size}, auto` : undefined, backgroundPosition: bgPos, backgroundRepeat: "repeat", opacity, WebkitMaskImage: mk, maskImage: mk, pointerEvents: "none" }} />;
 }
 
 /** 地形タイル画像のうち実在するもの（未配置なら SVG グラデにフォールバック） */
@@ -78,7 +83,7 @@ function useTerrainImages(): Record<string, boolean> {
 
 export default function SkillWorld({ extras, res, avatarId, layered, selectedId, onSelect, focusTo, focus, locNodeId, walk, onWalkEnd, recos, title, camCmd, onAreaTap, onCamMode, hud, stages, onStageTap, journey, journeySel, onJourneyTap, stagePoints, onStagePointTap }: {
   /** やることのマス（学習・チャレンジ・練習）と CAへの道。渡されたときだけ描く */
-  extras?: { st: Record<string, ExtraState>; ca: Record<string, CaStatus>; onSpot: (id: string) => void; onCa: () => void };
+  extras?: { st: Record<string, ExtraState>; ca: Record<string, CaStatus>; onSpot: (id: string) => void; onCa: () => void; map?: MapExtra | null; onLife?: (k: LifeKey) => void; onAcademy?: () => void };
   stagePoints?: StagePoint[]; onStagePointTap?: (key: string) => void;
   /** 冒険マップの7STEP（START→SALES の道沿い） */
   journey?: JourneyMark[]; journeySel?: number | null; onJourneyTap?: (no: number) => void;
@@ -153,7 +158,8 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
   function worldCam(): Cam { return fitBox(AREA_BOX.world, vp, ins, 0.92, minS); }
   function goWorld() { setMode("world", null); animateTo(worldCam(), 650); }
   function areaCam(k: string): Cam {
-    if (!isMobile) return fitBox(AREA_BOX[k], vp, ins, 0.94, minS);
+    // 東に足した土地（広場・アカデミー・未知への冒険・CA）は、スマホでも土地全体が入る倍率で見せる
+    if (!isMobile || !AREA_FOCUS[k]) return fitBox(AREA_BOX[k], vp, ins, 0.94, minS);
     // スマホ：選択エリアを主役に。高さ基準で倍率を決め（0.85〜1.0）、横はエリア内の目的地→現在地→中央に寄せる
     const box = AREA_FOCUS[k] ?? AREA_BOX[k];
     const uh = Math.max(80, vp.h - ins.top - ins.bottom);
@@ -313,7 +319,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
       <div style={{ position: "absolute", left: 0, top: 0, width: WORLD_W, height: WORLD_H, transform: `translate(${cam.x}px,${cam.y}px) scale(${cam.s})`, transformOrigin: "0 0", willChange: "transform", zIndex: 1 }}>
 
         {/* ---------- 遠景 SVG（山・大陸の影） ---------- */}
-        <svg width={WORLD_W} height={WORLD_H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+        <svg width={WORLD_W} height={WORLD_H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", overflow: "visible" }}>
           <defs>
             <linearGradient id="mtA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#dbe9f5" /><stop offset="1" stopColor="#a9c6e0" /></linearGradient>
             <filter id="softA"><feGaussianBlur stdDeviation="6" /></filter>
@@ -354,7 +360,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
         <div style={{ position: "absolute", left: 810, top: 818, width: 240, height: 104, borderRadius: "50%", backgroundImage: `url(${TERRAIN_IMG.water}), radial-gradient(ellipse at 50% 35%, #d8f1ff, #5fb0f0)`, backgroundSize: "220px 220px, auto", boxShadow: "inset 0 0 0 3px rgba(255,255,255,.8)", pointerEvents: "none" }} />
 
         {/* ---------- 地形 SVG（縁・水・道・装飾） ---------- */}
-        <svg width={WORLD_W} height={WORLD_H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+        <svg width={WORLD_W} height={WORLD_H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none", overflow: "visible" }}>
           <defs>
             <radialGradient id="grass" cx="45%" cy="35%" r="75%"><stop offset="0" stopColor="#c9f3a8" /><stop offset=".6" stopColor="#8fd47a" /><stop offset="1" stopColor="#5fb56a" /></radialGradient>
             <linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9c7b55" /><stop offset="1" stopColor="#4a3626" /></linearGradient>
@@ -671,6 +677,25 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
             <>
               {/* 絵：広場の地面、CAへの道の地面（どちらも草原の上に重ねる） */}
               <img src="/world/sw2/plaza.webp" alt="" draggable={false} style={{ position: "absolute", left: PLAZA_BOX.x, top: PLAZA_BOX.y, width: PLAZA_BOX.w, zIndex: 4, pointerEvents: "none" }} />
+              {/* 絵：王立アカデミー（北）と 未知への冒険（南）。短い南北の道は土地の絵の下に敷く */}
+              {NS_ROADS.map((r, i) => <img key={i} src="/world/sw2/road_ns.webp" alt="" draggable={false} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, zIndex: 3, pointerEvents: "none" }} />)}
+              <img src="/world/sw2/academy_land.webp" alt="" draggable={false} style={{ position: "absolute", left: ACADEMY_LAND.x, top: ACADEMY_LAND.y, width: ACADEMY_LAND.w, zIndex: 4, pointerEvents: "none" }} />
+              <img src="/world/sw2/life_land.webp" alt="" draggable={false} style={{ position: "absolute", left: LIFE_LAND.x, top: LIFE_LAND.y, width: LIFE_LAND.w, zIndex: 4, pointerEvents: "none" }} />
+              {extras.onAcademy && <>
+                <div onClick={tap(extras.onAcademy)} aria-label="王立アカデミー" role="button" style={{ position: "absolute", left: ACADEMY_DOOR.x - 190, top: ACADEMY_DOOR.y - 170, width: 380, height: 250, zIndex: 9, cursor: "pointer" }} />
+                <div onClick={tap(extras.onAcademy)} style={{ ...plate, left: ACADEMY_SIGN.x, top: ACADEMY_SIGN.y, cursor: "pointer", fontSize: 15 }}>王立アカデミー{extras.map ? <span style={{ color: "#1454B8", marginLeft: 6 }}>研修 {extras.map.academy.length}</span> : null}</div>
+              </>}
+              <div style={{ ...plate, left: LIFE_SIGN.x, top: LIFE_SIGN.y, pointerEvents: "none", fontSize: 15 }}>未知への冒険</div>
+              {LIFE_FACS.map((f) => { const ls = extras.map?.life[f.key]; const h = f.w * 0.74; return (
+                <div key={f.key} onClick={extras.onLife ? tap(() => extras.onLife!(f.key)) : undefined} style={{ position: "absolute", left: f.pos.x - f.w / 2, top: f.pos.y - h * 0.72, width: f.w, zIndex: 9, cursor: "pointer", textAlign: "center" }}>
+                  <img src={`/world/sw2/${f.img}.webp`} alt="" draggable={false} style={{ width: "100%", display: "block", filter: "drop-shadow(0 6px 5px rgba(16,47,112,.22))" }} />
+                  <div style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: -12, background: "linear-gradient(180deg,#fff,#eef6ff)", border: "2px solid #D9A441", borderRadius: 999, padding: "2px 10px 2px 3px", boxShadow: "0 3px 0 rgba(16,47,112,.22)", whiteSpace: "nowrap", position: "relative" }}>
+                    <img src={`/world/sw2/emblem_life_${f.key}.webp`} alt="" draggable={false} style={{ width: 26, height: 26 }} />
+                    <span style={{ fontSize: 11.5, fontWeight: 900, color: "#102F70" }}>{f.name}</span>
+                    {ls && <span style={{ fontSize: 11, fontWeight: 900, color: ls.done > 0 ? "#8a5a00" : "#5b6b8c" }}>{ls.done} / {ls.items.length}</span>}
+                  </div>
+                </div>
+              ); })}
               {/* 絵：つなぎの道と草原の飾り */}
               <img src="/world/sw2/path_link.webp" alt="" draggable={false} style={{ position: "absolute", left: LINK_PATH.x, top: LINK_PATH.y, width: LINK_PATH.w, zIndex: 5, pointerEvents: "none", transform: LINK_PATH.flip ? "scaleX(-1)" : undefined }} />
               {DECOS.map((d) => <img key={d.f} src={`/world/sw2/${d.f}.webp`} alt="" draggable={false} style={{ position: "absolute", left: d.x, top: d.y, width: d.w, zIndex: 5, pointerEvents: "none" }} />)}
@@ -692,7 +717,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
               <div onClick={tap(extras.onCa)} style={{ ...plate, left: CA_SIGN.x, top: CA_SIGN.y, cursor: "pointer" }}>CAへの道 <span style={{ color: "#7A5AD9" }}>{caDone} / 12</span></div>
 
               {/* 広場の看板とマス */}
-              <div style={{ ...plate, left: PLAZA_SIGN.x, top: PLAZA_SIGN.y, pointerEvents: "none", fontSize: 15 }}>学びとチャレンジの広場</div>
+              <div style={{ ...plate, left: PLAZA_SIGN.x, top: PLAZA_SIGN.y, pointerEvents: "none", fontSize: 15 }}>学びの広場</div>
               {EXTRA_DEFS.map((d) => { const x = extras.st[d.id]; const st = x?.state ?? "soon"; const dim = st === "soon"; return (
                 <div key={d.id} onClick={tap(() => extras.onSpot(d.id))} style={{ position: "absolute", left: d.x - 42, top: d.y - 23, width: 84, zIndex: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
                   <div style={{ position: "relative", width: 40, height: 41, filter: "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }}>

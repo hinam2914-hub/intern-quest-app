@@ -1,10 +1,10 @@
 "use client";
 // 「やることのマス」と「CAへの道」の詳細パネル。
 import { useState } from "react";
-import { CA_LEVELS, CA_GATE, type CaStatus, type ExtraDef, type ExtraState } from "./extras";
+import { CA_LEVELS, CA_GATE, LIFE_FACS, type CaStatus, type ExtraDef, type ExtraState, type LifeKey, type LifeState, type AcademyCourse } from "./extras";
 
 const KIND_LABEL: Record<string, string> = { course: "学習", challenge: "チャレンジ", practice: "練習" };
-const sheet: React.CSSProperties = { position: "absolute", left: "50%", bottom: 0, transform: "translateX(-50%)", width: "min(560px,100%)", maxHeight: "72%", overflowY: "auto", overscrollBehavior: "contain", zIndex: 60, background: "#fff", borderRadius: "24px 24px 0 0", border: "3px solid #D9A441", borderBottom: 0, padding: "20px 20px calc(24px + env(safe-area-inset-bottom, 0px))", boxShadow: "0 -10px 30px rgba(16,47,112,.3)", color: "#172B50", fontFamily: '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif' };
+const sheet: React.CSSProperties = { boxSizing: "border-box", position: "absolute", left: "50%", bottom: 0, transform: "translateX(-50%)", width: "min(560px,100%)", maxHeight: "72%", overflowY: "auto", overscrollBehavior: "contain", zIndex: 60, background: "#fff", borderRadius: "24px 24px 0 0", border: "3px solid #D9A441", borderBottom: 0, padding: "20px 20px calc(24px + env(safe-area-inset-bottom, 0px))", boxShadow: "0 -10px 30px rgba(16,47,112,.3)", color: "#172B50", fontFamily: '-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif' };
 const closeBtn: React.CSSProperties = { position: "absolute", right: 12, top: 10, width: 36, height: 36, borderRadius: "50%", border: 0, background: "#eef2f8", fontSize: 20, cursor: "pointer", color: "#102F70" };
 const pill = (bg: string, fg: string): React.CSSProperties => ({ display: "inline-block", fontSize: 12, fontWeight: 900, borderRadius: 999, padding: "3px 11px", background: bg, color: fg });
 const goBtn: React.CSSProperties = { display: "block", width: "100%", padding: 13, borderRadius: 14, border: 0, background: "#1454B8", color: "#fff", fontSize: 15, fontWeight: 900, cursor: "pointer" };
@@ -88,6 +88,67 @@ export function CaPanel({ ca, comment, onClose, onClaim }: { ca: Record<string, 
                     );
                 })}
             </div>
+        </div>
+    );
+}
+
+const row: React.CSSProperties = { display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 14, background: "#f6f9ff", border: "1.5px solid #dbe6f7" };
+
+/** 未知への冒険：1つの区画のチャレンジ一覧。好きな順番で挑戦できる。挑戦と承認は今までどおりチャレンジのページで行う */
+export function LifePanel({ cat, st, onClose, onGo }: { cat: LifeKey; st?: LifeState; onClose: () => void; onGo: (href: string) => void }) {
+    const f = LIFE_FACS.find((x) => x.key === cat)!;
+    const items = st?.items ?? [];
+    return (
+        <div style={sheet} role="dialog" aria-label={f.name} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+            <button style={closeBtn} onClick={onClose} aria-label="閉じる">×</button>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+                <img src={`/world/sw2/emblem_life_${f.key}.webp`} alt="" width={46} height={47} />
+                <div>
+                    <div style={{ fontSize: 12, fontWeight: 900, color: "#1454B8" }}>未知への冒険 ・ {f.place}</div>
+                    <h3 style={{ fontSize: 20, fontWeight: 900, margin: 0 }}>{f.name}</h3>
+                </div>
+            </div>
+            <p style={{ fontSize: 14, lineHeight: 1.7, margin: "0 0 8px" }}>{f.note}。好きなものから挑戦できます。</p>
+            <div style={{ marginBottom: 10 }}><span style={pill("#fff3d1", "#8a5a00")}>達成 {st?.done ?? 0} / {items.length}</span></div>
+            {items.length === 0 && <p style={{ fontSize: 13, color: "#6b7a99", margin: "0 0 12px", lineHeight: 1.7 }}>この区画のチャレンジは準備中です。</p>}
+            <div style={{ display: "grid", gap: 7, marginBottom: 14 }}>
+                {items.map((i) => (
+                    <div key={i.title} style={{ ...row, background: i.state === "done" ? "#fff8e3" : "#f6f9ff", borderColor: i.state === "done" ? "#ecd08a" : "#dbe6f7" }}>
+                        <div style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 800, lineHeight: 1.45 }}>{i.title}</div>
+                        <span style={{ fontSize: 12, fontWeight: 900, color: "#8a5a00", whiteSpace: "nowrap" }}>{i.points}pt</span>
+                        <span style={i.state === "done" ? pill("#fff3d1", "#8a5a00") : i.state === "pending" ? pill("#e3efff", "#1454B8") : pill("#eef2f8", "#5b6b8c")}>{i.state === "done" ? "達成" : i.state === "pending" ? "承認待ち" : "まだ"}</span>
+                    </div>
+                ))}
+            </div>
+            {items.length > 0 && <button style={goBtn} onClick={() => onGo("/challenge")}>チャレンジを開く</button>}
+        </div>
+    );
+}
+
+/** 王立アカデミー：研修（講座）の一覧。受講・講師の申請と承認は、今までどおり講座スタンプのページで行う */
+export function AcademyPanel({ courses, ok, onClose, onGo }: { courses: AcademyCourse[]; ok: boolean; onClose: () => void; onGo: (href: string) => void }) {
+    return (
+        <div style={sheet} role="dialog" aria-label="王立アカデミー" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+            <button style={closeBtn} onClick={onClose} aria-label="閉じる">×</button>
+            <div style={{ fontSize: 12, fontWeight: 900, color: "#1454B8" }}>研修・実践</div>
+            <h3 style={{ fontSize: 20, fontWeight: 900, margin: "2px 0 6px" }}>王立アカデミー</h3>
+            <p style={{ fontSize: 14, lineHeight: 1.7, margin: "0 0 12px" }}>研修や勉強会に参加する場所です。参加したら申請し、承認されると記録に残ります。</p>
+            {!ok && <p style={{ fontSize: 13, color: "#b3264f", margin: "0 0 12px" }}>研修の一覧を読み込めませんでした。時間をおいて開き直してください。</p>}
+            {ok && courses.length === 0 && <p style={{ fontSize: 13, color: "#6b7a99", margin: "0 0 12px", lineHeight: 1.7 }}>いま登録されている研修はありません。</p>}
+            <div style={{ display: "grid", gap: 8, marginBottom: 14 }}>
+                {courses.map((c) => (
+                    <div key={c.id} style={{ ...row, alignItems: "flex-start", flexDirection: "column", gap: 6 }}>
+                        <div style={{ fontSize: 15, fontWeight: 900 }}>{c.name}<span style={{ fontSize: 12, fontWeight: 800, color: "#5b6b8c", marginLeft: 8 }}>Lv.1〜{c.maxLevel}</span></div>
+                        {c.description && <div style={{ fontSize: 13, lineHeight: 1.6, color: "#33415f" }}>{c.description}</div>}
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                            <span style={pill("#e3efff", "#1454B8")}>受講 {c.attended} / {c.maxLevel}（1回 {c.attendPoints}pt）</span>
+                            <span style={pill("#fff3d1", "#8a5a00")}>講師 {c.taught} / {c.maxLevel}（1回 {c.teachPoints}pt）</span>
+                            {c.pending > 0 && <span style={pill("#eef2f8", "#5b6b8c")}>承認待ち {c.pending}件</span>}
+                        </div>
+                    </div>
+                ))}
+            </div>
+            {ok && courses.length > 0 && <button style={goBtn} onClick={() => onGo("/courses")}>参加を申請する</button>}
         </div>
     );
 }

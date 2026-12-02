@@ -13,7 +13,7 @@ export type ExtraState = { state: "done" | "doing" | "todo" | "soon"; done?: num
 export const PLAZA_BOX = { x: 2090, y: 385, w: 780 };
 const PS = PLAZA_BOX.w / 1536;
 const pp = (x: number, y: number): Pt => ({ x: Math.round(PLAZA_BOX.x + x * PS), y: Math.round(PLAZA_BOX.y + y * PS) });
-/** 絵の石の土台（上の段＝学び、まん中と下の段＝挑戦）。左から8個ずつ */
+/** 絵の石の土台（上の段＝学習コース、まん中と下の段＝学んだことの実践）。左から8個ずつ */
 const PADS: Pt[][] = [
     [[215, 270], [375, 270], [535, 262], [690, 262], [850, 248], [1010, 235], [1165, 225], [1325, 250]],
     [[228, 505], [407, 512], [563, 505], [713, 500], [870, 497], [1028, 490], [1186, 478], [1343, 452]],
@@ -33,8 +33,8 @@ export const EXTRA_DEFS: ExtraDef[] = [
     course(7, "b", "就活・キャリア", "就活市場・軸・自己分析・ES"),
     chal(0, 0, "今の悩みを言語化する", "頭の中を言葉にする"),
     chal(0, 1, "自分の強みを10個書く", "自分を知る"),
-    chal(0, 2, "上司と1対1でご飯行く", "現実で話す"),
-    chal(0, 3, "初対面とご飯行く", "現実で話す"),
+    { id: "x_course_c", kind: "course", title: "教養・その他", note: "仕事観・お金・人物・名言集", course: "c", ...PADS[1][2] },
+    chal(0, 3, "AI授業 Lv.2 受講", "AIの道"),
     chal(0, 4, "収支を記録する", "お金の基本"),
     chal(0, 5, "未来の理想年収を書き出す", "お金の基本"),
     chal(0, 6, "1年後の理想の自分を書く", "先を決める"),
@@ -43,10 +43,10 @@ export const EXTRA_DEFS: ExtraDef[] = [
     { id: "x_pr_recfb", kind: "practice", title: "録音FB", note: "録音を聞いてもらい、FBをもらう", ...PADS[2][1] },
     chal(1, 2, "20年後の理想の自分を書く", "長い目で考える"),
     chal(1, 3, "自分の美学を言語化する", "自分の軸"),
-    chal(1, 4, "依頼される人間になる", "信頼の証"),
+    chal(1, 4, "AI授業 Lv.3 受講", "AIの道"),
     chal(1, 5, "AI授業 Lv.1 受講", "AIの道"),
     chal(1, 6, "AI授業 Lv.2 講師", "教える側に回る"),
-    chal(1, 7, "兼務する", "役割を広げる"),
+    chal(1, 7, "テストコンプリート", "テストをすべて合格する"),
 ];
 export const PLAZA_SIGN: Pt = pp(768, 30);
 
@@ -132,10 +132,80 @@ export async function loadExtras(sb: SupabaseClient, uid: string): Promise<Extra
 export const LINK_PATH = { x: 2000, y: 975, w: 910, flip: true };
 /** 草原の飾り。x,y は絵の左上、w は横幅 */
 export const DECOS: { f: string; x: number; y: number; w: number }[] = [
-  { f: "deco_windmill", x: 2165, y: 258, w: 130 },
-  { f: "deco_gazebo", x: 2630, y: 258, w: 128 },
-  { f: "deco_grove", x: 2775, y: 300, w: 112 },
+  { f: "deco_windmill", x: 1925, y: 1385, w: 120 },
+  { f: "deco_gazebo", x: 2905, y: 1790, w: 112 },
+  { f: "deco_grove", x: 1915, y: 1700, w: 104 },
   { f: "deco_pond", x: 2075, y: 872, w: 165 },
   { f: "deco_fountain", x: 2420, y: 880, w: 135 },
   { f: "deco_flowerbed", x: 2690, y: 905, w: 135 },
 ];
+
+// ---------- 王立アカデミー（広場の北）と 未知への冒険（広場の南）。絵はすべてChatGPT製 ----------
+/** 学院の土地の絵（1200×777）を置く位置 */
+export const ACADEMY_LAND = { x: 2080, y: -128, w: 760 };
+const AS = ACADEMY_LAND.w / 1200;
+/** 学院の建物の入口あたり（押す場所・看板の位置） */
+export const ACADEMY_DOOR: Pt = { x: Math.round(ACADEMY_LAND.x + 600 * AS), y: Math.round(ACADEMY_LAND.y + 300 * AS) };
+export const ACADEMY_SIGN: Pt = { x: Math.round(ACADEMY_LAND.x + 600 * AS), y: Math.round(ACADEMY_LAND.y + 520 * AS) };
+
+/** 未知への冒険の土地の絵（1400×913）を置く位置 */
+export const LIFE_LAND = { x: 1960, y: 1385, w: 980 };
+const LS = LIFE_LAND.w / 1400;
+const lp = (x: number, y: number): Pt => ({ x: Math.round(LIFE_LAND.x + x * LS), y: Math.round(LIFE_LAND.y + y * LS) });
+export const LIFE_COMPASS: Pt = lp(698, 342);
+export const LIFE_SIGN: Pt = lp(698, 250);
+export type LifeKey = "world" | "connect" | "culture" | "break" | "give";
+/** 5つの施設。pos は絵の丸い空き地の中心、w は施設の絵の横幅 */
+export const LIFE_FACS: { key: LifeKey; name: string; place: string; note: string; img: string; pos: Pt; w: number }[] = [
+  { key: "culture", name: "教養を深める", place: "博物館", note: "本・映画・展示にふれて、知らない世界を知る", img: "fac_museum", pos: lp(330, 178), w: 200 },
+  { key: "break", name: "自分の限界を広げる", place: "冒険者ギルド", note: "苦手なこと・はじめてのことに挑む", img: "fac_guild", pos: lp(1046, 178), w: 222 },
+  { key: "connect", name: "人との出会い", place: "交流広場", note: "ふだん会わない人と話す", img: "fac_plaza", pos: lp(284, 466), w: 204 },
+  { key: "give", name: "誰かのために行動する", place: "支援施設", note: "自分の力を、ほかの人のために使う", img: "fac_support", pos: lp(1116, 485), w: 216 },
+  { key: "world", name: "世界を広げる", place: "港・気球乗り場", note: "行ったことのない場所へ行く", img: "fac_port", pos: lp(698, 612), w: 206 },
+];
+/** 南北の短い道（絵は 420×800）。メインストリートから未知への冒険へ、未知への冒険からCAの入口へ */
+export const NS_ROADS: { x: number; y: number; w: number }[] = [
+  { x: 2392, y: 1215, w: 120 },
+  { x: 2893, y: 1262, w: 96 },
+];
+
+/** いまあるチャレンジを、5つの区画に振り分ける表（題名で照合する。チャレンジ自体は書き換えない）。
+ *  ここに無いチャレンジは地図には出さない（今までどおりチャレンジの一覧から挑戦できる） */
+export const LIFE_TITLES: Record<LifeKey, string[]> = {
+  world: ["ドバイ旅行", "アイ・アム・ブリティッシュ", "私は道産子", "私はうみんちゅ", "浪速のトリックスター", "韓国旅行", "アメリカ", "築地で朝活する", "コワーキングスペースで作業"],
+  connect: ["上司と1対1でご飯行く", "初対面とご飯行く", "お土産のセンスいいねって言われる"],
+  culture: ["ブランド人になれ! 会社の奴隷解放宣言 (NewsPicks Book)", "ゼロ―――なにもない自分に小さなイチを足していく", "伝説の新人 20代でチャンスをつかみ突き抜ける人の10の違い", "起業のリアル", "多動力 (NewsPicks Book)", "死ぬこと以外かすり傷",
+    "ワールドトリガー", "ドラゴン桜", "メジャー", "エンゼルバンク", "インベスターZ", "マイ・インターン", "イエスマン “YES”は人生のパスワード", "国宝", "会社は学校じゃねえ", "地獄に堕ちるわよ", "半沢直樹2", "半沢直樹", "魔法少女まどか☆マギカ", "美術館や展示に行く"],
+  break: ["プライドを捨てる", "覚悟を決める", "逃げちゃダメだ", "親を説得する", "サウナ1人で行く", "朝活カフェ（8時前）", "スカッシュをデビューする", "万バズする", "起業", "賃貸を契約する", "家事をやり切る", "毎日の楽しみを作る", "バイトを辞めてドットだけで生計を立てる", "おしゃれに気を遣う", "自慢の部屋を作る"],
+  give: ["依頼される人間になる", "お年玉をあげる"],
+};
+export type LifeItem = { title: string; points: number; state: "done" | "pending" | "todo" };
+export type LifeState = { items: LifeItem[]; done: number };
+export type AcademyCourse = { id: string; name: string; description: string | null; maxLevel: number; attendPoints: number; teachPoints: number; attended: number; taught: number; pending: number };
+export type MapExtra = { life: Record<LifeKey, LifeState>; academy: AcademyCourse[]; academyOk: boolean };
+
+/** 未知への冒険と王立アカデミーの状態を読む（読み取りのみ。読めない表があっても地図は止めない） */
+export async function loadMapExtra(sb: SupabaseClient, uid: string): Promise<MapExtra> {
+  const safe = async <T,>(q: PromiseLike<{ data: T[] | null; error: unknown }>): Promise<{ rows: T[]; ok: boolean }> => { try { const r = await q; return { rows: r.data ?? [], ok: !r.error }; } catch { return { rows: [], ok: false }; } };
+  const [chs, sub, cos, sts] = await Promise.all([
+    safe<any>(sb.from("challenges").select("id, title, points, is_active")),
+    safe<any>(sb.from("challenge_submissions").select("challenge_id, status").eq("user_id", uid)),
+    safe<any>(sb.from("courses").select("*").order("sort_order")),
+    safe<any>(sb.from("course_stamps").select("course_id, level, stamp_type, status").eq("user_id", uid)),
+  ]);
+  const st: Record<string, string> = {};
+  sub.rows.forEach((s) => { if (s.status === "approved" || (st[s.challenge_id] !== "approved" && s.status === "pending") || !st[s.challenge_id]) st[s.challenge_id] = s.status; });
+  const byTitle = new Map<string, any>(); chs.rows.forEach((c) => { if (c.is_active !== false) byTitle.set(c.title, c); });
+  const life = {} as Record<LifeKey, LifeState>;
+  (Object.keys(LIFE_TITLES) as LifeKey[]).forEach((k) => {
+    const items: LifeItem[] = [];
+    LIFE_TITLES[k].forEach((t) => { const c = byTitle.get(t); if (!c) return; const s = st[c.id]; items.push({ title: c.title, points: Number(c.points) || 0, state: s === "approved" ? "done" : s === "pending" ? "pending" : "todo" }); });
+    life[k] = { items, done: items.filter((i) => i.state === "done").length };
+  });
+  const academy: AcademyCourse[] = cos.rows.filter((c) => c.is_active !== false).map((c) => {
+    const mine = sts.rows.filter((s) => s.course_id === c.id);
+    const lv = (type: string) => new Set(mine.filter((s) => s.status === "approved" && s.stamp_type === type).map((s) => s.level)).size;
+    return { id: c.id, name: c.name, description: c.description ?? null, maxLevel: Number(c.max_level) || 1, attendPoints: Number(c.attend_points) || 0, teachPoints: Number(c.teach_points) || 0, attended: lv("受講"), taught: lv("講師"), pending: mine.filter((s) => s.status === "pending").length };
+  });
+  return { life, academy, academyOk: cos.ok };
+}

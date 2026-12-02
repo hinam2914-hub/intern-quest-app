@@ -1,6 +1,9 @@
 // SKILL WORLD のレイアウト定義（表示専用。解放条件は skill_nodes.requires が正）
 export const WORLD_W = 3580;   // 東側に「CAへの道」の土地を足した（もとは 2000）
-export const WORLD_H = 1400;
+/** 地図のいちばん上の座標。北に「王立アカデミー」の土地を足したので、0 より上（マイナス）まで使う。今ある物の座標は変えていない */
+export const WORLD_TOP = -220;
+/** 地図の縦の長さ（WORLD_TOP から下の端まで）。南に「未知への冒険」の土地を足した（もとは 1400） */
+export const WORLD_H = 2380;
 
 export type Pt = { x: number; y: number };
 export const START: Pt = { x: 160, y: 1180 };
