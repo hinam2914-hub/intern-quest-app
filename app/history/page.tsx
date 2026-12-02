@@ -110,6 +110,9 @@ function getReasonLabel(reason: string): string {
         case "manual_add": return "手動追加";
         case "content_complete": return "学習完了";
         case "thanks_received": return "サンキュー受領";
+        case "cheer_reaction_received": return "応援をもらった";
+        case "cheer_reaction_given": return "応援した";
+        case "cheer_comment_given": return "応援コメントを書いた";
         case "shop_purchase": return "ショップ購入";
         case "gacha_spend": return "🎰 ガチャ消費";
         case "gacha_reward": return "🎰 ガチャ獲得";

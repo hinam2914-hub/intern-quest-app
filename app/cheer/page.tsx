@@ -39,6 +39,24 @@ export default function CheerPage() {
   const [postMsg, setPostMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busyKeys, setBusyKeys] = useState<Record<string, boolean>>({});   // 押した直後のリアクション（連打での二重処理を防ぐ）
   const lock = useRef<Record<string, boolean>>({});
+  const [gain, setGain] = useState<string | null>(null);   // 応援・コメントでもらえたポイントのお知らせ（数字はサーバーの返事だけを使う）
+  const gainTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // 応援した人・コメントした人へのポイント。付けるかどうかと点数はサーバー側（cheer_give_reward）が決める。関数が無い環境では何もしない
+  const giveReward = async (uid: string, key: string, kind: "react" | "comment") => {
+    if (!userId || uid === userId) return;
+    try {
+      const { data, error } = await supabase.rpc("cheer_give_reward", { p_target: uid, p_key: key, p_kind: kind });
+      if (error) return;
+      const r = data as { points?: number; why?: string; today?: number; cap?: number } | null;
+      let text: string | null = null;
+      if (r?.points && r.points > 0) text = `${kind === "react" ? "応援" : "コメント"}で +${r.points}pt（今日 ${r.today} / ${r.cap} 回）`;
+      else if (r?.why === "cap") text = `今日のポイントは上限（${r.cap}回分）に達しました。応援・コメントはこのまま続けられます`;
+      if (!text) return;
+      setGain(text);
+      if (gainTimer.current) clearTimeout(gainTimer.current);
+      gainTimer.current = setTimeout(() => setGain(null), 3200);
+    } catch { /* ポイントのお知らせだけの失敗。応援・コメント自体は保存済み */ }
+  };
   const [shown, setShown] = useState(20);
 
   const load = async (uid: string) => {
@@ -134,6 +152,7 @@ export default function CheerPage() {
         const on = !!(rr as any)?.reacted;
         setReactions(prev => { const l = prev[mk] || []; const g = l.find(r => r.emoji === emoji);
           return { ...prev, [mk]: on ? (g ? l.map(r => r.emoji === emoji ? { ...r, count: r.count + (r.mine ? 0 : 1), mine: true } : r) : [...l, { emoji, count: 1, mine: true }]) : l.map(r => r.emoji === emoji ? { ...r, count: Math.max(0, r.count - (r.mine ? 1 : 0)), mine: false } : r).filter(r => r.count > 0) }; });
+        if (on) void giveReward(uid, key, "react");
         return;
       }
       if (rpcErr.code !== "PGRST202" && rpcErr.code !== "42883") return;
@@ -160,6 +179,7 @@ export default function CheerPage() {
       if (error) { alert("コメントを送れませんでした。もう一度お試しください。"); return; }
       setComments(prev => ({ ...prev, [mk]: [...(prev[mk] || []), { name: myName || "あなた", body }] }));
       setInput(prev => ({ ...prev, [mk]: "" }));
+      void giveReward(uid, key, "comment");
     } finally { lock.current["c|" + mk] = false; }
   };
   const submitPost = async () => {
@@ -190,6 +210,7 @@ export default function CheerPage() {
   return (
     <main className="ch-root">
       <style>{CSS}</style>
+      {gain && <div role="status" style={{ position: "fixed", left: "50%", top: 18, transform: "translateX(-50%)", zIndex: 200, maxWidth: "92vw", background: "linear-gradient(180deg,#fff,#fff7dc)", border: "2.5px solid #D9A441", color: "#102F70", fontWeight: 900, fontSize: 14, borderRadius: 999, padding: "9px 20px", boxShadow: "0 8px 22px rgba(16,47,112,.28)", textAlign: "center", pointerEvents: "none" }}>{gain}</div>}
       <div className="ch-wrap">
         {/* ヘッダー */}
         <header className="ch-head">
@@ -253,7 +274,7 @@ export default function CheerPage() {
               <button key={c.k} type="button" className={"ch-cat" + (postCat === c.k ? " on" : "")} aria-pressed={postCat === c.k} onClick={() => setPostCat(c.k)}>{c.e} {c.l}</button>
             ))}
           </div>
-          <div className="ch-note">👏 リアクションをもらうと +5pt（同じ投稿には1人1回分）</div>
+          <div className="ch-note">👏 リアクションをもらうと +5pt（同じ投稿には1人1回分）／応援すると +1pt・コメントを書くと +2pt（合わせて1日10回分まで）</div>
           <div className="ch-form">
             <input value={postBody} onChange={(e) => { setPostBody(e.target.value); if (postMsg) setPostMsg(null); }} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) submitPost(); }} placeholder={PLACEHOLDERS[Math.floor(Date.now() / 60000) % PLACEHOLDERS.length]} aria-label="達成したこと" disabled={posting} />
             <button type="button" className="ch-send" onClick={submitPost} disabled={posting || !postBody.trim()}>{posting ? "送信中…" : "成果をシェアする 🚀"}</button>
