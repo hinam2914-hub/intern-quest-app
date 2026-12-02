@@ -8,7 +8,7 @@ import TutorialMark from "../components/TutorialMark";
 import { evaluateUser, syncUnlocks, requestCheck, getFocus, focusOp, nextQuestCandidates, questMission, ruleRecommendations, getMentorRecommendations, type EvalResult, type NodeState, type Focus, type Reco } from "../lib/skills";
 import SkillWorld, { type Walk } from "./SkillWorld";
 import { EXTRA_DEFS, CA_LEVELS, CA_GATE, CA_CENTER, loadExtras, loadMapExtra, type ExtrasResult, type MapExtra, type LifeKey } from "./extras";
-import { SpotPanel, CaPanel, LifePanel, AcademyPanel } from "./ExtraPanel";
+import { SpotPanel, CaPanel, LifePanel, LifeOverview, AcademyPanel } from "./ExtraPanel";
 import DetailPanel from "./DetailPanel";
 import { AREAS, NODE_POS, START, AREA_COLOR, type Pt } from "./world";
 import type { CamCmd } from "./camera";
@@ -57,6 +57,7 @@ export default function SkillBoardPage() {
   const [mapEx, setMapEx] = useState<MapExtra | null>(null);
   const [lifeSel, setLifeSel] = useState<LifeKey | null>(null);
   const [acOpen, setAcOpen] = useState(false);
+  const [lifeAll, setLifeAll] = useState(false);
   const [stageFocus, setStageFocus] = useState<string | null>(null);   // STAGEパネルで最初に見せる拠点
   const locRef = useRef<string | null>(null);
   // 冒険マップ（7STEP）。地図の「はじまりの道」に並べ、タップで申請カードを開く
@@ -186,7 +187,7 @@ export default function SkillBoardPage() {
   function jumpToAvatar() { jumpTo(locId && NODE_POS[locId] ? NODE_POS[locId] : START); }
   function goArea(k: string) { setNavArea(k); setCamCmd({ key: Date.now(), mode: "area", area: k }); }
   /** 東の土地のパネルを開く前に、ほかのパネルを閉じる */
-  function closeExtra() { setSel(null); setJrSel(null); setStageOpen(false); setSpotSel(null); setCaOpen(false); setLifeSel(null); setAcOpen(false); }
+  function closeExtra() { setSel(null); setJrSel(null); setStageOpen(false); setSpotSel(null); setCaOpen(false); setLifeSel(null); setAcOpen(false); setLifeAll(false); }
   function goWorld() { setNavArea("world"); setCamCmd({ key: Date.now(), mode: "world" }); }
   function goQuest() {
     const id = focus.current; const p = id && NODE_POS[id] ? NODE_POS[id] : null;
@@ -215,7 +216,7 @@ export default function SkillBoardPage() {
   return (
     <div style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
       <TutorialMark id="skill" />
-      <SkillWorld extras={extras ? { st: extras.spots, ca: extras.ca, onSpot: (id) => { closeExtra(); setSpotSel(id); }, onCa: () => { closeExtra(); setCaOpen(true); }, map: mapEx, onLife: (k) => { closeExtra(); setLifeSel(k); }, onAcademy: () => { closeExtra(); setAcOpen(true); } } : undefined} res={res} avatarId={avatarId} layered={layered} selectedId={sel?.id ?? null} onSelect={(n) => { if (n) setJrSel(null); setSel(n); }} focusTo={focusTo} focus={focus} locNodeId={locId} walk={walk} onWalkEnd={onWalkEnd} recos={recos} title={title} camCmd={camCmd} stages={stageRes?.stages} onStageTap={() => setStageOpen(true)} onAreaTap={(k) => setNavArea(k)} onCamMode={(m, a) => { if (m === "area" && a) setNavArea(a); }} journey={jr.loading ? undefined : jr.steps.map((s) => ({ no: s.no, displayNo: s.displayNo ?? s.no, img: s.img, title: s.title, state: jr.stateOf(s.no) }))} journeySel={jrSel} onJourneyTap={(no) => { setSel(null); setStageOpen(false); setJrSel(no); }}
+      <SkillWorld extras={extras ? { st: extras.spots, ca: extras.ca, onSpot: (id) => { closeExtra(); setSpotSel(id); }, onCa: () => { closeExtra(); setCaOpen(true); }, map: mapEx, onLife: (k) => { closeExtra(); setLifeSel(k); }, onLifeAll: () => { closeExtra(); setLifeAll(true); }, onAcademy: () => { closeExtra(); setAcOpen(true); } } : undefined} res={res} avatarId={avatarId} layered={layered} selectedId={sel?.id ?? null} onSelect={(n) => { if (n) setJrSel(null); setSel(n); }} focusTo={focusTo} focus={focus} locNodeId={locId} walk={walk} onWalkEnd={onWalkEnd} recos={recos} title={title} camCmd={camCmd} stages={stageRes?.stages} onStageTap={() => setStageOpen(true)} onAreaTap={(k) => setNavArea(k)} onCamMode={(m, a) => { if (m === "area" && a) setNavArea(a); }} journey={jr.loading ? undefined : jr.steps.map((s) => ({ no: s.no, displayNo: s.displayNo ?? s.no, img: s.img, title: s.title, state: jr.stateOf(s.no) }))} journeySel={jrSel} onJourneyTap={(no) => { setSel(null); setStageOpen(false); setJrSel(no); }}
         stagePoints={stageRes?.dept === "IP" ? IP_POINTS.map((q) => { const ss = stageRes.stages.filter((x) => x.point === q.key); return { ...q, done: ss.filter((x) => x.cleared).length, total: ss.length, cur: ss.some((x) => x.id === stageRes.current?.id || x.id === stageRes.currentRef?.id) }; }) : undefined}
         onStagePointTap={(k) => { setSel(null); setJrSel(null); setStageFocus(k); setStageOpen(true); }} />
 
@@ -324,6 +325,7 @@ export default function SkillBoardPage() {
 
       {spotSel && extras && (() => { const d = EXTRA_DEFS.find((x) => x.id === spotSel); return d ? <SpotPanel def={d} st={extras.spots[d.id]} onClose={() => setSpotSel(null)} onGo={(h) => router.push(h)} /> : null; })()}
       {lifeSel && <LifePanel cat={lifeSel} st={mapEx?.life[lifeSel]} onClose={() => setLifeSel(null)} onGo={(h) => router.push(h)} />}
+      {lifeAll && <LifeOverview life={mapEx?.life} onPick={(k) => { setLifeAll(false); setLifeSel(k); }} onClose={() => setLifeAll(false)} />}
       {acOpen && <AcademyPanel courses={mapEx?.academy ?? []} ok={mapEx?.academyOk ?? false} onClose={() => setAcOpen(false)} onGo={(h) => router.push(h)} />}
       {caOpen && extras && <CaPanel ca={extras.ca} comment={extras.caComment} onClose={() => setCaOpen(false)} onClaim={async (id, text, url) => {
         if (!uid) return "ログインし直してください。";

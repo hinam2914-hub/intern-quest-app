@@ -135,7 +135,7 @@ export const DECOS: { f: string; x: number; y: number; w: number }[] = [
   { f: "deco_windmill", x: 1925, y: 1385, w: 120 },
   { f: "deco_gazebo", x: 2905, y: 1790, w: 112 },
   { f: "deco_grove", x: 1915, y: 1700, w: 104 },
-  { f: "deco_pond", x: 2075, y: 872, w: 165 },
+  { f: "deco_pond", x: 2245, y: 905, w: 150 },
   { f: "deco_fountain", x: 2420, y: 880, w: 135 },
   { f: "deco_flowerbed", x: 2690, y: 905, w: 135 },
 ];
@@ -157,16 +157,17 @@ export const LIFE_SIGN: Pt = lp(698, 250);
 export type LifeKey = "world" | "connect" | "culture" | "break" | "give";
 /** 5つの施設。pos は絵の丸い空き地の中心、w は施設の絵の横幅 */
 export const LIFE_FACS: { key: LifeKey; name: string; place: string; note: string; img: string; pos: Pt; w: number }[] = [
-  { key: "culture", name: "教養を深める", place: "博物館", note: "本・映画・展示にふれて、知らない世界を知る", img: "fac_museum", pos: lp(330, 178), w: 200 },
-  { key: "break", name: "自分の限界を広げる", place: "冒険者ギルド", note: "苦手なこと・はじめてのことに挑む", img: "fac_guild", pos: lp(1046, 178), w: 222 },
-  { key: "connect", name: "人との出会い", place: "交流広場", note: "ふだん会わない人と話す", img: "fac_plaza", pos: lp(284, 466), w: 204 },
-  { key: "give", name: "誰かのために行動する", place: "支援施設", note: "自分の力を、ほかの人のために使う", img: "fac_support", pos: lp(1116, 485), w: 216 },
-  { key: "world", name: "世界を広げる", place: "港・気球乗り場", note: "行ったことのない場所へ行く", img: "fac_port", pos: lp(698, 612), w: 206 },
+  { key: "culture", name: "教養を深める", place: "博物館", note: "本・映画・展示にふれて、知らない世界を知る", img: "fac_museum", pos: lp(330, 178), w: 234 },
+  { key: "break", name: "自分の限界を広げる", place: "冒険者ギルド", note: "苦手なこと・はじめてのことに挑む", img: "fac_guild", pos: lp(1046, 178), w: 260 },
+  { key: "connect", name: "人との出会い", place: "交流広場", note: "ふだん会わない人と話す", img: "fac_plaza", pos: lp(284, 466), w: 238 },
+  { key: "give", name: "誰かのために行動する", place: "支援施設", note: "自分の力を、ほかの人のために使う", img: "fac_support", pos: lp(1116, 485), w: 252 },
+  { key: "world", name: "世界を広げる", place: "港・気球乗り場", note: "行ったことのない場所へ行く", img: "fac_port", pos: lp(698, 612), w: 240 },
 ];
 /** 南北の短い道（絵は 420×800）。メインストリートから未知への冒険へ、未知への冒険からCAの入口へ */
 export const NS_ROADS: { x: number; y: number; w: number }[] = [
-  { x: 2392, y: 1215, w: 120 },
-  { x: 2893, y: 1262, w: 96 },
+  { x: 2392, y: 1222, w: 120 },
+  { x: 2905, y: 1236, w: 96 },
+  { x: 2086, y: 880, w: 132 },   // 学びの広場の小道 → メインストリート
 ];
 
 /** いまあるチャレンジを、5つの区画に振り分ける表（題名で照合する。チャレンジ自体は書き換えない）。

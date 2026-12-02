@@ -152,3 +152,30 @@ export function AcademyPanel({ courses, ok, onClose, onGo }: { courses: AcademyC
         </div>
     );
 }
+
+/** 未知への冒険：5つの区画ぜんぶの進み具合。区画を押すと、その区画の一覧に進む */
+export function LifeOverview({ life, onPick, onClose }: { life?: Record<LifeKey, LifeState>; onPick: (k: LifeKey) => void; onClose: () => void }) {
+    const done = LIFE_FACS.reduce((n, f) => n + (life?.[f.key]?.done ?? 0), 0), total = LIFE_FACS.reduce((n, f) => n + (life?.[f.key]?.items.length ?? 0), 0);
+    return (
+        <div style={sheet} role="dialog" aria-label="未知への冒険" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
+            <button style={closeBtn} onClick={onClose} aria-label="閉じる">×</button>
+            <div style={{ fontSize: 12, fontWeight: 900, color: "#1454B8" }}>人生チャレンジ</div>
+            <h3 style={{ fontSize: 20, fontWeight: 900, margin: "2px 0 6px" }}>未知への冒険</h3>
+            <p style={{ fontSize: 14, lineHeight: 1.7, margin: "0 0 8px" }}>仕事だけでは得られない経験で、自分の世界を広げる場所です。順番は自由。全部やる必要はありません。</p>
+            <div style={{ marginBottom: 10 }}><span style={pill("#fff3d1", "#8a5a00")}>達成 {done} / {total}</span></div>
+            <div style={{ display: "grid", gap: 8 }}>
+                {LIFE_FACS.map((f) => { const st = life?.[f.key]; const t = st?.items.length ?? 0, d = st?.done ?? 0; return (
+                    <button key={f.key} onClick={() => onPick(f.key)} style={{ ...row, width: "100%", textAlign: "left", cursor: "pointer", font: "inherit", color: "inherit" }}>
+                        <img src={`/world/sw2/emblem_life_${f.key}.webp`} alt="" width={40} height={41} />
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                            <span style={{ display: "block", fontSize: 15, fontWeight: 900 }}>{f.name}</span>
+                            <span style={{ display: "block", fontSize: 12, fontWeight: 700, color: "#5b6b8c" }}>{f.place}</span>
+                            <span style={{ display: "block", height: 7, borderRadius: 999, background: "#e3ebf7", marginTop: 5, overflow: "hidden" }}><span style={{ display: "block", height: "100%", width: `${t ? Math.round((d / t) * 100) : 0}%`, background: "linear-gradient(90deg,#E2B64A,#D9A441)", borderRadius: 999 }} /></span>
+                        </span>
+                        <span style={{ fontSize: 13, fontWeight: 900, color: "#8a5a00", whiteSpace: "nowrap" }}>{d} / {t}</span>
+                    </button>
+                ); })}
+            </div>
+        </div>
+    );
+}
