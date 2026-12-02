@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { questMission, type EvalResult, type NodeState, type JobState, type Focus, type Reco } from "../lib/skills";
 import { WORLD_W, WORLD_H, START, NODE_POS, JOB_POS, AREAS, AREA_COLOR, ROADS, JOURNEY_POS, pt, curve, type Pt } from "./world";
-import { EXTRA_DEFS, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
+import { EXTRA_DEFS, DECOS, LINK_PATH, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
 import { IP_POINTS, type StageState } from "../lib/stages";
 import AvatarLayered from "../components/AvatarLayered";
 import type { AvatarConfig } from "../lib/avatar/catalog";
@@ -671,6 +671,9 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
             <>
               {/* 絵：広場の地面、CAへの道の地面（どちらも草原の上に重ねる） */}
               <img src="/world/sw2/plaza.webp" alt="" draggable={false} style={{ position: "absolute", left: PLAZA_BOX.x, top: PLAZA_BOX.y, width: PLAZA_BOX.w, zIndex: 4, pointerEvents: "none" }} />
+              {/* 絵：つなぎの道と草原の飾り */}
+              <img src="/world/sw2/path_link.webp" alt="" draggable={false} style={{ position: "absolute", left: LINK_PATH.x, top: LINK_PATH.y, width: LINK_PATH.w, zIndex: 5, pointerEvents: "none", transform: LINK_PATH.flip ? "scaleX(-1)" : undefined }} />
+              {DECOS.map((d) => <img key={d.f} src={`/world/sw2/${d.f}.webp`} alt="" draggable={false} style={{ position: "absolute", left: d.x, top: d.y, width: d.w, zIndex: 5, pointerEvents: "none" }} />)}
               <img src="/world/sw2/land_ca.webp" alt="" draggable={false} style={{ position: "absolute", left: CA_LAND.x, top: CA_LAND.y, width: CA_LAND.w, zIndex: 4, pointerEvents: "none" }} />
               <img src="/world/sw2/ca_tower.webp" alt="キャリアアドバイザーの塔" draggable={false} style={{ position: "absolute", left: CA_TOWER.x - 120, top: CA_TOWER.y - 205, width: 240, zIndex: 7, pointerEvents: "none", filter: "drop-shadow(0 10px 10px rgba(16,47,112,.25))" }} />
               <div onClick={tap(extras.onCa)} style={{ position: "absolute", left: CA_GATE_POS.x - 62, top: CA_GATE_POS.y - 112, width: 124, zIndex: 9, cursor: "pointer", textAlign: "center" }}>
@@ -689,14 +692,14 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
               <div onClick={tap(extras.onCa)} style={{ ...plate, left: CA_SIGN.x, top: CA_SIGN.y, cursor: "pointer" }}>CAへの道 <span style={{ color: "#7A5AD9" }}>{caDone} / 12</span></div>
 
               {/* 広場の看板とマス */}
-              <div style={{ ...plate, left: PLAZA_SIGN.x, top: PLAZA_SIGN.y, pointerEvents: "none", fontSize: 12.5 }}>学びとチャレンジの広場</div>
+              <div style={{ ...plate, left: PLAZA_SIGN.x, top: PLAZA_SIGN.y, pointerEvents: "none", fontSize: 15 }}>学びとチャレンジの広場</div>
               {EXTRA_DEFS.map((d) => { const x = extras.st[d.id]; const st = x?.state ?? "soon"; const dim = st === "soon"; return (
-                <div key={d.id} onClick={tap(() => extras.onSpot(d.id))} style={{ position: "absolute", left: d.x - 34, top: d.y - 19, width: 68, zIndex: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-                  <div style={{ position: "relative", width: 32, height: 33, filter: "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }}>
+                <div key={d.id} onClick={tap(() => extras.onSpot(d.id))} style={{ position: "absolute", left: d.x - 42, top: d.y - 23, width: 84, zIndex: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+                  <div style={{ position: "relative", width: 40, height: 41, filter: "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }}>
                     <img src={`/world/sw2/token_${d.kind}.webp`} alt="" draggable={false} style={{ width: "100%", opacity: dim ? 0.6 : 1, filter: dim ? "grayscale(.7)" : "none" }} />
                     {badge(st, st === "doing" && x?.total ? `${x.done}/${x.total}` : undefined)}
                   </div>
-                  <div style={{ ...label, fontSize: 8.5, maxWidth: 68 }}>{d.title}</div>
+                  <div style={{ ...label, maxWidth: 84 }}>{d.title}</div>
                 </div>
               ); })}
             </>

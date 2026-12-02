@@ -9,8 +9,8 @@ export type ExtraKind = "course" | "challenge" | "practice";
 export type ExtraDef = { id: string; kind: ExtraKind; title: string; note: string; course?: string; challenge?: string; x: number; y: number };
 export type ExtraState = { state: "done" | "doing" | "todo" | "soon"; done?: number; total?: number; href?: string };
 
-/** 広場の絵（1536×1024）を置く位置と大きさ。MANAGEMENT と SALES のあいだの草原 */
-export const PLAZA_BOX = { x: 1300, y: 648, w: 560 };
+/** 広場の絵（1536×1024）を置く位置と大きさ。SALES の東に広げた土地 */
+export const PLAZA_BOX = { x: 2090, y: 385, w: 780 };
 const PS = PLAZA_BOX.w / 1536;
 const pp = (x: number, y: number): Pt => ({ x: Math.round(PLAZA_BOX.x + x * PS), y: Math.round(PLAZA_BOX.y + y * PS) });
 /** 絵の石の土台（上の段＝学び、まん中と下の段＝挑戦）。左から8個ずつ */
@@ -48,10 +48,10 @@ export const EXTRA_DEFS: ExtraDef[] = [
     chal(1, 6, "AI授業 Lv.2 講師", "教える側に回る"),
     chal(1, 7, "兼務する", "役割を広げる"),
 ];
-export const PLAZA_SIGN: Pt = pp(768, 40);
+export const PLAZA_SIGN: Pt = pp(768, 30);
 
 // ── CAへの道（島の東側に広げた土地。絵は 1024×1536）──
-export const CA_LAND = { x: 2010, y: 300, w: 635 };
+export const CA_LAND = { x: 2850, y: 300, w: 635 };
 const CS = CA_LAND.w / 1024;
 const caPt = (x: number, y: number): Pt => ({ x: Math.round(CA_LAND.x + x * CS), y: Math.round(CA_LAND.y + y * CS) });
 /** 絵の丸い広場（入口の次から、塔の手前まで12か所） */
@@ -126,3 +126,16 @@ export async function loadExtras(sb: SupabaseClient, uid: string): Promise<Extra
     (cleared.data ?? []).forEach((r: any) => { ca[r.stage_id] = "done"; });
     return { spots, ca, caComment };
 }
+
+// ---------- 広げた土地の飾り（絵はすべてChatGPT製。ここでは置く場所と大きさだけを決める） ----------
+/** つなぎの道：SALESの東の端から、広場の前を通って、CAへの道の入口まで。絵は左右を反転して置く */
+export const LINK_PATH = { x: 2000, y: 975, w: 910, flip: true };
+/** 草原の飾り。x,y は絵の左上、w は横幅 */
+export const DECOS: { f: string; x: number; y: number; w: number }[] = [
+  { f: "deco_windmill", x: 2165, y: 258, w: 130 },
+  { f: "deco_gazebo", x: 2630, y: 258, w: 128 },
+  { f: "deco_grove", x: 2775, y: 300, w: 112 },
+  { f: "deco_pond", x: 2075, y: 872, w: 165 },
+  { f: "deco_fountain", x: 2420, y: 880, w: 135 },
+  { f: "deco_flowerbed", x: 2690, y: 905, w: 135 },
+];

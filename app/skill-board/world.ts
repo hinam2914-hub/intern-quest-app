@@ -1,5 +1,5 @@
 // SKILL WORLD のレイアウト定義（表示専用。解放条件は skill_nodes.requires が正）
-export const WORLD_W = 2760;   // 東側に「CAへの道」の土地を足した（もとは 2000）
+export const WORLD_W = 3580;   // 東側に「CAへの道」の土地を足した（もとは 2000）
 export const WORLD_H = 1400;
 
 export type Pt = { x: number; y: number };
