@@ -83,7 +83,7 @@ export function useJourney() {
     const b2ok = (rookieDone["②研修・同行"] || 0) >= (rookieTotal["②研修・同行"] || 0) && (rookieTotal["②研修・同行"] || 0) > 0;
 
     const steps: Step[] = [
-        { no: 1, key: "village", img: "/island/house/sm/0_tent.png", title: "入社", desc: "入社日を登録しよう", reward: 10 },
+        { no: 1, key: "village", img: "/island/house/sm/0_tent.png", title: "入社", desc: "入社した日（面談した日）を入れて提出しよう", reward: 10 },
         { no: 2, key: "hut", img: "/island/house/sm/1_cabin.png", title: "キックオフ研修", desc: "学習コンテンツを視聴して基礎を固める", reward: 10 },
         { no: 7, key: "rookie", img: "/island/house/sm/2_house.png", title: "一人前チャレンジ研修", desc: "確認ワーク・即レス・常識デリカシーのテストに合格しよう", reward: 15 },
         { no: 3, key: "crystal", img: "/island/house/sm/3_big.png", title: "プレイヤー昇格", desc: "全体MTG出席・研修/イベント当日キャンセルなしを提出", reward: 20 },
@@ -163,6 +163,36 @@ export function useJourney() {
 export type Journey = ReturnType<typeof useJourney>;
 
 /** STEPの詳細カード（申請・日付入力・コンテンツ・テスト）。冒険マップ単独ページ時代のものをそのまま使う */
+/** 一人前チャレンジ研修：感想・意気込み・学んだことを書く欄（任意）。クリアの条件・承認・ポイントには関係しない。書いた文は残り、あとから直せる */
+function Step7Note({ userId, sub, onSaved }: { userId: string | null; sub: any; onSaved: (st: any) => void }) {
+    const [text, setText] = useState<string>(sub.review || "");
+    const [busy, setBusy] = useState(false);
+    const [msg, setMsg] = useState("");
+    const changed = text.trim() !== (sub.review || "").trim();
+    const save = async () => {
+        if (!userId || !text.trim() || busy) return;
+        setBusy(true); setMsg("");
+        const v = text.trim();
+        const { data: upd, error } = await supabase.from("journey_submissions").update({ review: v }).eq("user_id", userId).eq("step_no", 7).select("id");
+        let err = error;
+        if (!err && (!upd || upd.length === 0)) ({ error: err } = await supabase.from("journey_submissions").insert({ user_id: userId, step_no: 7, status: "none", review: v }));
+        setBusy(false);
+        if (err) { setMsg("保存できませんでした。時間をおいてもう一度お試しください。"); return; }
+        onSaved({ review: v }); setMsg("保存しました。");
+    };
+    return (
+        <div style={{ marginTop: 18 }}>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "#64748b", marginBottom: 4 }}>研修を受けてみて、感想や意気込みを書いてみよう（任意）</div>
+            <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginBottom: 8 }}>学んだことを書くのもおすすめです。日報でも、その日の学びを書いてみるといいよ。</div>
+            <textarea value={text} onChange={(e) => { setText(e.target.value); setMsg(""); }} placeholder="例）研修で学んだこと、これからやりたいこと" rows={4} style={{ width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12, border: "1px solid #cbd5e1", background: "#fff", color: "#1e293b", fontSize: 16, resize: "vertical", fontFamily: "inherit", lineHeight: 1.6 }} />
+            <button disabled={busy || !text.trim() || !changed} onClick={save} style={{ width: "100%", marginTop: 10, padding: "13px", borderRadius: 999, border: "none", cursor: (busy || !text.trim() || !changed) ? "not-allowed" : "pointer", opacity: (busy || !text.trim() || !changed) ? 0.5 : 1, background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", fontSize: 15, fontWeight: 800 }}>
+                {busy ? "保存中…" : sub.review ? "書き直して保存する" : "保存する"}
+            </button>
+            {msg && <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700, color: msg.startsWith("保存しました") ? "#166534" : "#b91c1c" }}>{msg}</div>}
+        </div>
+    );
+}
+
 export function StepCard({ step, state, onCta, sub, userId, onSaved, stepContents, doneContentIds, onOpenContent, passedTests, onGoTest, b1ok }: { step: Step; state: StepState; onCta: (path: string) => void; sub: { status: string; review: string; scheduled_date: string; mtg_attended?: boolean; mtg_date?: string; event_no_cancel?: boolean; event_date?: string; admin_comment?: string }; userId: string; onSaved: (st: any) => void; stepContents: Record<number, any[]>; doneContentIds: Set<string>; onOpenContent: (id: string) => void; passedTests: Set<string>; onGoTest: (path: string) => void; b1ok: boolean }) {
     const isNow = state === "now";
     const isLock = state === "lock";
@@ -238,7 +268,7 @@ export function StepCard({ step, state, onCta, sub, userId, onSaved, stepContent
             )}
             {(step.no === 1 || step.no === 2 || step.no === 4 || step.no === 5 || step.no === 7) && (state === "now" || state === "done") && (
                 <div style={{ marginTop: 18, padding: "13px 16px", borderRadius: 14, background: "#f5f3ff", border: "1px solid #e9e5ff", display: "flex", alignItems: "center", gap: 10 }}>
-                    <span style={{ fontSize: 13, fontWeight: 800, color: "#64748b", whiteSpace: "nowrap" }}>📅 {step.no === 1 ? "入社日" : step.no === 4 ? "DRM研修参加日" : step.no === 5 ? "キャリア面談日" : step.no === 7 ? "一人前チャレンジ研修日" : "キックオフ研修日"}</span>
+                    <span style={{ fontSize: 13, fontWeight: 800, color: "#64748b", whiteSpace: "nowrap" }}>📅 {step.no === 1 ? "入社日（面談した日）" : step.no === 4 ? "DRM研修参加日" : step.no === 5 ? "キャリア面談日" : step.no === 7 ? "一人前チャレンジ研修日" : "キックオフ研修日"}</span>
                     <input type="date" value={sub.scheduled_date} onChange={async (e) => {
                         const d = e.target.value;
                         onSaved({ scheduled_date: d });
@@ -250,7 +280,7 @@ export function StepCard({ step, state, onCta, sub, userId, onSaved, stepContent
                     }} style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", color: "#1e293b", fontSize: 16 }} />
                 </div>
             )}
-            {isNow && (step.no === 4 || step.no === 5) && sub.status !== "approved" && (
+            {isNow && (step.no === 1 || step.no === 4 || step.no === 5) && sub.status !== "approved" && (
                 sub.status === "pending" ? (
                     <div style={{ marginTop: 18, padding: "13px 16px", borderRadius: 12, textAlign: "center", background: "#fef3c7", color: "#b45309", fontSize: 14, fontWeight: 800, border: "1px solid #cbd5e1" }}>
                         ⏳ 申請中（承認待ち）
@@ -262,7 +292,7 @@ export function StepCard({ step, state, onCta, sub, userId, onSaved, stepContent
                         if (!upd || upd.length === 0) { await supabase.from("journey_submissions").insert({ user_id: userId, step_no: step.no, status: "pending", scheduled_date: sub.scheduled_date }); }
                         onSaved({ status: "pending" });
                     }} style={{ width: "100%", marginTop: 14, padding: "15px", borderRadius: 999, border: "none", cursor: sub.scheduled_date ? "pointer" : "not-allowed", opacity: sub.scheduled_date ? 1 : 0.5, background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", fontSize: 15, fontWeight: 900, boxShadow: "0 6px 22px rgba(22,163,74,.35)", letterSpacing: 1 }}>
-                        {step.no === 4 ? "📨 DRM研修に参加した" : "🎤 面談を受けた"}
+                        {step.no === 1 ? "📅 入社日を提出する" : step.no === 4 ? "📨 DRM研修に参加した" : "🎤 面談を受けた"}
                     </button>
                 )
             )}
@@ -330,7 +360,8 @@ export function StepCard({ step, state, onCta, sub, userId, onSaved, stepContent
                     </div>
                 </div>
             )}
-            {isNow && (step.no === 1 || step.no === 2) && sub.status !== "approved" && (
+            {step.no === 7 && (state === "now" || state === "done") && <Step7Note userId={userId} sub={sub} onSaved={onSaved} />}
+            {isNow && step.no === 2 && sub.status !== "approved" && (
                 sub.status === "pending" ? (
                     <div style={{ marginTop: 18 }}>
                         <div style={{ padding: "13px 16px", borderRadius: 12, textAlign: "center", background: "#fef3c7", color: "#b45309", fontSize: 14, fontWeight: 800, border: "1px solid #cbd5e1" }}>
@@ -342,8 +373,9 @@ export function StepCard({ step, state, onCta, sub, userId, onSaved, stepContent
                     </div>
                 ) : (
                     <div style={{ marginTop: 18 }}>
-                        <div style={{ fontSize: 13, fontWeight: 800, color: "#64748b", marginBottom: 8 }}>{step.no === 1 ? "入社・研修の感想" : "キックオフの感想"}を書いて送信（必須）</div>
-                        <textarea value={reviewText} onChange={(e) => setReviewText(e.target.value)} placeholder="学んだこと・目標などを書こう" rows={4} style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "1px solid #cbd5e1", background: "#fff", color: "#1e293b", fontSize: 16, resize: "vertical", boxSizing: "border-box", fontFamily: "inherit" }} />
+                        <div style={{ fontSize: 13, fontWeight: 800, color: "#64748b", marginBottom: 4 }}>研修を受けてみて、感想や意気込みを書いてみよう（必須）</div>
+                        <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginBottom: 8 }}>学んだことを書くのもおすすめです。日報でも、その日の学びを書いてみるといいよ。</div>
+                        <textarea value={reviewText} onChange={(e) => setReviewText(e.target.value)} placeholder="例）研修で学んだこと、これからやりたいこと" rows={4} style={{ width: "100%", padding: "12px 14px", borderRadius: 12, border: "1px solid #cbd5e1", background: "#fff", color: "#1e293b", fontSize: 16, resize: "vertical", boxSizing: "border-box", fontFamily: "inherit" }} />
                         <button disabled={sending || !reviewText.trim()} onClick={async () => {
                             if (!userId || !reviewText.trim()) return;
                             setSending(true);
