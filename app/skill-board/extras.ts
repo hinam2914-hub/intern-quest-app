@@ -48,7 +48,7 @@ export const EXTRA_DEFS: ExtraDef[] = [
     chal(1, 6, "AI授業 Lv.2 講師", "教える側に回る"),
     chal(1, 7, "テストコンプリート", "テストをすべて合格する"),
 ];
-export const PLAZA_SIGN: Pt = pp(768, 30);
+export const PLAZA_SIGN: Pt = pp(430, 28);   // アカデミーからの道が広場の上のまん中に入るので、看板は左へ寄せる
 
 // ── CAへの道（島の東側に広げた土地。絵は 1024×1536）──
 export const CA_LAND = { x: 2850, y: 300, w: 635 };
@@ -135,9 +135,9 @@ export const DECOS: { f: string; x: number; y: number; w: number }[] = [
   { f: "deco_windmill", x: 1925, y: 1385, w: 120 },
   { f: "deco_gazebo", x: 2905, y: 1790, w: 112 },
   { f: "deco_grove", x: 1915, y: 1700, w: 104 },
-  { f: "deco_pond", x: 2245, y: 905, w: 150 },
-  { f: "deco_fountain", x: 2420, y: 880, w: 135 },
-  { f: "deco_flowerbed", x: 2690, y: 905, w: 135 },
+  { f: "deco_pond", x: 2222, y: 900, w: 128 },
+  { f: "deco_fountain", x: 2608, y: 884, w: 112 },
+  { f: "deco_flowerbed", x: 2735, y: 918, w: 112 },
 ];
 
 // ---------- 王立アカデミー（広場の北）と 未知への冒険（広場の南）。絵はすべてChatGPT製 ----------
@@ -163,11 +163,22 @@ export const LIFE_FACS: { key: LifeKey; name: string; place: string; note: strin
   { key: "give", name: "誰かのために行動する", place: "支援施設", note: "自分の力を、ほかの人のために使う", img: "fac_support", pos: lp(1116, 485), w: 252 },
   { key: "world", name: "世界を広げる", place: "港・気球乗り場", note: "行ったことのない場所へ行く", img: "fac_port", pos: lp(698, 612), w: 240 },
 ];
-/** 南北の短い道（絵は 420×800）。メインストリートから未知への冒険へ、未知への冒険からCAの入口へ */
-export const NS_ROADS: { x: number; y: number; w: number }[] = [
-  { x: 2392, y: 1222, w: 120 },
-  { x: 2905, y: 1236, w: 96 },
-  { x: 2086, y: 880, w: 132 },   // 学びの広場の小道 → メインストリート
+/** 太い南北の道（絵は 420×1098。上下の端がラッパ状に広がり、横の道と三叉路になる）。
+ *  cx＝道の中心のx、y〜y+h＝見せる範囲。絵は長いので、keep で指定した側（top＝上の端／bottom＝下の端）を残して切り取って見せる */
+export const WIDE_ROADS: { cx: number; y: number; h: number; w: number; keep: "top" | "bottom" }[] = [
+  { cx: 2460, y: 340, h: 150, w: 172, keep: "bottom" },    // 王立アカデミー → 学びの広場
+  { cx: 2150, y: 856, h: 296, w: 172, keep: "bottom" },    // 学びの広場 → メインストリート
+  { cx: 2452, y: 1176, h: 240, w: 172, keep: "top" },      // メインストリート → 未知への冒険
+  { cx: 2940, y: 1200, h: 245, w: 150, keep: "top" },      // CAへの道の入口 → 未知への冒険
+];
+/** 王立図書館（学びの広場の目印。押すと学習ページへ） */
+export const LIBRARY = { x: 2352, y: 838, w: 236 };
+/** 遠くの空に置く飾り（地図より奥。遊べる場所ではない） */
+export const FAR_DECOS: { f: string; x: number; y: number; w: number; t: number }[] = [
+  { f: "far_castle", x: 420, y: 1420, w: 300, t: 9 },
+  { f: "far_island_1", x: 1180, y: 1760, w: 230, t: 7 },
+  { f: "far_island_2", x: 60, y: 1180, w: 160, t: 8 },
+  { f: "far_island_3", x: 3180, y: 1860, w: 100, t: 6 },
 ];
 
 /** いまあるチャレンジを、5つの区画に振り分ける表（題名で照合する。チャレンジ自体は書き換えない）。

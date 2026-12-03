@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { questMission, type EvalResult, type NodeState, type JobState, type Focus, type Reco } from "../lib/skills";
 import { WORLD_W, WORLD_H, WORLD_TOP, START, NODE_POS, JOB_POS, AREAS, AREA_COLOR, ROADS, JOURNEY_POS, pt, curve, type Pt } from "./world";
-import { EXTRA_DEFS, DECOS, LINK_PATH, ACADEMY_LAND, ACADEMY_DOOR, ACADEMY_SIGN, LIFE_LAND, LIFE_FACS, LIFE_SIGN, LIFE_COMPASS, NS_ROADS, type MapExtra, type LifeKey, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
+import { EXTRA_DEFS, DECOS, LINK_PATH, ACADEMY_LAND, ACADEMY_DOOR, ACADEMY_SIGN, LIFE_LAND, LIFE_FACS, LIFE_SIGN, LIFE_COMPASS, WIDE_ROADS, LIBRARY, FAR_DECOS,  type MapExtra, type LifeKey, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
 import { IP_POINTS, type StageState } from "../lib/stages";
 import AvatarLayered from "../components/AvatarLayered";
 import type { AvatarConfig } from "../lib/avatar/catalog";
@@ -30,7 +30,7 @@ const LANDMARK: Record<string, LM> = {
   think_4: { svg: "stone", badge: "⚗️" }, think_5: { img: "/island/house/2_house.png", w: 78, badge: "🏫" }, think_6: { svg: "observatory" },
   mgmt_1: { svg: "clock" }, mgmt_2: { svg: "ring", badge: "🎯" }, mgmt_3: { img: "/island/house/3_big.png", w: 92, badge: "🌱" },
   mgmt_4: { svg: "sign", badge: "🚩" }, mgmt_5: { svg: "wall" }, mgmt_6: { svg: "gate" },
-  ai_1: { svg: "lab" }, ai_2: { svg: "crystal", badge: "⌨️" }, ai_3: { svg: "lab", badge: "⚙️" }, ai_4: { svg: "crystal", badge: "⚡" }, ai_5: { svg: "lab", badge: "🤖" }, ai_6: { svg: "lab" },
+  ai_1: { img: "/world/sw2/ai_lab.webp", w: 62 }, ai_2: { img: "/world/sw2/ai_crystal.webp", w: 44, badge: "⌨️" }, ai_3: { img: "/world/sw2/ai_lab.webp", w: 62, badge: "⚙️" }, ai_4: { img: "/world/sw2/ai_crystal.webp", w: 44, badge: "⚡" }, ai_5: { img: "/world/sw2/ai_lab.webp", w: 62, badge: "🤖" }, ai_6: { img: "/world/sw2/ai_lab.webp", w: 62 },
 };
 
 /* 小さなSVGランドマーク */
@@ -83,7 +83,7 @@ function useTerrainImages(): Record<string, boolean> {
 
 export default function SkillWorld({ extras, res, avatarId, layered, selectedId, onSelect, focusTo, focus, locNodeId, walk, onWalkEnd, recos, title, camCmd, onAreaTap, onCamMode, hud, stages, onStageTap, journey, journeySel, onJourneyTap, stagePoints, onStagePointTap }: {
   /** やることのマス（学習・チャレンジ・練習）と CAへの道。渡されたときだけ描く */
-  extras?: { st: Record<string, ExtraState>; ca: Record<string, CaStatus>; onSpot: (id: string) => void; onCa: () => void; map?: MapExtra | null; onLife?: (k: LifeKey) => void; onLifeAll?: () => void; onAcademy?: () => void };
+  extras?: { st: Record<string, ExtraState>; ca: Record<string, CaStatus>; onSpot: (id: string) => void; onCa: () => void; map?: MapExtra | null; onLife?: (k: LifeKey) => void; onLifeAll?: () => void; onAcademy?: () => void; onLibrary?: () => void };
   stagePoints?: StagePoint[]; onStagePointTap?: (key: string) => void;
   /** 冒険マップの7STEP（START→SALES の道沿い） */
   journey?: JourneyMark[]; journeySel?: number | null; onJourneyTap?: (no: number) => void;
@@ -117,6 +117,11 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
   const lodDetail = cam.s >= (isMobile ? 0.7 : 0.6);
   /** エリアの看板の倍率（引くほど大きくして、全体表示でも読めるようにする） */
   const plateS = lodWorld ? Math.min(6, 0.8 / cam.s) : isMobile ? Math.min(inv, 1.8) : 1;
+  /** エリアの看板（6エリア共通の見た目：白地・金の縁・ロイヤルブルーの文字） */
+  const plateCss: React.CSSProperties = { position: "absolute", transform: `translate(-50%,-50%) scale(${plateS})`, background: "linear-gradient(180deg,#fff,#eef6ff)", border: "2.5px solid #D9A441", color: "#102F70", fontWeight: 900, borderRadius: 999, padding: "4px 14px", whiteSpace: "nowrap", boxShadow: "0 4px 0 rgba(16,47,112,.25)", fontSize: 15, zIndex: 11 };
+  const plateNum: React.CSSProperties = { color: "#1454B8", marginLeft: 6 };
+  /** 看板の左に付ける、エリアの紋章 */
+  const em = (k: string) => <img src={`/world/sw2/emblem_area_${k}.webp`} alt="" draggable={false} style={{ width: 24, height: 24, verticalAlign: "-6px", margin: "-2px 5px -2px -7px" }} />;
 
   const byId = new Map(res.nodes.map((n) => [n.id, n]));
   const unlockedByCat: Record<string, number> = {};
@@ -304,6 +309,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
 
       {/* 遠景（パララックス） */}
       <div style={{ position: "absolute", left: 0, top: 0, width: WORLD_W, height: WORLD_H, transform: `translate(${cam.x * 0.3 + (vp.w / 2 - (WORLD_W * cam.s) / 2) * 0.7}px,${cam.y * 0.3 + (vp.h / 2 - (WORLD_H * cam.s) / 2) * 0.7}px) scale(${cam.s})`, transformOrigin: "0 0", pointerEvents: "none" }}>
+        {FAR_DECOS.map((d, i) => <img key={d.f} src={`/world/sw2/${d.f}.webp`} alt="" draggable={false} style={{ position: "absolute", left: d.x, top: d.y, width: d.w, animation: `swFloat ${d.t}s ease-in-out ${i * 0.7}s infinite alternate` }} />)}
         <img src="/world/balloon.png" alt="" style={{ position: "absolute", left: 1150, top: 60, width: 70, animation: "swBalloon 16s ease-in-out infinite alternate", filter: "drop-shadow(0 6px 6px rgba(0,0,0,.15))", opacity: 0.85 }} />
         {[0, 1].map((i) => <div key={i} style={{ position: "absolute", left: 0, top: 160 + i * 320, fontSize: 15, animation: `swBird ${45 + i * 15}s linear infinite`, animationDelay: `${-i * 12}s`, opacity: 0.8 }}>🕊️</div>)}
       </div>
@@ -341,8 +347,8 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
         <Fill d={blobPath(UPPER_PTS)} dy={16} color="linear-gradient(180deg,#b08a5c 0%,#8b6a44 40%,#4b3626 100%)" />
         <Fill d={blobPath(UPPER_PTS)} img={TERRAIN_IMG.highland} size={380} color="linear-gradient(180deg,#e6f6d6,#a9d49a)" />
         {/* AI：研究デッキ */}
-        <Fill d={blobPath(AI_DECK_PTS)} dy={12} color="#7c6fb0" opacity={0.9} />
-        <Fill d={blobPath(AI_DECK_PTS)} img={TERRAIN_IMG.ai} size={220} color="#ede9fe" />
+        <Fill d={blobPath(AI_DECK_PTS)} dy={12} color="#9bbfd6" opacity={0.9} />
+        <Fill d={blobPath(AI_DECK_PTS)} img={TERRAIN_IMG.ai} size={220} color="#f3f8fc" />
         {/* COMM：丘・花畑 */}
         <Fill d={blobPath(HILL_PTS)} color="#8fd47a" opacity={0.55} />
         <Fill d={blobPath(MEADOW_PTS)} img={TERRAIN_IMG.meadow} size={384} color="linear-gradient(180deg,#c9f3a8,#b6e89a)" mask="radial-gradient(ellipse 760px 140px at 685px 1185px, #000 60%, transparent 100%)" />
@@ -369,7 +375,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
             {/* 地形タイル（画像が無ければ透明＝下のグラデーションが見える） */}
             <radialGradient id="forestFade" cx="50%" cy="50%" r="50%"><stop offset=".55" stopColor="#fff" /><stop offset="1" stopColor="#000" /></radialGradient>
             <mask id="forestMask"><path d={blobPath(FOREST_PTS)} fill="url(#forestFade)" /></mask>
-            <linearGradient id="aiGlow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#67e8f9" /><stop offset=".5" stopColor="#c4b5fd" /><stop offset="1" stopColor="#67e8f9" /></linearGradient>
+            <linearGradient id="aiGlow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#67e8f9" /><stop offset=".5" stopColor="#e0f7ff" /><stop offset="1" stopColor="#67e8f9" /></linearGradient>
             <clipPath id="clipCliffBand"><path d={blobPath(LAND_PTS)} transform="translate(0,64)" /></clipPath>
             <radialGradient id="meadowFade" cx="50%" cy="50%" r="50%"><stop offset=".6" stopColor="#fff" /><stop offset="1" stopColor="#000" /></radialGradient>
             <mask id="meadowMask"><path d={blobPath(MEADOW_PTS)} fill="url(#meadowFade)" /></mask>
@@ -448,8 +454,8 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
 
         {/* ---------- AI 浮遊島（ノードごと・画像） ---------- */}
         {res.nodes.filter((n) => n.category === "ai").map((n, i) => {
-          const p = NODE_POS[n.id]; const w = n.kind === "key" ? 260 : 170 + i * 10; const hid = n.is_hidden && n.status === "locked";
-          return (<img key={n.id} src="/world/crystal_island.png" alt="" style={{ position: "absolute", left: p.x - w / 2, top: p.y - w * 0.42, width: w, pointerEvents: "none", animation: `swFloat ${4 + i * 0.6}s ease-in-out infinite alternate`, opacity: hid ? 0.5 : 1, filter: hid ? "blur(2px)" : "drop-shadow(0 16px 14px rgba(60,40,120,.35))" }} />);
+          const p = NODE_POS[n.id]; const w = n.kind === "key" ? 210 : 140 + i * 8; const hid = n.is_hidden && n.status === "locked";
+          return (<img key={n.id} src="/world/sw2/crystal_island2.webp" alt="" style={{ position: "absolute", left: p.x - w / 2, top: p.y - w * 0.4, width: w, pointerEvents: "none", animation: `swFloat ${4 + i * 0.6}s ease-in-out infinite alternate`, opacity: hid ? 0.5 : 1, filter: hid ? "blur(2px)" : "drop-shadow(0 16px 14px rgba(40,90,140,.3))" }} />);
         })}
         {!explored("ai") && [0, 1].map((i) => <img key={"aic" + i} src="/world/sm/cloud_soft.png" alt="" style={{ position: "absolute", left: 600 + i * 220, top: 240 - (i % 2) * 30, width: 170, opacity: 0.85, pointerEvents: "none", animation: `swFloat ${5 + i}s ease-in-out infinite alternate`, zIndex: 5 }} />)}
 
@@ -489,7 +495,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
 
         {/* 地域看板 */}
         {AREAS.map((a) => (
-          <div key={a.key} style={{ position: "absolute", left: a.sign.x, top: a.sign.y - (a.key === "ai" ? 70 : 60), transform: `scale(${Math.min(inv, 1.8)})`, transformOrigin: "0 100%", padding: "5px 14px", borderRadius: 12, background: "linear-gradient(180deg,#fff,#fdf6e3)", border: `2px solid ${Z(a.key)}`, fontSize: 12, fontWeight: 900, letterSpacing: 1, color: Z(a.key), boxShadow: "0 4px 10px rgba(0,0,0,.15)", whiteSpace: "nowrap", zIndex: 6 }}>{a.emoji} {a.label}</div>
+          <div key={a.key} style={{ display: lodWorld ? "none" : undefined, position: "absolute", left: a.sign.x, top: a.sign.y - (a.key === "ai" ? 70 : 60), transform: `scale(${Math.min(inv, 1.8)})`, transformOrigin: "0 100%", padding: "5px 14px", borderRadius: 12, background: "linear-gradient(180deg,#fff,#fdf6e3)", border: `2px solid ${Z(a.key)}`, fontSize: 12, fontWeight: 900, letterSpacing: 1, color: Z(a.key), boxShadow: "0 4px 10px rgba(0,0,0,.15)", whiteSpace: "nowrap", zIndex: 6 }}>{a.emoji} {a.label}</div>
         ))}
 
         {/* ---------- 木・茂み・岩（画像） ---------- */}
@@ -520,7 +526,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
             <div key={n.id} onClick={() => clickNode(n)} style={{ position: "absolute", left: p.x - w / 2, top: p.y - lmH - 18, width: w, cursor: "pointer", zIndex: sel ? 20 : isCur ? 12 : 10, transition: "transform .2s", transform: sel ? "scale(1.1)" : "none", textAlign: "center" }}>
               {/* CURRENT QUEST：光柱・リング・キラキラ */}
               {isCur && <>
-                <div style={{ position: "absolute", left: "50%", bottom: 8, width: 84, height: 320, marginLeft: -42, background: "linear-gradient(180deg, rgba(251,191,36,0) 0%, rgba(253,224,71,.45) 55%, rgba(251,191,36,.75) 100%)", filter: "blur(5px)", pointerEvents: "none", animation: "swGlow 2s ease-in-out infinite alternate" }} />
+                <img src="/world/sw2/fx_light.webp" alt="" draggable={false} style={{ position: "absolute", left: "50%", bottom: -6, width: 120, marginLeft: -60, pointerEvents: "none", animation: "swGlow 2s ease-in-out infinite alternate" }} />
                 <div style={{ position: "absolute", left: "50%", bottom: 6, width: w + 40, height: 30, marginLeft: -(w + 40) / 2, borderRadius: "50%", border: "4px solid #fbbf24", boxShadow: "0 0 18px #fbbf24, inset 0 0 18px rgba(251,191,36,.6)", pointerEvents: "none", animation: "swPulse 2s ease-in-out infinite" }} />
                 {[0, 1, 2, 3].map((i) => <div key={i} style={{ position: "absolute", left: 8 + i * 28, top: -10 + (i % 2) * 30, fontSize: 12, animation: `swTwinkle ${1 + i * 0.3}s ease-in-out infinite alternate` }}>✨</div>)}
                 <div style={{ position: "absolute", top: -62, left: "50%", transform: `translateX(-50%) scale(${inv})`, transformOrigin: "50% 100%", fontSize: 9, fontWeight: 900, letterSpacing: 1, color: "#92400e", background: "#fde68a", borderRadius: 6, padding: "1px 6px", whiteSpace: "nowrap", zIndex: 3 }}>CURRENT QUEST</div>
@@ -655,13 +661,19 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
           );
         })}
 
+        {/* ---------- 全体表示のときだけ出す、西側2エリアの看板（東の4エリアと同じ見た目） ---------- */}
+        {lodWorld && (() => { const main = (stages ?? []).filter((x) => !x.track); return (<>
+          <div style={{ ...plateCss, left: 720, top: 790, pointerEvents: "none" }}>{em("skill")}スキルの成長<span style={plateNum}>{res.nodes.filter((n) => n.status === "unlocked").length} / {res.nodes.length}</span></div>
+          <div style={{ ...plateCss, left: 1540, top: 1130, pointerEvents: "none" }}>{em("work")}仕事の成長{main.length > 0 ? <span style={plateNum}>{main.filter((x) => x.cleared).length} / {main.length}</span> : null}</div>
+        </>); })()}
+
         {/* ---------- やることのマス（広場）と CAへの道 ---------- */}
         {extras && (() => {
           const tap = (fn: () => void) => (e: React.MouseEvent) => { e.stopPropagation(); if (drag.current?.moved) return; nodeClicked.current = true; fn(); };
           const caDone = CA_LEVELS.filter((l) => extras.ca[l.id] === "done").length;
           const gateOk = extras.ca[CA_GATE.id] === "done";
           const caNext = gateOk ? CA_LEVELS.find((l) => extras.ca[l.id] !== "done") : null;
-          const plate: React.CSSProperties = { position: "absolute", transform: `translate(-50%,-50%) scale(${plateS})`, background: "linear-gradient(180deg,#fff,#eef6ff)", border: "2.5px solid #D9A441", color: "#102F70", fontWeight: 900, borderRadius: 999, padding: "4px 14px", whiteSpace: "nowrap", boxShadow: "0 4px 0 rgba(16,47,112,.25)", fontSize: 14, zIndex: 11 };
+          const plate = plateCss;
           const label: React.CSSProperties = { display: lodDetail ? undefined : "none", fontSize: 9.5, fontWeight: 800, lineHeight: 1.2, color: "#102F70", background: "rgba(255,255,255,.95)", borderRadius: 7, padding: "2px 5px", textAlign: "center", boxShadow: "0 1px 4px rgba(16,47,112,.2)" };
           // 印（絵）の上に、状態の小さなしるしを重ねる
           const badge = (st: string, text?: string) => st === "done" ? <i style={{ position: "absolute", right: -3, top: -3, width: 16, height: 16, borderRadius: "50%", background: "#1F9D6B", border: "2px solid #fff", display: "grid", placeItems: "center" }}><b style={{ width: 4, height: 8, borderRight: "2.5px solid #fff", borderBottom: "2.5px solid #fff", transform: "rotate(45deg) translate(-1px,-1px)" }} /></i>
@@ -671,20 +683,32 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
               {/* 絵：広場の地面、CAへの道の地面（どちらも草原の上に重ねる） */}
               <img src="/world/sw2/plaza.webp" alt="" draggable={false} style={{ position: "absolute", left: PLAZA_BOX.x, top: PLAZA_BOX.y, width: PLAZA_BOX.w, zIndex: 4, pointerEvents: "none" }} />
               {/* 絵：王立アカデミー（北）と 未知への冒険（南）。短い南北の道は、土地やメインストリートの草に隠れないよう上に重ねる */}
-              {NS_ROADS.map((r, i) => <img key={i} src="/world/sw2/road_ns.webp" alt="" draggable={false} style={{ position: "absolute", left: r.x, top: r.y, width: r.w, zIndex: 6, pointerEvents: "none" }} />)}
+              {WIDE_ROADS.map((r, i) => (
+                <div key={i} style={{ position: "absolute", left: r.cx - r.w / 2, top: r.y, width: r.w, height: r.h, overflow: "hidden", zIndex: 6, pointerEvents: "none", WebkitMaskImage: `linear-gradient(${r.keep === "top" ? "to bottom" : "to top"}, #000 82%, transparent)`, maskImage: `linear-gradient(${r.keep === "top" ? "to bottom" : "to top"}, #000 82%, transparent)` }}>
+                  <img src="/world/sw2/road_ns_wide.webp" alt="" draggable={false} style={{ position: "absolute", left: 0, width: r.w, ...(r.keep === "top" ? { top: 0 } : { bottom: 0 }) }} />
+                </div>
+              ))}
+              {/* 絵：王立図書館（学びの広場の目印） */}
+              <div onClick={extras.onLibrary ? tap(extras.onLibrary) : undefined} role="button" aria-label="王立図書館" style={{ position: "absolute", left: LIBRARY.x, top: LIBRARY.y, width: LIBRARY.w, zIndex: 8, cursor: "pointer", textAlign: "center" }}>
+                <img src="/world/sw2/library.webp" alt="" draggable={false} style={{ width: "100%", display: "block", filter: "drop-shadow(0 6px 5px rgba(16,47,112,.22))" }} />
+                <div style={{ display: lodWorld ? "none" : "inline-block", marginTop: -14, position: "relative", background: "linear-gradient(180deg,#fff,#eef6ff)", border: "2px solid #D9A441", borderRadius: 999, padding: "2px 11px", fontSize: 11.5, fontWeight: 900, color: "#102F70", boxShadow: "0 3px 0 rgba(16,47,112,.22)", whiteSpace: "nowrap", transform: isMobile ? `scale(${Math.min(inv, 1.35)})` : undefined, transformOrigin: "50% 0" }}>王立図書館</div>
+                {EXTRA_DEFS.length > 0 && EXTRA_DEFS.every((d) => extras.st[d.id]?.state === "done") && <img src="/world/sw2/fx_trophy.webp" alt="" draggable={false} style={{ position: "absolute", right: -30, bottom: 8, width: 52 }} />}
+              </div>
               <img src="/world/sw2/academy_land.webp" alt="" draggable={false} style={{ position: "absolute", left: ACADEMY_LAND.x, top: ACADEMY_LAND.y, width: ACADEMY_LAND.w, zIndex: 4, pointerEvents: "none" }} />
               <img src="/world/sw2/life_land.webp" alt="" draggable={false} style={{ position: "absolute", left: LIFE_LAND.x, top: LIFE_LAND.y, width: LIFE_LAND.w, zIndex: 4, pointerEvents: "none" }} />
               {extras.onAcademy && <>
                 <div onClick={tap(extras.onAcademy)} aria-label="王立アカデミー" role="button" style={{ position: "absolute", left: ACADEMY_DOOR.x - 190, top: ACADEMY_DOOR.y - 170, width: 380, height: 250, zIndex: 9, cursor: "pointer" }} />
-                <div onClick={tap(extras.onAcademy)} style={{ ...plate, left: ACADEMY_SIGN.x, top: ACADEMY_SIGN.y, cursor: "pointer", fontSize: 15 }}>王立アカデミー{extras.map ? <span style={{ color: "#1454B8", marginLeft: 6 }}>研修 {extras.map.academy.length}</span> : null}</div>
+                <div onClick={tap(extras.onAcademy)} style={{ ...plate, left: ACADEMY_SIGN.x, top: ACADEMY_SIGN.y, cursor: "pointer", fontSize: 15 }}>{em("academy")}王立アカデミー{extras.map ? <span style={plateNum}>研修 {extras.map.academy.length}</span> : null}</div>
               </>}
               {(() => { const all = extras.map ? Object.values(extras.map.life) : []; const d = all.reduce((n, x) => n + x.done, 0), t = all.reduce((n, x) => n + x.items.length, 0); const open = extras.onLifeAll ? tap(extras.onLifeAll) : undefined; return (<>
+                {t > 0 && d === t && <img src="/world/sw2/fx_trophy.webp" alt="" draggable={false} style={{ position: "absolute", left: LIFE_COMPASS.x - 32, top: LIFE_COMPASS.y - 60, width: 64, zIndex: 10, pointerEvents: "none" }} />}
                 <div onClick={open} aria-label="未知への冒険の進み具合" role="button" style={{ position: "absolute", left: LIFE_COMPASS.x - 78, top: LIFE_COMPASS.y - 58, width: 156, height: 116, borderRadius: "50%", zIndex: 9, cursor: "pointer" }} />
-                <div onClick={open} style={{ ...plate, left: LIFE_SIGN.x, top: LIFE_SIGN.y, cursor: "pointer", fontSize: 15 }}>未知への冒険{extras.map ? <span style={{ color: "#b7791f", marginLeft: 6 }}>{d} / {t}</span> : null}</div>
+                <div onClick={open} style={{ ...plate, left: LIFE_SIGN.x, top: LIFE_SIGN.y, cursor: "pointer", fontSize: 15 }}>{em("life")}未知への冒険{extras.map ? <span style={plateNum}>{d} / {t}</span> : null}</div>
               </>); })()}
               {LIFE_FACS.map((f) => { const ls = extras.map?.life[f.key]; const h = f.w * 0.74; return (
                 <div key={f.key} onClick={extras.onLife ? tap(() => extras.onLife!(f.key)) : undefined} style={{ position: "absolute", left: f.pos.x - f.w / 2, top: f.pos.y - h * 0.72, width: f.w, zIndex: 9, cursor: "pointer", textAlign: "center" }}>
                   <img src={`/world/sw2/${f.img}.webp`} alt="" draggable={false} style={{ width: "100%", display: "block", filter: "drop-shadow(0 6px 5px rgba(16,47,112,.22))" }} />
+                  {ls && ls.items.length > 0 && ls.done === ls.items.length && <img src="/world/sw2/fx_flag_gold.webp" alt="" draggable={false} style={{ position: "absolute", right: -6, top: h * 0.3, width: 44 }} />}
                   <div style={{ display: lodWorld ? "none" : "inline-flex", transform: isMobile ? `scale(${Math.min(inv, 1.35)})` : undefined, transformOrigin: "50% 0", alignItems: "center", gap: 5, marginTop: -12, background: "linear-gradient(180deg,#fff,#eef6ff)", border: "2px solid #D9A441", borderRadius: 999, padding: "2px 10px 2px 3px", boxShadow: "0 3px 0 rgba(16,47,112,.22)", whiteSpace: "nowrap", position: "relative" }}>
                     <img src={`/world/sw2/emblem_life_${f.key}.webp`} alt="" draggable={false} style={{ width: 26, height: 26 }} />
                     <span style={{ fontSize: 11.5, fontWeight: 900, color: "#102F70" }}>{f.name}</span>
@@ -710,10 +734,11 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
                   <div style={{ ...label, whiteSpace: "nowrap" }}>{l.title}</div>
                 </div>
               ); })}
-              <div onClick={tap(extras.onCa)} style={{ ...plate, left: CA_SIGN.x, top: CA_SIGN.y, cursor: "pointer" }}>CAへの道 <span style={{ color: "#7A5AD9" }}>{caDone} / 12</span></div>
+              {caDone === 12 && <img src="/world/sw2/fx_trophy.webp" alt="" draggable={false} style={{ position: "absolute", left: CA_TOWER.x + 70, top: CA_TOWER.y - 40, width: 64, zIndex: 10, pointerEvents: "none" }} />}
+              <div onClick={tap(extras.onCa)} style={{ ...plate, left: CA_SIGN.x, top: CA_SIGN.y, cursor: "pointer" }}>{em("ca")}CAへの道<span style={plateNum}>{caDone} / 12</span></div>
 
               {/* 広場の看板とマス */}
-              <div style={{ ...plate, left: PLAZA_SIGN.x, top: PLAZA_SIGN.y, pointerEvents: "none", fontSize: 15 }}>学びの広場<span style={{ color: "#1454B8", marginLeft: 6 }}>{EXTRA_DEFS.filter((d) => extras.st[d.id]?.state === "done").length} / {EXTRA_DEFS.length}</span></div>
+              <div style={{ ...plate, left: PLAZA_SIGN.x, top: PLAZA_SIGN.y, pointerEvents: "none", fontSize: 15 }}>{em("learn")}学びの広場<span style={plateNum}>{EXTRA_DEFS.filter((d) => extras.st[d.id]?.state === "done").length} / {EXTRA_DEFS.length}</span></div>
               {EXTRA_DEFS.map((d) => { const x = extras.st[d.id]; const st = x?.state ?? "soon"; const dim = st === "soon"; return (
                 <div key={d.id} onClick={tap(() => extras.onSpot(d.id))} style={{ position: "absolute", left: d.x - 42, top: d.y - 23, width: 84, zIndex: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
                   <div style={{ position: "relative", width: 40, height: 41, filter: "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }}>
