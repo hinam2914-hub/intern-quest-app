@@ -18,11 +18,13 @@ type Sub = {
     name?: string;
 };
 
-const STEP_LABEL: Record<number, string> = { 1: "STEP1 入社・スラック研修", 2: "STEP2 登竜門キックオフ研修", 3: "STEP3 プレイヤー昇格", 4: "STEP4 DRMスタート", 5: "STEP5 キャリア面談・配属" };
-const STEP_PT: Record<number, number> = { 1: 10, 2: 10, 3: 20, 4: 20, 5: 20 };
+// 0＝一人前チャレンジ研修の感想（冒険マップの3つ目のSTEP。テスト合格に加えて、この感想の承認でクリアになる）
+const STEP_LABEL: Record<number, string> = { 0: "一人前チャレンジ研修（感想）", 1: "STEP1 入社・スラック研修", 2: "STEP2 登竜門キックオフ研修", 3: "STEP3 プレイヤー昇格", 4: "STEP4 DRMスタート", 5: "STEP5 キャリア面談・配属" };
+const STEP_PT: Record<number, number> = { 0: 0, 1: 10, 2: 10, 3: 20, 4: 20, 5: 20 };
 
 // STEP色分け: 1緑 2青 3紫 4オレンジ 5金
 const STEP_COLOR: Record<number, { fg: string; bg: string; bd: string }> = {
+    0: { fg: "#38bdf8", bg: "rgba(56,189,248,.12)", bd: "rgba(56,189,248,.35)" },
     1: { fg: "#34d399", bg: "rgba(52,211,153,.12)", bd: "rgba(52,211,153,.35)" },
     2: { fg: "#60a5fa", bg: "rgba(96,165,250,.12)", bd: "rgba(96,165,250,.35)" },
     3: { fg: "#a78bfa", bg: "rgba(167,139,250,.12)", bd: "rgba(167,139,250,.35)" },
@@ -31,7 +33,7 @@ const STEP_COLOR: Record<number, { fg: string; bg: string; bd: string }> = {
 };
 
 // 提出タイプアイコン
-const stepIcon = (n: number) => n === 1 ? "🏘️" : n === 2 ? "📚" : n === 3 ? "🎁" : n === 4 ? "📞" : "🤝";
+const stepIcon = (n: number) => n === 0 ? "🌱" : n === 1 ? "🏘️" : n === 2 ? "📚" : n === 3 ? "🎁" : n === 4 ? "📞" : "🤝";
 
 const STEPS = [
     { no: 1, icon: "🏘️", title: "入社・スラック研修" },
@@ -73,7 +75,7 @@ export default function JourneyTab() {
     const load = async () => {
         setLoading(true);
         const [{ data: subRows }, { data: userRows }] = await Promise.all([
-            supabase.from("journey_submissions").select("*").in("step_no", [1, 2, 3, 4, 5]).order("created_at", { ascending: false }),
+            supabase.from("journey_submissions").select("*").in("step_no", [0, 1, 2, 3, 4, 5]).order("created_at", { ascending: false }),
             supabase.from("profiles").select("id, name").eq("is_active", true),
         ]);
         const nameMap: Record<string, string> = {};
@@ -100,10 +102,11 @@ export default function JourneyTab() {
     useEffect(() => { load(); }, []);
 
     const approve = async (s: Sub) => {
-        if (!confirm(s.name + " さんの「" + STEP_LABEL[s.step_no] + "」を承認しますか？（+" + STEP_PT[s.step_no] + "pt）")) return;
+        const pt = STEP_PT[s.step_no] || 0;
+        if (!confirm(s.name + " さんの「" + STEP_LABEL[s.step_no] + "」を承認しますか？" + (pt > 0 ? "（+" + pt + "pt）" : "（ポイントの付与はありません）"))) return;
         const { error } = await supabase.from("journey_submissions").update({ status: "approved" }).eq("id", s.id);
         if (error) { alert("承認に失敗: " + error.message); return; }
-        if (s.status !== "approved") {
+        if (s.status !== "approved" && pt > 0) {
             const { error: phErr } = await supabase.from("points_history").insert({ user_id: s.user_id, change: STEP_PT[s.step_no], reason: STEP_LABEL[s.step_no] + " 完了" });
             if (phErr) alert("ポイント付与に失敗: " + phErr.message);
         }

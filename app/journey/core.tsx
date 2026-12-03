@@ -118,7 +118,10 @@ export function useJourney() {
         }
         if (no === 7) {
             if (stateOf(2) !== "done") return "lock";   // STEP2(キックオフ)未完なら施錠
-            return (contentDone(7) && testsDone(7)) ? "done" : "now"; // 一人前チャレンジ：テスト合格
+            // 一人前チャレンジ：テスト合格 ＋ 感想の承認（感想は step_no=0 の行に持つ。7 にすると「承認ずみの最大STEP」を見ている他の画面がずれるため）。
+            // 感想の欄ができる前に先のSTEPへ進んでいた人（STEP3以降を提出ずみ）は、今までどおりクリア扱いのままにする
+            const advanced = [3, 4, 5].some((n) => ["pending", "approved", "rejected"].includes(subs[n]?.status));
+            return (contentDone(7) && testsDone(7) && (subs[0]?.status === "approved" || advanced)) ? "done" : "now";
         }
         if (no === 3) {
             if (stateOf(7) !== "done") return "lock";   // 一人前チャレンジ未完なら施錠
@@ -163,37 +166,52 @@ export function useJourney() {
 export type Journey = ReturnType<typeof useJourney>;
 
 /** STEPの詳細カード（申請・日付入力・コンテンツ・テスト）。冒険マップ単独ページ時代のものをそのまま使う */
-/** 一人前チャレンジ研修：感想・意気込み・学んだことを書く欄（任意）。クリアの条件・承認・ポイントには関係しない。書いた文は残り、あとから直せる */
-function Step7Note({ userId, sub, onSaved }: { userId: string | null; sub: any; onSaved: (st: any) => void }) {
-    const [text, setText] = useState<string>(sub.review || "");
+/** 一人前チャレンジ研修：感想・意気込み・学んだことを書いて送る欄（承認制）。提出は journey_submissions の step_no=0 の行に入れる */
+function Step7Note({ userId, note, onSaved }: { userId: string | null; note: any; onSaved: (st: any) => void }) {
+    const [text, setText] = useState<string>(note.status === "rejected" ? note.review || "" : "");
     const [busy, setBusy] = useState(false);
-    const [msg, setMsg] = useState("");
-    const changed = text.trim() !== (sub.review || "").trim();
-    const save = async () => {
+    const [err, setErr] = useState("");
+    const box: React.CSSProperties = { marginTop: 10, padding: "12px 14px", borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0", fontSize: 13, color: "#334155", lineHeight: 1.6, whiteSpace: "pre-wrap" };
+    if (note.status === "approved") return (
+        <div style={{ marginTop: 18 }}>
+            <div style={{ padding: "11px 16px", borderRadius: 12, textAlign: "center", background: "#dcfce7", color: "#166534", fontSize: 14, fontWeight: 800, border: "1px solid #86efac" }}>✓ 感想は承認ずみ</div>
+            {note.review && <div style={box}>{note.review}</div>}
+        </div>
+    );
+    if (note.status === "pending") return (
+        <div style={{ marginTop: 18 }}>
+            <div style={{ padding: "13px 16px", borderRadius: 12, textAlign: "center", background: "#fef3c7", color: "#b45309", fontSize: 14, fontWeight: 800, border: "1px solid #cbd5e1" }}>⏳ 感想を送信済み（承認待ち）</div>
+            {note.review && <div style={box}>{note.review}</div>}
+        </div>
+    );
+    const send = async () => {
         if (!userId || !text.trim() || busy) return;
-        setBusy(true); setMsg("");
+        setBusy(true); setErr("");
         const v = text.trim();
-        const { data: upd, error } = await supabase.from("journey_submissions").update({ review: v }).eq("user_id", userId).eq("step_no", 7).select("id");
-        let err = error;
-        if (!err && (!upd || upd.length === 0)) ({ error: err } = await supabase.from("journey_submissions").insert({ user_id: userId, step_no: 7, status: "none", review: v }));
+        const { error } = await supabase.from("journey_submissions").upsert({ user_id: userId, step_no: 0, status: "pending", review: v }, { onConflict: "user_id,step_no" });
         setBusy(false);
-        if (err) { setMsg("保存できませんでした。時間をおいてもう一度お試しください。"); return; }
-        onSaved({ review: v }); setMsg("保存しました。");
+        if (error) { setErr("送信できませんでした：" + error.message); return; }
+        onSaved({ status: "pending", review: v });
     };
     return (
         <div style={{ marginTop: 18 }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: "#64748b", marginBottom: 4 }}>研修を受けてみて、感想や意気込みを書いてみよう（任意）</div>
+            {note.status === "rejected" && (
+                <div style={{ marginBottom: 12, padding: "12px 14px", borderRadius: 12, background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", fontSize: 13, lineHeight: 1.6, whiteSpace: "pre-wrap" }}>
+                    <b style={{ display: "block", marginBottom: 2 }}>↩ 差し戻されました。直してもう一度送ってください</b>{note.admin_comment}
+                </div>
+            )}
+            <div style={{ fontSize: 13, fontWeight: 800, color: "#64748b", marginBottom: 4 }}>研修を受けてみて、感想や意気込みを書いてみよう（必須）</div>
             <div style={{ fontSize: 12.5, color: "#64748b", lineHeight: 1.7, marginBottom: 8 }}>学んだことを書くのもおすすめです。日報でも、その日の学びを書いてみるといいよ。</div>
-            <textarea value={text} onChange={(e) => { setText(e.target.value); setMsg(""); }} placeholder="例）研修で学んだこと、これからやりたいこと" rows={4} style={{ width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12, border: "1px solid #cbd5e1", background: "#fff", color: "#1e293b", fontSize: 16, resize: "vertical", fontFamily: "inherit", lineHeight: 1.6 }} />
-            <button disabled={busy || !text.trim() || !changed} onClick={save} style={{ width: "100%", marginTop: 10, padding: "13px", borderRadius: 999, border: "none", cursor: (busy || !text.trim() || !changed) ? "not-allowed" : "pointer", opacity: (busy || !text.trim() || !changed) ? 0.5 : 1, background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", fontSize: 15, fontWeight: 800 }}>
-                {busy ? "保存中…" : sub.review ? "書き直して保存する" : "保存する"}
+            <textarea value={text} onChange={(e) => { setText(e.target.value); setErr(""); }} placeholder="例）研修で学んだこと、これからやりたいこと" rows={4} style={{ width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12, border: "1px solid #cbd5e1", background: "#fff", color: "#1e293b", fontSize: 16, resize: "vertical", fontFamily: "inherit", lineHeight: 1.6 }} />
+            <button disabled={busy || !text.trim()} onClick={send} style={{ width: "100%", marginTop: 12, padding: "15px", borderRadius: 999, border: "none", cursor: (busy || !text.trim()) ? "not-allowed" : "pointer", opacity: (busy || !text.trim()) ? 0.5 : 1, background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", fontSize: 15, fontWeight: 800 }}>
+                {busy ? "送信中…" : "⛩️ 感想を送信"}
             </button>
-            {msg && <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700, color: msg.startsWith("保存しました") ? "#166534" : "#b91c1c" }}>{msg}</div>}
+            {err && <div style={{ marginTop: 8, fontSize: 13, fontWeight: 700, color: "#b91c1c" }}>{err}</div>}
         </div>
     );
 }
 
-export function StepCard({ step, state, onCta, sub, userId, onSaved, stepContents, doneContentIds, onOpenContent, passedTests, onGoTest, b1ok }: { step: Step; state: StepState; onCta: (path: string) => void; sub: { status: string; review: string; scheduled_date: string; mtg_attended?: boolean; mtg_date?: string; event_no_cancel?: boolean; event_date?: string; admin_comment?: string }; userId: string; onSaved: (st: any) => void; stepContents: Record<number, any[]>; doneContentIds: Set<string>; onOpenContent: (id: string) => void; passedTests: Set<string>; onGoTest: (path: string) => void; b1ok: boolean }) {
+export function StepCard({ step, state, onCta, sub, userId, onSaved, note, onNoteSaved, stepContents, doneContentIds, onOpenContent, passedTests, onGoTest, b1ok }: { step: Step; state: StepState; onCta: (path: string) => void; note?: any; onNoteSaved?: (st: any) => void; sub: { status: string; review: string; scheduled_date: string; mtg_attended?: boolean; mtg_date?: string; event_no_cancel?: boolean; event_date?: string; admin_comment?: string }; userId: string; onSaved: (st: any) => void; stepContents: Record<number, any[]>; doneContentIds: Set<string>; onOpenContent: (id: string) => void; passedTests: Set<string>; onGoTest: (path: string) => void; b1ok: boolean }) {
     const isNow = state === "now";
     const isLock = state === "lock";
     const [reviewText, setReviewText] = useState(sub.status === "rejected" ? sub.review || "" : "");   // 差し戻しの時は前の感想から直せる
@@ -360,7 +378,7 @@ export function StepCard({ step, state, onCta, sub, userId, onSaved, stepContent
                     </div>
                 </div>
             )}
-            {step.no === 7 && (state === "now" || state === "done") && <Step7Note userId={userId} sub={sub} onSaved={onSaved} />}
+            {step.no === 7 && (state === "now" || state === "done") && note && onNoteSaved && (state === "now" || note.status === "approved" || note.status === "pending") && <Step7Note key={note.status} userId={userId} note={note} onSaved={onNoteSaved} />}
             {isNow && step.no === 2 && sub.status !== "approved" && (
                 sub.status === "pending" ? (
                     <div style={{ marginTop: 18 }}>
