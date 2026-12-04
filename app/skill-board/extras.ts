@@ -184,6 +184,20 @@ export const WIDE_ROADS: { cx: number; y: number; h: number; w: number; keep: "t
 ];
 /** 王立図書館（学びの広場の目印。押すと学習ページへ） */
 export const LIBRARY = { x: 2352, y: 838, w: 236 };
+/** 思考力・計画力トレーニングの訓練場（図書館の右どなり。絵は 1081×650。押すとトレーニングの画面へ） */
+export const TRAINING_HALL = { x: 2632, y: 792, w: 168 };
+/** トレーニングの丘（東南に広げた土地。絵は 1129×1018 に切り出したもの。段は下が第1章） */
+export const TRAINING_LAND = { x: 3012, y: 1262, w: 505 };
+const TS = TRAINING_LAND.w / 1129;
+const tp = (x: number, y: number): Pt => ({ x: Math.round(TRAINING_LAND.x + (x - 193) * TS), y: Math.round(TRAINING_LAND.y + (y - 6) * TS) });
+/** 丘のマス。[思考力（左・青い旗）, 計画力（右・金の旗）] を第1章から順に。
+ *  絵の土台は6段（12個）しかないので、第7章の2つは、いちばん上の門の左右に置いている */
+export const TRAINING_PADS: [Pt, Pt][] = [
+    [tp(567, 775), tp(967, 772)], [tp(572, 640), tp(955, 638)], [tp(603, 535), tp(937, 533)],
+    [tp(620, 430), tp(928, 428)], [tp(650, 335), tp(917, 333)], [tp(675, 240), tp(915, 238)],
+    [tp(628, 150), tp(942, 150)],
+];
+export const TRAINING_SIGN: Pt = tp(250, 60);
 /** MANAGEMENTの奥の岩山（絵は 1456×775。山頂の台地は絵の左から48%・上から10%のあたり） */
 export const MGMT_MOUNTAIN = { x: 1500, y: 70, w: 720 };
 /** 遠くの空に置く飾り（地図より奥。遊べる場所ではない） */

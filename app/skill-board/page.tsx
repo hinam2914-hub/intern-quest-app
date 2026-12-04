@@ -7,6 +7,7 @@ import { supabase } from "../lib/supabase";
 import TutorialMark from "../components/TutorialMark";
 import { evaluateUser, syncUnlocks, requestCheck, getFocus, focusOp, nextQuestCandidates, questMission, ruleRecommendations, getMentorRecommendations, type EvalResult, type NodeState, type Focus, type Reco } from "../lib/skills";
 import SkillWorld, { type Walk } from "./SkillWorld";
+import { GROWTH_SKILLS, loadGrowth } from "../lib/growthSkills";
 import { EXTRA_DEFS, CA_LEVELS, CA_GATE, CA_CENTER, loadExtras, loadMapExtra, type ExtrasResult, type MapExtra, type LifeKey } from "./extras";
 import { SpotPanel, CaPanel, LifePanel, LifeOverview, AcademyPanel } from "./ExtraPanel";
 import DetailPanel from "./DetailPanel";
@@ -55,6 +56,7 @@ export default function SkillBoardPage() {
   const [spotSel, setSpotSel] = useState<string | null>(null);
   const [caOpen, setCaOpen] = useState(false);
   const [mapEx, setMapEx] = useState<MapExtra | null>(null);
+  const [trainN, setTrainN] = useState<{ done: number; total: number } | null>(null);
   const [lifeSel, setLifeSel] = useState<LifeKey | null>(null);
   const [acOpen, setAcOpen] = useState(false);
   const [lifeAll, setLifeAll] = useState(false);
@@ -103,6 +105,8 @@ export default function SkillBoardPage() {
       const st = await evaluateStages(supabase, user.id); setStageRes(st);
       loadExtras(supabase, user.id).then(setExtras).catch(() => {});
       loadMapExtra(supabase, user.id).then(setMapEx).catch(() => {});
+      // トレーニング：実践者に認定されたスキルの数（読むだけ。SQLがまだなら数は出さない）
+      loadGrowth(supabase, user.id).then((g) => setTrainN(g.ready ? { done: GROWTH_SKILLS.filter((k) => g.by[k.key].rank === 2).length, total: GROWTH_SKILLS.length } : null)).catch(() => {});
       if (st.newCleared.length && !initial) setCelebrate((q) => [...q, ...st.newCleared.map((x) => ({ title: x.name, sub: "STAGE CLEAR", icon: x.icon, key: true }))]);
       else if (st.newCleared.length && initial) {
         // 初回ロード時に新規クリアがあれば演出（過去分の一括付与は演出なし：3件以上は静かに）
@@ -216,7 +220,7 @@ export default function SkillBoardPage() {
   return (
     <div style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
       <TutorialMark id="skill" />
-      <SkillWorld extras={extras ? { st: extras.spots, ca: extras.ca, onSpot: (id) => { closeExtra(); setSpotSel(id); }, onCa: () => { closeExtra(); setCaOpen(true); }, map: mapEx, onLife: (k) => { closeExtra(); setLifeSel(k); }, onLifeAll: () => { closeExtra(); setLifeAll(true); }, onAcademy: () => { closeExtra(); setAcOpen(true); }, onLibrary: () => router.push("/learn") } : undefined} res={res} avatarId={avatarId} layered={layered} selectedId={sel?.id ?? null} onSelect={(n) => { if (n) setJrSel(null); setSel(n); }} focusTo={focusTo} focus={focus} locNodeId={locId} walk={walk} onWalkEnd={onWalkEnd} recos={recos} title={title} camCmd={camCmd} stages={stageRes?.stages} onStageTap={() => setStageOpen(true)} onAreaTap={(k) => setNavArea(k)} onCamMode={(m, a) => { if (m === "area" && a) setNavArea(a); }} journey={jr.loading ? undefined : jr.steps.map((s) => ({ no: s.no, displayNo: s.displayNo ?? s.no, img: s.img, title: s.title, state: jr.stateOf(s.no) }))} journeySel={jrSel} onJourneyTap={(no) => { setSel(null); setStageOpen(false); setJrSel(no); }}
+      <SkillWorld extras={extras ? { st: extras.spots, ca: extras.ca, onSpot: (id) => { closeExtra(); setSpotSel(id); }, onCa: () => { closeExtra(); setCaOpen(true); }, map: mapEx, onLife: (k) => { closeExtra(); setLifeSel(k); }, onLifeAll: () => { closeExtra(); setLifeAll(true); }, onAcademy: () => { closeExtra(); setAcOpen(true); }, onLibrary: () => router.push("/learn"), onTraining: (k?: string) => router.push(k ? `/training?skill=${k}` : "/training"), training: trainN } : undefined} res={res} avatarId={avatarId} layered={layered} selectedId={sel?.id ?? null} onSelect={(n) => { if (n) setJrSel(null); setSel(n); }} focusTo={focusTo} focus={focus} locNodeId={locId} walk={walk} onWalkEnd={onWalkEnd} recos={recos} title={title} camCmd={camCmd} stages={stageRes?.stages} onStageTap={() => setStageOpen(true)} onAreaTap={(k) => setNavArea(k)} onCamMode={(m, a) => { if (m === "area" && a) setNavArea(a); }} journey={jr.loading ? undefined : jr.steps.map((s) => ({ no: s.no, displayNo: s.displayNo ?? s.no, img: s.img, title: s.title, state: jr.stateOf(s.no) }))} journeySel={jrSel} onJourneyTap={(no) => { setSel(null); setStageOpen(false); setJrSel(no); }}
         stagePoints={stageRes?.dept === "IP" ? IP_POINTS.map((q) => { const ss = stageRes.stages.filter((x) => x.point === q.key); return { ...q, done: ss.filter((x) => x.cleared).length, total: ss.length, cur: ss.some((x) => x.id === stageRes.current?.id || x.id === stageRes.currentRef?.id) }; }) : undefined}
         onStagePointTap={(k) => { setSel(null); setJrSel(null); setStageFocus(k); setStageOpen(true); }} />
 
