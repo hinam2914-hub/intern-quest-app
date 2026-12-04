@@ -30,6 +30,7 @@ const CATS: Cat[] = [
     {
         key: "learn", title: "学び・挑戦", img: "/home/icon_report.webp", items: [
             { icon: "🌍", label: "SKILL WORLD", path: "/skill-board" },
+            { icon: "🧠", label: "思考力・計画力トレーニング", path: "/training" },
             { icon: "📚", label: "学習コンテンツ", path: "/learn" },
             { icon: "🎯", label: "チャレンジ", path: "/challenge" },
             { icon: "📝", label: "テスト", path: "/tests" },
@@ -43,7 +44,6 @@ const CATS: Cat[] = [
         key: "rank", title: "実績・成長", img: "/menu/icon_rank.webp", items: [
             { icon: "🏆", label: "ランキング", path: "/ranking" },
             { icon: "📊", label: "月次KPI", path: "/kpi" },
-            { icon: "🧠", label: "思考力・計画力トレーニング", path: "/training" },
             { icon: "🎖️", label: "バッジ・称号", path: "/badges" },
         ]
     },

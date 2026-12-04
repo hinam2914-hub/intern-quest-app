@@ -408,12 +408,6 @@ export default function HomePage() {
       .hq-card .st{flex:none;width:12.5%;display:flex;align-items:center;justify-content:center}
       .hq-card .st img{width:82%;height:auto}
       .hq-card .st .todo{width:68%;aspect-ratio:1;border:3px solid #cfd4dd;border-radius:50%;background:#fff;box-sizing:border-box}
-      .hq-train{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px 14px;border-radius:20px;border:2.5px solid #e6c56a;background:linear-gradient(180deg,#3567c4,#1f4aa3 60%,#17397d);color:#fff;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 4px 0 rgba(20,40,94,.28);-webkit-tap-highlight-color:transparent}
-      .hq-train img{width:52px;height:52px;flex:none}
-      .hq-train span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-      .hq-train b{font-size:15.5px;font-weight:900;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .hq-train small{font-size:11.5px;font-weight:700;color:#d7e4ff}
-      .hq-train i{font-style:normal;font-size:24px;font-weight:900;color:#f4d77a}
       .hq-luku{display:flex;align-items:flex-end;margin-top:18px;container-type:inline-size}
       .hq-luku .lk{width:29%;flex:none;position:relative;cursor:pointer;z-index:2;animation:floaty 2.8s ease-in-out infinite}
       .hq-luku .lk img{width:100%;display:block;filter:drop-shadow(0 6px 10px rgba(30,40,90,.3))}
@@ -501,13 +495,6 @@ export default function HomePage() {
             );
           })}
         </div>
-
-        {/* 思考力・計画力トレーニングへの入口（絵はChatGPTのデザイン案から切り出した紋章） */}
-        <button className="hq-train" onClick={() => { playPoko(); router.push("/training"); }}>
-          <img src="/training/emblem_fact_feeling.webp" alt="" />
-          <span><b>思考力・計画力トレーニング</b><small>考える力を、現実でためして鍛える</small></span>
-          <i>›</i>
-        </button>
 
         {/* 重要なお知らせ（未読のときだけ・スマホ／タブレットのみ） */}
         <NewsImportantCard news={news} />
