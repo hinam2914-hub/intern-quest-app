@@ -12,6 +12,7 @@ export const COURSES: CourseDef[] = [
   { code: "a", label: "選択A", name: "AI・スキル", kind: "free", note: "入門 → Claude Code → アプリ開発 → 事例" },
   { code: "b", label: "選択B", name: "就活・キャリア", kind: "free", note: "20代の考え方 → 軸・自己分析 → ES・ガクチカ → 資格" },
   { code: "c", label: "選択C", name: "教養・その他", kind: "free", note: "仕事観 → お金 → 幸せ → 人物 → 名言集" },
+  { code: "d", label: "選択D", name: "実務スキル", kind: "free", note: "チャット・メール → 報告書・議事録 → 伝え方 → ミスの立て直し → お金の基本 → 役割と仕組み" },
 ];
 
 type Row = { id: string; course_code?: string | null; course_no?: number | null; created_at?: string | null };

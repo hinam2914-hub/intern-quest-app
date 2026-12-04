@@ -16,12 +16,12 @@ export function SpotPanel({ def, st, onClose, onGo }: { def: ExtraDef; st?: Extr
     return (
         <div style={sheet} role="dialog" aria-label={def.title} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
             <button style={closeBtn} onClick={onClose} aria-label="閉じる">×</button>
-            <div style={{ fontSize: 12, fontWeight: 900, color: "#1454B8" }}>{KIND_LABEL[def.kind]}</div>
+            <div style={{ fontSize: 12, fontWeight: 900, color: "#1454B8" }}>{def.link ? "実践" : KIND_LABEL[def.kind]}</div>
             <h3 style={{ fontSize: 20, fontWeight: 900, margin: "2px 0 6px" }}>{def.title}</h3>
             <p style={{ fontSize: 14, lineHeight: 1.7, margin: "0 0 10px" }}>{def.note}</p>
-            <div style={{ marginBottom: 12 }}><span style={col}>{label}{st?.total ? `（${st.done} / ${st.total}本）` : ""}</span></div>
+            <div style={{ marginBottom: 12 }}><span style={col}>{label}{st?.total ? `（${st.done} / ${st.total}本）` : def.link === "test" && st?.done ? `（合格 ${st.done}種類）` : ""}</span></div>
             {s === "soon" && <p style={{ fontSize: 13, color: "#6b7a99", margin: 0, lineHeight: 1.7 }}>このマスは準備中です。記録の仕組みができると、ここから挑戦できるようになります。</p>}
-            {s !== "soon" && s !== "done" && st?.href && <button style={goBtn} onClick={() => onGo(st.href!)}>{def.kind === "challenge" ? "チャレンジを開く" : "学習を開く"}</button>}
+            {s !== "soon" && s !== "done" && st?.href && <button style={goBtn} onClick={() => onGo(st.href!)}>{def.kind === "challenge" ? "チャレンジを開く" : def.link === "test" ? "テストを受ける" : def.link === "es" ? "ESを書く" : "学習を開く"}</button>}
         </div>
     );
 }

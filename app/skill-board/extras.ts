@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Pt } from "./world";
 
 export type ExtraKind = "course" | "challenge" | "practice";
-export type ExtraDef = { id: string; kind: ExtraKind; title: string; note: string; course?: string; challenge?: string; x: number; y: number };
+export type ExtraDef = { id: string; kind: ExtraKind; title: string; note: string; course?: string; challenge?: string; link?: "test" | "es"; x: number; y: number };
 export type ExtraState = { state: "done" | "doing" | "todo" | "soon"; done?: number; total?: number; href?: string };
 
 /** 広場の絵（1536×1024）を置く位置と大きさ。SALES の東に広げた土地 */
@@ -34,7 +34,7 @@ export const EXTRA_DEFS: ExtraDef[] = [
     chal(0, 0, "今の悩みを言語化する", "頭の中を言葉にする"),
     chal(0, 1, "自分の強みを10個書く", "自分を知る"),
     { id: "x_course_c", kind: "course", title: "教養・その他", note: "仕事観・お金・人物・名言集", course: "c", ...PADS[1][2] },
-    chal(0, 3, "AI授業 Lv.2 受講", "AIの道"),
+    { id: "x_course_d", kind: "course", title: "実務スキル", note: "チャット・メール・報告書・議事録・伝え方", course: "d", ...PADS[1][3] },
     chal(0, 4, "収支を記録する", "お金の基本"),
     chal(0, 5, "未来の理想年収を書き出す", "お金の基本"),
     chal(0, 6, "1年後の理想の自分を書く", "先を決める"),
@@ -43,10 +43,10 @@ export const EXTRA_DEFS: ExtraDef[] = [
     { id: "x_pr_recfb", kind: "practice", title: "録音FB", note: "録音を聞いてもらい、FBをもらう", ...PADS[2][1] },
     chal(1, 2, "20年後の理想の自分を書く", "長い目で考える"),
     chal(1, 3, "自分の美学を言語化する", "自分の軸"),
-    chal(1, 4, "AI授業 Lv.3 受講", "AIの道"),
+    { id: "x_test", kind: "practice", link: "test", title: "テスト", note: "試練の間でテストを受けて、合格する", ...PADS[2][4] },
     chal(1, 5, "AI授業 Lv.1 受講", "AIの道"),
     chal(1, 6, "AI授業 Lv.2 講師", "教える側に回る"),
-    chal(1, 7, "テストコンプリート", "テストをすべて合格する"),
+    { id: "x_es", kind: "practice", link: "es", title: "総合ES", note: "自分の経験・軸・将来像を言葉にして完成させる", ...PADS[2][7] },
 ];
 export const PLAZA_SIGN: Pt = pp(430, 28);   // アカデミーからの道が広場の上のまん中に入るので、看板は左へ寄せる
 
@@ -88,13 +88,15 @@ export type ExtrasResult = { spots: Record<string, ExtraState>; ca: Record<strin
 /** いまの記録から、マスとCAの状態を読む（読み取りのみ） */
 export async function loadExtras(sb: SupabaseClient, uid: string): Promise<ExtrasResult> {
     const caIds = [CA_GATE.id, ...CA_LEVELS.map((l) => l.id)];
-    const [cs, cc, chs, sub, claims, cleared] = await Promise.all([
+    const [cs, cc, chs, sub, claims, cleared, tests, es] = await Promise.all([
         sb.from("contents").select("id, course_code, course_no").eq("is_active", true),
         sb.from("content_completions").select("content_id, status").eq("user_id", uid),
         sb.from("challenges").select("id, title"),
         sb.from("challenge_submissions").select("challenge_id, status").eq("user_id", uid),
         sb.from("stage_claims").select("stage_id, status, comment, created_at").eq("user_id", uid).in("stage_id", caIds).order("created_at", { ascending: true }),
         sb.from("user_stages").select("stage_id").eq("user_id", uid).in("stage_id", caIds),
+        sb.from("test_attempts").select("test_key, passed").eq("user_id", uid).eq("passed", true),
+        sb.from("user_es").select("first_completed_at").eq("user_id", uid).maybeSingle(),
     ]);
     const approved = new Set((cc.data ?? []).filter((r: any) => r.status === "approved").map((r: any) => r.content_id));
     const waiting = new Set((cc.data ?? []).filter((r: any) => r.status === "pending").map((r: any) => r.content_id));
@@ -112,6 +114,15 @@ export async function loadExtras(sb: SupabaseClient, uid: string): Promise<Extra
         } else if (d.kind === "challenge") {
             const id = d.challenge ? chId[d.challenge] : undefined;
             spots[d.id] = !id ? { state: "soon" } : { state: chSt[id] === "approved" ? "done" : chSt[id] === "pending" ? "doing" : "todo", href: "/challenge" };
+        } else if (d.link === "test") {
+            // テスト：合格した種類の数を出す（受験と採点は今までどおり試練の間で行う）
+            if (tests.error) { spots[d.id] = { state: "soon" }; return; }
+            const n = new Set((tests.data ?? []).map((t: any) => t.test_key)).size;
+            spots[d.id] = { state: n > 0 ? "doing" : "todo", done: n, href: "/tests" };
+        } else if (d.link === "es") {
+            // 総合ES：はじめて完成させた記録があればクリア（記入と保存は今までどおりESのページで行う）
+            if (es.error) { spots[d.id] = { state: "soon" }; return; }
+            spots[d.id] = { state: (es.data as any)?.first_completed_at ? "done" : "todo", href: "/es" };
         } else spots[d.id] = { state: "soon" };
     });
     const ca: Record<string, CaStatus> = {}; const caComment: Record<string, string> = {};
