@@ -524,31 +524,56 @@ export default function RankingPage() {
             // ===== チーム別 日報提出率ランキング（今週） =====
             const { data: teamsData } = await supabase.from("teams").select("id, name, color");
             const { data: teamMemberProfiles } = await supabase.from("profiles").select("id, team_id").eq("is_active", true).not("team_id", "is", null);
-            const { data: subsData } = await supabase.from("submissions").select("user_id, created_at").gte("created_at", getOneWeekAgoISO()).order("created_at", { ascending: false }).limit(100000);
+            // 1回で取れるのは1,000行までなので、今週ぶんを1,000行ずつ最後まで取る（取りこぼすと提出率が低く出る）
+            const subsData: any[] = [];
+            for (let from = 0; ; from += 1000) {
+                const { data: part, error: partErr } = await supabase.from("submissions").select("id, user_id, created_at").gte("created_at", getOneWeekAgoISO()).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, from + 999);
+                if (partErr || !part) break;
+                subsData.push(...part);
+                if (part.length < 1000) break;
+            }
 
             const teams = teamsData || [];
             const members = teamMemberProfiles || [];
             const subs = subsData || [];
 
-            const teamStats: RankingUser[] = teams.map((team: any) => {
-                const teamMemberIds = members.filter((m: any) => m.team_id === team.id).map((m: any) => m.id);
+            // チルビー①②・ランフリー①② は1つのチームに合体したので、ランキングでも1つにまとめて数える（チームの登録データは変えない）。
+            // ロジャー①②・ドット1/2 などは今までどおり別々。
+            const mergedName = (name: string): string | null => {
+                const n = (name || "").replace(/\s/g, "");
+                if (n.startsWith("チルビー")) return "チルビー";
+                if (n.startsWith("ランフリー")) return "ランフリー";
+                return null;
+            };
+            const groups: { id: string; name: string; color: string; teamIds: string[] }[] = [];
+            [...teams].sort((a: any, b: any) => String(a.name).localeCompare(String(b.name), "ja")).forEach((team: any) => {
+                const mn = mergedName(team.name);
+                const g = mn ? groups.find((x) => x.name === mn) : undefined;
+                if (g) g.teamIds.push(team.id);
+                else groups.push({ id: team.id, name: mn ?? team.name, color: team.color || "#6366f1", teamIds: [team.id] });
+            });
+            // 自分のチームが合体したチームのときも「あなたのチーム」の印が付くよう、まとめた先のIDに読み替える
+            const myTeam = (myProfile as any)?.team_id || null;
+            const myGroup = myTeam ? groups.find((g) => g.teamIds.includes(myTeam)) : undefined;
+            if (myGroup) setMyTeamId(myGroup.id);
+
+            const teamStats: RankingUser[] = groups.map((g) => {
+                const teamMemberIds = members.filter((m: any) => g.teamIds.includes(m.team_id)).map((m: any) => m.id);
+                const memberSet = new Set(teamMemberIds);
                 const memberCount = teamMemberIds.length;
                 const expected = memberCount * 7;
                 const submittedPairs = new Set<string>();
                 subs.forEach((s: any) => {
-                    if (teamMemberIds.includes(s.user_id)) {
-                        const ymd = getYmdJST(s.created_at);
-                        submittedPairs.add(`${s.user_id}_${ymd}`);
-                    }
+                    if (memberSet.has(s.user_id)) submittedPairs.add(`${s.user_id}_${getYmdJST(s.created_at)}`);
                 });
                 const actual = submittedPairs.size;
                 const rate = expected > 0 ? Math.round((actual / expected) * 100) : 0;
                 return {
-                    id: team.id,
-                    name: team.name,
+                    id: g.id,
+                    name: g.name,
                     points: rate,
                     avatar_url: null,
-                    color: team.color || "#6366f1",
+                    color: g.color,
                     subLabel: `${actual}/${expected}日 (${memberCount}名)`,
                     isTeam: true,
                 };
