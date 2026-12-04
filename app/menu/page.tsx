@@ -43,6 +43,7 @@ const CATS: Cat[] = [
         key: "rank", title: "実績・成長", img: "/menu/icon_rank.webp", items: [
             { icon: "🏆", label: "ランキング", path: "/ranking" },
             { icon: "📊", label: "月次KPI", path: "/kpi" },
+            { icon: "🧠", label: "思考力・計画力トレーニング", path: "/training" },
             { icon: "🎖️", label: "バッジ・称号", path: "/badges" },
         ]
     },

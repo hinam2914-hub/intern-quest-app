@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
+import { GROWTH_SKILLS } from "../lib/growthSkills";
 import { computeReportStreak } from "../lib/date";
 import { generateDotKunFeedback, DotKunFeedback } from "../lib/dotkunFeedback";
 
@@ -107,6 +108,7 @@ export default function ReportPage() {
     const [submittedId, setSubmittedId] = useState<string | null>(null);
     const [expPlan, setExpPlan] = useState("");
     const [expAi, setExpAi] = useState(false);
+    const [expSkill, setExpSkill] = useState<string | null>(null);   // 思考力・計画力トレーニング：この実験でためすスキル（任意）
     const [expSaved, setExpSaved] = useState(false);
     const [yesterdayExp, setYesterdayExp] = useState<{ id: string; plan: string } | null>(null);
     const [yResult, setYResult] = useState<"better" | "same" | "worse" | null>(null);
@@ -156,7 +158,11 @@ export default function ReportPage() {
         if (!user) return;
         const t = new Date(`${getTodayJST()}T00:00:00+09:00`); t.setDate(t.getDate() + 1);
         const target = t.toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
-        const { data: newExp } = await supabase.from("experiments").insert({ user_id: user.id, submission_id: submittedId, plan: expPlan.trim(), target_date: target, used_ai: expAi }).select("id").single();
+        const base = { user_id: user.id, submission_id: submittedId, plan: expPlan.trim(), target_date: target, used_ai: expAi };
+        // スキルを選んだときだけ印を付ける。印の列がまだ無い環境でも、実験そのものは必ず登録できるようにする
+        let ins = await supabase.from("experiments").insert(expSkill ? { ...base, skill_key: expSkill } : base).select("id").single();
+        if (ins.error && expSkill) ins = await supabase.from("experiments").insert(base).select("id").single();
+        const newExp = ins.data;
         await supabase.from("thinking_skill_logs").insert([{ user_id: user.id, skill: "hypothesis", exp: 5, source: "experiment_plan", source_id: newExp?.id ?? null }]);
         setExpSaved(true);
     };
@@ -494,6 +500,16 @@ export default function ReportPage() {
                                 ) : (
                                     <>
                                         <textarea className="rp-ta" value={expPlan} onChange={e => setExpPlan(e.target.value.slice(0, 200))} placeholder="例：DMを送る時間帯を18〜20時に固定して、返信率を比較する" style={{ minHeight: 60 }} />
+                                        <div style={{ marginTop: 8 }}>
+                                            <div style={{ fontSize: 12.5, color: "#5a6b85", fontWeight: 800, marginBottom: 6 }}>トレーニング中のスキルをためすなら、選んでください（選ばなくてもOK）</div>
+                                            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                                                {GROWTH_SKILLS.map((g) => { const on = expSkill === g.key; return (
+                                                    <button key={g.key} type="button" onClick={() => setExpSkill(on ? null : g.key)} style={{ minHeight: 40, padding: "6px 13px", borderRadius: 999, fontSize: 12.5, fontWeight: 900, cursor: "pointer", fontFamily: "inherit", border: on ? "2px solid #1454B8" : "2px solid #cfdcef", background: on ? "#1454B8" : "#fff", color: on ? "#fff" : "#17397d" }}>{g.name}</button>
+                                                ); })}
+                                                <button type="button" onClick={() => router.push("/training")} style={{ minHeight: 40, padding: "6px 10px", border: "none", background: "none", color: "#1454B8", fontSize: 12.5, fontWeight: 900, cursor: "pointer", textDecoration: "underline", fontFamily: "inherit" }}>トレーニングとは？</button>
+                                            </div>
+                                            {expSkill && <div style={{ marginTop: 6, fontSize: 12.5, color: "#44536f", lineHeight: 1.7 }}>やり方：{GROWTH_SKILLS.find((g) => g.key === expSkill)?.tryHow}</div>}
+                                        </div>
                                         <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8, fontSize: 12.5, color: "#5a6b85", cursor: "pointer", fontWeight: 800 }}><input type="checkbox" checked={expAi} onChange={e => setExpAi(e.target.checked)} style={{ width: 16, height: 16 }} />🤖 AIを使って実験する（AIスキルの条件に加算）</label>
                                         <button className="rp-gold" onClick={saveExperiment} disabled={!expPlan.trim()} style={{ width: "100%", marginTop: 8 }}>明日の実験に登録</button>
                                     </>

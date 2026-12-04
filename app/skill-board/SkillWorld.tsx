@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { questMission, type EvalResult, type NodeState, type JobState, type Focus, type Reco } from "../lib/skills";
 import { WORLD_W, WORLD_H, WORLD_TOP, START, NODE_POS, JOB_POS, AREAS, AREA_COLOR, ROADS, JOURNEY_POS, pt, curve, type Pt } from "./world";
-import { EXTRA_DEFS, DECOS, LINK_PATH, ACADEMY_LAND, ACADEMY_DOOR, ACADEMY_SIGN, LIFE_LAND, LIFE_FACS, LIFE_SIGN, LIFE_COMPASS, WIDE_ROADS, LIBRARY, FAR_DECOS,  type MapExtra, type LifeKey, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
+import { EXTRA_DEFS, DECOS, LINK_PATH, ACADEMY_LAND, ACADEMY_DOOR, ACADEMY_SIGN, LIFE_LAND, LIFE_FACS, LIFE_SIGN, LIFE_COMPASS, WIDE_ROADS, LIBRARY, FAR_DECOS, MGMT_MOUNTAIN, type MapExtra, type LifeKey, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
 import { IP_POINTS, type StageState } from "../lib/stages";
 import AvatarLayered from "../components/AvatarLayered";
 import type { AvatarConfig } from "../lib/avatar/catalog";
@@ -310,6 +310,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
       {/* 遠景（パララックス） */}
       <div style={{ position: "absolute", left: 0, top: 0, width: WORLD_W, height: WORLD_H, transform: `translate(${cam.x * 0.3 + (vp.w / 2 - (WORLD_W * cam.s) / 2) * 0.7}px,${cam.y * 0.3 + (vp.h / 2 - (WORLD_H * cam.s) / 2) * 0.7}px) scale(${cam.s})`, transformOrigin: "0 0", pointerEvents: "none" }}>
         {FAR_DECOS.map((d, i) => <img key={d.f} src={`/world/sw2/${d.f}.webp`} alt="" draggable={false} style={{ position: "absolute", left: d.x, top: d.y, width: d.w, animation: `swFloat ${d.t}s ease-in-out ${i * 0.7}s infinite alternate` }} />)}
+        <img src="/world/sw2/far_airship.webp" alt="" draggable={false} style={{ position: "absolute", left: 0, top: 150, width: 110, opacity: 0.9, animation: "swAirship 120s linear -40s infinite" }} />
         <img src="/world/balloon.png" alt="" style={{ position: "absolute", left: 1150, top: 60, width: 70, animation: "swBalloon 16s ease-in-out infinite alternate", filter: "drop-shadow(0 6px 6px rgba(0,0,0,.15))", opacity: 0.85 }} />
         {[0, 1].map((i) => <div key={i} style={{ position: "absolute", left: 0, top: 160 + i * 320, fontSize: 15, animation: `swBird ${45 + i * 15}s linear infinite`, animationDelay: `${-i * 12}s`, opacity: 0.8 }}>🕊️</div>)}
       </div>
@@ -323,11 +324,6 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
             <linearGradient id="mtA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#dbe9f5" /><stop offset="1" stopColor="#a9c6e0" /></linearGradient>
             <filter id="softA"><feGaussianBlur stdDeviation="6" /></filter>
           </defs>
-          {/* 山（MGMT奥）＋MANAGERの峰 */}
-          <path d="M 1150 560 L 1350 300 L 1470 400 L 1620 220 L 1760 360 L 1880 180 L 2000 360 L 2000 640 L 1150 640 Z" fill="#bcd3e6" />
-          <path d="M 1620 220 L 1560 320 L 1690 320 Z M 1880 180 L 1820 280 L 1940 280 Z" fill="#f1f6fb" />
-          <ellipse cx="1880" cy="360" rx="130" ry="36" fill="#cfe0ee" />
-
           <path d={blobPath(LAND_PTS)} transform="translate(0,88)" fill="#000" opacity=".16" filter="url(#softA)" />
           <path d={blobPath(HIGHLAND_PTS)} transform="translate(0,30)" fill="#000" opacity=".14" filter="url(#softA)" />
           <path d={blobPath(UPPER_PTS)} transform="translate(0,22)" fill="#000" opacity=".14" filter="url(#softA)" />
@@ -339,6 +335,8 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
         <Fill d={blobPath(LAND_PTS)} dy={64} color="linear-gradient(180deg,#b08a5c 0%,#8b6a44 40%,#4b3626 100%)" />
         <Fill d={blobPath(LAND_PTS)} dy={64} img={TERRAIN_IMG.cliff} size="1130px 260px" pos="0 1096px" />
         <Fill d={blobPath(LAND_PTS)} img={TERRAIN_IMG.grass} size={384} color="linear-gradient(180deg,#b9ea95,#7fcc74)" />
+        {/* MANAGEMENTの奥の岩山（山頂の台地に MANAGER の城が乗る） */}
+        <img src="/world/sw2/mgmt_mountain.webp" alt="" draggable={false} style={{ position: "absolute", left: MGMT_MOUNTAIN.x, top: MGMT_MOUNTAIN.y, width: MGMT_MOUNTAIN.w, pointerEvents: "none" }} />
         {/* THINKING：森（縁ぼかし） */}
         <Fill d={blobPath(FOREST_PTS)} img={TERRAIN_IMG.forest} size={360} color="linear-gradient(180deg,#a6e29a,#6fbf72)" mask="radial-gradient(ellipse 940px 330px at 757px 767px, #000 58%, transparent 100%)" />
         {/* MANAGEMENT：段丘 */}
@@ -526,6 +524,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
             <div key={n.id} onClick={() => clickNode(n)} style={{ position: "absolute", left: p.x - w / 2, top: p.y - lmH - 18, width: w, cursor: "pointer", zIndex: sel ? 20 : isCur ? 12 : 10, transition: "transform .2s", transform: sel ? "scale(1.1)" : "none", textAlign: "center" }}>
               {/* CURRENT QUEST：光柱・リング・キラキラ */}
               {isCur && <>
+                <img src="/world/sw2/fx_lamp.webp" alt="" draggable={false} style={{ position: "absolute", left: -14, bottom: 2, width: 36, pointerEvents: "none", zIndex: 2 }} />
                 <img src="/world/sw2/fx_light.webp" alt="" draggable={false} style={{ position: "absolute", left: "50%", bottom: -6, width: 120, marginLeft: -60, pointerEvents: "none", animation: "swGlow 2s ease-in-out infinite alternate" }} />
                 <div style={{ position: "absolute", left: "50%", bottom: 6, width: w + 40, height: 30, marginLeft: -(w + 40) / 2, borderRadius: "50%", border: "4px solid #fbbf24", boxShadow: "0 0 18px #fbbf24, inset 0 0 18px rgba(251,191,36,.6)", pointerEvents: "none", animation: "swPulse 2s ease-in-out infinite" }} />
                 {[0, 1, 2, 3].map((i) => <div key={i} style={{ position: "absolute", left: 8 + i * 28, top: -10 + (i % 2) * 30, fontSize: 12, animation: `swTwinkle ${1 + i * 0.3}s ease-in-out infinite alternate` }}>✨</div>)}
@@ -709,6 +708,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
                 <div key={f.key} onClick={extras.onLife ? tap(() => extras.onLife!(f.key)) : undefined} style={{ position: "absolute", left: f.pos.x - f.w / 2, top: f.pos.y - h * 0.72, width: f.w, zIndex: 9, cursor: "pointer", textAlign: "center" }}>
                   <img src={`/world/sw2/${f.img}.webp`} alt="" draggable={false} style={{ width: "100%", display: "block", filter: "drop-shadow(0 6px 5px rgba(16,47,112,.22))" }} />
                   {ls && ls.items.length > 0 && ls.done === ls.items.length && <img src="/world/sw2/fx_flag_gold.webp" alt="" draggable={false} style={{ position: "absolute", right: -6, top: h * 0.3, width: 44 }} />}
+                  {ls && ls.done > 0 && ls.done < ls.items.length && <img src="/world/sw2/fx_flag_blue.webp" alt="" draggable={false} style={{ position: "absolute", right: -6, top: h * 0.34, width: 40 }} />}
                   <div style={{ display: lodWorld ? "none" : "inline-flex", transform: isMobile ? `scale(${Math.min(inv, 1.35)})` : undefined, transformOrigin: "50% 0", alignItems: "center", gap: 5, marginTop: -12, background: "linear-gradient(180deg,#fff,#eef6ff)", border: "2px solid #D9A441", borderRadius: 999, padding: "2px 10px 2px 3px", boxShadow: "0 3px 0 rgba(16,47,112,.22)", whiteSpace: "nowrap", position: "relative" }}>
                     <img src={`/world/sw2/emblem_life_${f.key}.webp`} alt="" draggable={false} style={{ width: 26, height: 26 }} />
                     <span style={{ fontSize: 11.5, fontWeight: 900, color: "#102F70" }}>{f.name}</span>
@@ -742,7 +742,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
               {EXTRA_DEFS.map((d) => { const x = extras.st[d.id]; const st = x?.state ?? "soon"; const dim = st === "soon"; return (
                 <div key={d.id} onClick={tap(() => extras.onSpot(d.id))} style={{ position: "absolute", left: d.x - 42, top: d.y - 23, width: 84, zIndex: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
                   <div style={{ position: "relative", width: 40, height: 41, filter: "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }}>
-                    <img src={`/world/sw2/token_${d.kind}.webp`} alt="" draggable={false} style={{ width: "100%", opacity: dim ? 0.6 : 1, filter: dim ? "grayscale(.7)" : "none" }} />
+                    <img src={`/world/sw2/token_${d.link ?? d.kind}.webp`} alt="" draggable={false} style={{ width: "100%", opacity: dim ? 0.6 : 1, filter: dim ? "grayscale(.7)" : "none" }} />
                     {badge(st, st === "doing" && x?.total ? `${x.done}/${x.total}` : undefined)}
                   </div>
                   <div style={{ ...label, maxWidth: 84 }}>{d.title}</div>
@@ -787,6 +787,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
         @keyframes swTwinkle{from{opacity:.2;transform:scale(.6)}to{opacity:1;transform:scale(1.2)}}
         @keyframes swGlow{from{opacity:.55;transform:scale(.92)}to{opacity:1;transform:scale(1.06)}}
         @keyframes swFlag{from{transform:skewY(-6deg)}to{transform:skewY(6deg)}}
+        @keyframes swAirship{from{transform:translateX(-200px)}to{transform:translateX(${WORLD_W + 200}px)}}
         @keyframes swBalloon{from{transform:translate(0,0)}to{transform:translate(70px,-30px)}}
         @keyframes swBird{0%{transform:translateX(-80px)}100%{transform:translateX(2100px)}}
         @keyframes swFlow{to{stroke-dashoffset:-60}}

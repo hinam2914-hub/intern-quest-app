@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import GrowthClaimPanel from "./GrowthClaimPanel";
 import { supabase } from "../lib/supabase";
 import { STAGES, evaluateStages } from "../lib/stages";
 import { CA_NAME } from "../skill-board/extras";
@@ -113,6 +114,7 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
 
   return (
     <div>
+      <GrowthClaimPanel onChanged={onChanged} />
       <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10, lineHeight: 1.7 }}>スキルの認定と、STAGE（全体MTG参加・見学・実践・初稼働など）の申告を、ここでまとめて承認します。</div>
       {loadErr.length > 0 && <div role="alert" style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, padding: "10px 14px", marginBottom: 12, fontSize: 13, color: "#991b1b" }}>{loadErr.join("・")} を読み込めませんでした。この一覧に出ていない申告があるかもしれません。</div>}
       {actErr && <div role="alert" style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: 12, padding: "10px 14px", marginBottom: 12, fontSize: 13, color: "#991b1b", lineHeight: 1.7 }}>{actErr}</div>}

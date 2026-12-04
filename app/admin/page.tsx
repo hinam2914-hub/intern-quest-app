@@ -394,7 +394,7 @@ export default function AdminPage() {
     const [pendingSkillCount, setPendingSkillCount] = useState(0);
     /** 承認・見送りのあと、スキル・STAGE認定の承認待ち件数を数え直す */
     const refreshSkillPending = async () => {
-        const cs = await Promise.all(["skill_checks", "skill_claims", "stage_claims"].map((t) => supabase.from(t).select("*", { count: "exact", head: true }).eq("status", "pending")));
+        const cs = await Promise.all(["skill_checks", "skill_claims", "stage_claims", "growth_rank_claims"].map((t) => supabase.from(t).select("*", { count: "exact", head: true }).eq("status", "pending")));
         setPendingSkillCount(cs.reduce((n, c) => n + (c.count ?? 0), 0));
     };
     const [pendingQuestionCount, setPendingQuestionCount] = useState(0);

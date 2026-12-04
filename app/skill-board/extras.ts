@@ -184,6 +184,8 @@ export const WIDE_ROADS: { cx: number; y: number; h: number; w: number; keep: "t
 ];
 /** 王立図書館（学びの広場の目印。押すと学習ページへ） */
 export const LIBRARY = { x: 2352, y: 838, w: 236 };
+/** MANAGEMENTの奥の岩山（絵は 1456×775。山頂の台地は絵の左から48%・上から10%のあたり） */
+export const MGMT_MOUNTAIN = { x: 1500, y: 70, w: 720 };
 /** 遠くの空に置く飾り（地図より奥。遊べる場所ではない） */
 export const FAR_DECOS: { f: string; x: number; y: number; w: number; t: number }[] = [
   { f: "far_castle", x: 420, y: 1420, w: 300, t: 9 },
