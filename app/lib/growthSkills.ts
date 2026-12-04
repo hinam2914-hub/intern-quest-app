@@ -24,6 +24,16 @@ export const GROWTH_SKILLS: GrowthSkill[] = [
         links: ["https://www.kaonavi.jp/dictionary/mokuhyo_gyakusan/", "https://www.lifehacker.jp/article/2206-backwards-planning/"],
     },
 ];
+/** 育成ロードマップ（設計書の7章・14スキル）。公開中は GROWTH_SKILLS にある2つだけ。ほかは名前だけ見せて「準備中」にする */
+export const GROWTH_ROADMAP: { no: number; title: string; think: string; plan: string }[] = [
+    { no: 1, title: "自己管理", think: "事実と感情を分ける", plan: "予定を管理する" },
+    { no: 2, title: "仕事の基本", think: "結論から伝える", plan: "期限から逆算する" },
+    { no: 3, title: "目標達成", think: "数字で状況を把握する", plan: "目標を行動に分解する" },
+    { no: 4, title: "自立", think: "原因を深掘りする", plan: "優先順位を決める" },
+    { no: 5, title: "成果の向上", think: "仮説を立てて検証する", plan: "事前に準備する" },
+    { no: 6, title: "責任", think: "根拠を持って判断する", plan: "進捗を管理する" },
+    { no: 7, title: "自律", think: "指摘を改善につなげる", plan: "約束を守り、完遂する" },
+];
 export const GROWTH_NAME: Record<string, string> = Object.fromEntries(GROWTH_SKILLS.map((s) => [s.key, s.name]));
 export const TRY_NEED = 3;
 

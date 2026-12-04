@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
-import { GROWTH_SKILLS, TRY_NEED, loadGrowth, type GrowthResult, type GrowthSkill, type GrowthState, type GrowthTry } from "../lib/growthSkills";
+import { GROWTH_SKILLS, GROWTH_ROADMAP, TRY_NEED, loadGrowth, type GrowthResult, type GrowthSkill, type GrowthState, type GrowthTry } from "../lib/growthSkills";
 
 const RANK = ["未習得", "理解者", "実践者"];
 const RESULT_LABEL: Record<string, string> = { better: "うまくいった", same: "変わらなかった", worse: "うまくいかなかった" };
@@ -117,9 +117,16 @@ export default function TrainingPage() {
 
                     <section className="tr-card tr-soon">
                         <span className="tr-ribbon c">これから増えるスキル</span>
-                        <img src="/training/locked_1.webp" alt="準備中" />
-                        <img src="/training/locked_2.webp" alt="準備中" />
-                        <small>いまは2スキルの試験導入です。続きは準備中です。</small>
+                        <div className="tr-cols"><b>思考力</b><b>計画力</b></div>
+                        {GROWTH_ROADMAP.map((c, i) => (
+                            <div key={c.no} className="tr-ch">
+                                <em>第{c.no}章　{c.title}</em>
+                                <div>{[c.think, c.plan].map((n) => { const live = GROWTH_SKILLS.find((x) => x.name === n); return live
+                                    ? <button key={n} className="live" onClick={() => openSkill(live.key)}><img src={`/training/emblem_${live.key}.webp`} alt="" />{n}</button>
+                                    : <span key={n} style={{ backgroundImage: `url(/training/locked_${(i % 2) + 1}.webp)` }}>{n}</span>; })}</div>
+                            </div>
+                        ))}
+                        <small>いまは2スキルの試験導入です。鍵のついたスキルは準備中で、まだ始められません。</small>
                     </section>
                 </>}
 
@@ -232,7 +239,14 @@ const CSS = `
 .tr-flow span.on{background:linear-gradient(180deg,#fff8e0,#fbe9ad);border-color:#e2bf63;color:#6e4a00}
 .tr-flow span b{position:absolute;right:-5px;bottom:-6px;width:17px;height:17px;border-radius:50%;background:#D9A441;color:#fff;font-size:11px;display:grid;place-items:center;border:1.5px solid #fff}
 .tr-soon{padding:26px 14px 14px;display:grid;gap:9px;margin-top:10px}
-.tr-soon img{display:block;width:100%;height:auto;border-radius:16px}
+.tr-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:12.5px;color:#1d4fb0}
+.tr-ch{display:grid;gap:4px}
+.tr-ch em{font-style:normal;font-size:12px;font-weight:900;color:#7a5200}
+.tr-ch>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tr-ch span,.tr-ch button{min-height:46px;border-radius:14px;display:flex;align-items:center;font-size:12.5px;font-weight:900;line-height:1.35;box-sizing:border-box;font-family:inherit;text-align:left}
+.tr-ch span{padding:4px 6px 4px 50px;color:#4a5774;background-size:auto 100%;background-position:left center;background-repeat:no-repeat;background-color:#eceff7;border:1.5px solid #e1e5ee}
+.tr-ch button{gap:6px;padding:4px 8px;cursor:pointer;color:#14285e;background:linear-gradient(180deg,#fff8e0,#fbe9ad);border:2px solid #e2bf63}
+.tr-ch button img{width:30px;height:30px;flex:none}
 .tr-soon small{font-size:12px;color:#66728e;font-weight:700;text-align:center}
 .tr-dhead{padding:16px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
 .tr-dhead .em{width:96px;height:96px;filter:drop-shadow(0 3px 3px rgba(20,40,94,.25))}
