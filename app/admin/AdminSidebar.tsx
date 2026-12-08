@@ -45,21 +45,18 @@ const GROUPS: Group[] = [
     },
     {
         id: "training", icon: "🎓", label: "育成・研修", items: [
+            // 使っていない項目は外した（講座スタンプ・スクリプト練習・質問クエスト・ルーティン）。画面とデータは残っている。戻すときは key を足すだけ：course / script_practice / questions_box / routine_check
             { key: "contents", label: "学習コンテンツ", badge: "pendingLearn" },
-            { key: "course", label: "講座スタンプ" },
             { key: "required_check", label: "必修チェック" },
             { key: "rookie", label: "一人前チャレンジ", badge: "pendingRookie" },
             { key: "fb_requests", label: "FBリクエスト" },
             { key: "skill_check", label: "スキル・STAGE認定", badge: "pendingSkill" },
             { key: "skill_progress", label: "スキル進捗（全員）" },
             { key: "journey", label: "冒険マップ進捗", badge: "pendingJourney" },
-            { key: "script_practice", label: "スクリプト練習" },
             { key: "roadmap", label: "ロードマップ" },
             { key: "career_docs", label: "ES・ロードマップ催促" },
             { key: "challenges", label: "チャレンジ", badge: "pendingChallenge" },
             { key: "thinking_manage", label: "思考クエスト" },
-            { key: "questions_box", label: "質問クエスト" },
-            { key: "routine_check", label: "ルーティン" },
         ],
     },
     {
