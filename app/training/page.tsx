@@ -1,5 +1,5 @@
 "use client";
-// 思考力・計画力トレーニング（試験導入の2スキル）。
+// 思考力・計画力トレーニング（第1章・第2章の4スキルを公開中）。
 // ・学ぶ → 現実で3回ためす → ふり返る → 管理者の認定で「実践者」に。
 // ・トップ画面の見た目は ChatGPT のデザイン案どおり（絵はデザイン案から切り出したもの。文字・ボタン・数値はHTML）。
 // ・ためした記録はこの画面の中で書く（日報の「明日の実験」でスキルを選んだ記録も回数に入る）。
@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
-import { GROWTH_SKILLS, GROWTH_ROADMAP, TRY_NEED, loadGrowth, type GrowthResult, type GrowthSkill, type GrowthState, type GrowthTry } from "../lib/growthSkills";
+import { GROWTH_SKILLS, GROWTH_ROADMAP, TRY_NEED, growthEmblem, loadGrowth, type GrowthResult, type GrowthSkill, type GrowthState, type GrowthTry } from "../lib/growthSkills";
 
 const RANK = ["未習得", "理解者", "実践者"];
 const RESULT_LABEL: Record<string, string> = { better: "うまくいった", same: "変わらなかった", worse: "うまくいかなかった" };
@@ -55,7 +55,9 @@ export default function TrainingPage() {
     /** 次にやること（1つだけ） */
     const nextOf = (): Next | null => {
         if (!g || !g.ready) return null;
-        for (const s of GROWTH_SKILLS) {
+        // 手をつけているスキルを先に見る（途中のものを終わらせてから、新しいスキルへ）
+        const started = (k: string) => { const t = g.by[k]; return t.learnDone > 0 || t.tries.length > 0; };
+        for (const s of [...GROWTH_SKILLS].sort((a, b) => Number(started(b.key)) - Number(started(a.key)))) {
             const st = g.by[s.key]; if (st.claim === "approved" || st.claim === "pending") continue;
             const go = () => openSkill(s.key);
             if (!learnedOf(st)) return st.learnTotal === 0
@@ -70,7 +72,7 @@ export default function TrainingPage() {
         }
         const wait = GROWTH_SKILLS.some((s) => g.by[s.key].claim === "pending");
         return wait ? { title: "認定の確認待ちです", sub: "管理者が、3回の記録とふり返りを読んで確認します", cta: null, go: () => {} }
-            : { title: "2つとも実践者になりました", sub: "ほかの場面でも使ってみましょう", cta: null, go: () => {} };
+            : { title: "公開中のスキルは、すべて実践者になりました", sub: "ほかの場面でも使ってみましょう", cta: null, go: () => {} };
     };
 
     const skill: GrowthSkill | undefined = GROWTH_SKILLS.find((s) => s.key === sel);
@@ -102,7 +104,7 @@ export default function TrainingPage() {
 
                     {GROWTH_SKILLS.map((s) => { const st = g.by[s.key]; const learned = learnedOf(st); const tried = st.counted >= TRY_NEED; return (
                         <button key={s.key} className="tr-card tr-skill" onClick={() => openSkill(s.key)}>
-                            <img className="em" src={`/training/emblem_${s.key}.webp`} alt="" />
+                            <img className="em" src={growthEmblem(s)} alt="" />
                             <div className="bd">
                                 <h3>{s.name}</h3>
                                 <span className={`tr-rank r${st.rank}`}>{RANK[st.rank]}</span>
@@ -116,17 +118,17 @@ export default function TrainingPage() {
                     ); })}
 
                     <section className="tr-card tr-soon">
-                        <span className="tr-ribbon c">これから増えるスキル</span>
+                        <span className="tr-ribbon c">スキルの道のり（全7章）</span>
                         <div className="tr-cols"><b>思考力</b><b>計画力</b></div>
                         {GROWTH_ROADMAP.map((c, i) => (
                             <div key={c.no} className="tr-ch">
                                 <em>第{c.no}章　{c.title}</em>
                                 <div>{[c.think, c.plan].map((n) => { const live = GROWTH_SKILLS.find((x) => x.name === n); return live
-                                    ? <button key={n} className="live" onClick={() => openSkill(live.key)}><img src={`/training/emblem_${live.key}.webp`} alt="" />{n}</button>
+                                    ? <button key={n} className="live" onClick={() => openSkill(live.key)}><img src={growthEmblem(live)} alt="" />{n}</button>
                                     : <span key={n} style={{ backgroundImage: `url(/training/locked_${(i % 2) + 1}.webp)` }}>{n}</span>; })}</div>
                             </div>
                         ))}
-                        <small>いまは2スキルの試験導入です。鍵のついたスキルは準備中で、まだ始められません。</small>
+                        <small>金色のスキルが公開中です。鍵のついたスキルは準備中で、まだ始められません。</small>
                     </section>
                 </>}
 
@@ -137,7 +139,7 @@ export default function TrainingPage() {
                     const canAdd = g.triesReady && st.claim !== "approved" && st.claim !== "pending" && !o;
                     return (<>
                         <section className="tr-card tr-dhead">
-                            <img className="em" src={`/training/emblem_${s.key}.webp`} alt="" />
+                            <img className="em" src={growthEmblem(s)} alt="" />
                             <div>
                                 <span className="tr-area">{s.area}</span>
                                 <h2>{s.name}</h2>

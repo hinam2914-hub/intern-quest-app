@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { questMission, type EvalResult, type NodeState, type JobState, type Focus, type Reco } from "../lib/skills";
-import { GROWTH_SKILLS, GROWTH_ROADMAP } from "../lib/growthSkills";
+import { GROWTH_SKILLS, GROWTH_ROADMAP, growthEmblem } from "../lib/growthSkills";
 import { WORLD_W, WORLD_H, WORLD_TOP, START, NODE_POS, JOB_POS, AREAS, AREA_COLOR, ROADS, JOURNEY_POS, pt, curve, type Pt } from "./world";
 import { EXTRA_DEFS, DECOS, LINK_PATH, ACADEMY_LAND, ACADEMY_DOOR, ACADEMY_SIGN, LIFE_LAND, LIFE_FACS, LIFE_SIGN, LIFE_COMPASS, WIDE_ROADS, LIBRARY, TRAINING_HALL, TRAINING_LAND, TRAINING_PADS, TRAINING_SIGN, FAR_DECOS, MGMT_MOUNTAIN, type MapExtra, type LifeKey, PLAZA_SIGN, PLAZA_BOX, CA_LAND, CA_LEVELS, CA_GATE, CA_GATE_POS, CA_TOWER, CA_SIGN, type ExtraState, type CaStatus } from "./extras";
 import { IP_POINTS, type StageState } from "../lib/stages";
@@ -704,7 +704,7 @@ export default function SkillWorld({ extras, res, avatarId, layered, selectedId,
                 <div onClick={tap(() => extras.onTraining!())} style={{ ...plate, left: TRAINING_SIGN.x, top: TRAINING_SIGN.y, cursor: "pointer", fontSize: 13 }}>思考力・計画力<span style={plateNum}>{extras.training ? `${extras.training.done} / ${extras.training.total}` : "準備中"}</span></div>
                 {GROWTH_ROADMAP.map((c, i) => [c.think, c.plan].map((nm, k) => { const pos = TRAINING_PADS[i][k]; const live = GROWTH_SKILLS.find((x) => x.name === nm); return (
                   <div key={nm} onClick={tap(() => extras.onTraining!(live?.key))} style={{ position: "absolute", left: pos.x - 42, top: pos.y - 20, width: 84, zIndex: 9, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-                    {live ? <img src={`/training/emblem_${live.key}.webp`} alt="" draggable={false} style={{ width: 36, height: 36, filter: "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }} /> : <img src={`/world/sw2/${k === 0 ? "emblem_think" : "emblem_work"}.webp`} alt="" draggable={false} style={{ width: 34, height: 34, opacity: 0.6, filter: "grayscale(.7) drop-shadow(0 3px 2px rgba(16,47,112,.3))" }} />}
+                    {live ? <img src={growthEmblem(live)} alt="" draggable={false} style={{ width: 36, height: 36, filter: "drop-shadow(0 3px 2px rgba(16,47,112,.35))" }} /> : <img src={`/world/sw2/${k === 0 ? "emblem_think" : "emblem_work"}.webp`} alt="" draggable={false} style={{ width: 34, height: 34, opacity: 0.6, filter: "grayscale(.7) drop-shadow(0 3px 2px rgba(16,47,112,.3))" }} />}
                     <div style={{ ...label, maxWidth: 84, opacity: live ? 1 : 0.72 }}>{nm}{!live && <span style={{ display: "block", fontSize: 8.5, color: "#5b6b8c" }}>準備中</span>}</div>
                   </div>
                 ); }))}

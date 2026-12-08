@@ -1,7 +1,7 @@
-// 思考力・計画力トレーニング（試験導入の2スキル）。
+// 思考力・計画力トレーニング（第1章・第2章の4スキルを公開中）。
 // ・学ぶ（教材）→ 現実で試す（トレーニングの画面で登録。日報の「明日の実験」でスキルを選んでもよい）→ 振り返る → 管理者が認定、の流れ。
 // ・判定とポイントはサーバー側の関数（growth_claim / growth_decide）が行う。ここは表示用の定義と、読み取りだけ。
-// ・教材のリンクは growth_training_20261204.sql の growth__links と同じ一覧。変えるときは両方そろえる。
+// ・教材のリンクは growth_skills_add_20261208.sql の growth__links と同じ一覧。変えるときは両方そろえる。
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type GrowthSkill = { key: string; area: "思考力" | "計画力"; name: string; what: string; tryHow: string; examples: string[]; reflectHint: string; links: string[] };
@@ -16,6 +16,22 @@ export const GROWTH_SKILLS: GrowthSkill[] = [
         links: ["https://dev.classmethod.jp/articles/facts-and-interpretations/", "https://dime.jp/genre/1505141/"],
     },
     {
+        key: "schedule_manage", area: "計画力", name: "予定を管理する",
+        what: "やることと時間を先に決めて予定に入れ、そのとおりに動けたかを確かめる力。",
+        tryHow: "明日やることを、時間を決めて予定に入れる。終わったら、予定と実際をくらべる。",
+        examples: ["明日のテレアポ・面談・日報を、開始時刻と終わりの時刻まで決めてカレンダーに入れる", "かかる時間を先に見積もってから作業を始め、終わったら実際の時間とくらべる", "予定の間に15分のあきを入れておき、ずれたときにどう使ったかを書く"],
+        reflectHint: "予定どおりに動けたのはどこか。ずれた所と、その理由は何か。",
+        links: ["https://www.kaonavi.jp/dictionary/schedule_kanri/", "https://asana.com/ja/resources/schedule-management"],
+    },
+    {
+        key: "conclusion_first", area: "思考力", name: "結論から伝える",
+        what: "いちばん伝えたいこと（結論）を最初に言い、そのあとに理由と具体例を続ける力。",
+        tryHow: "報告・相談・日報を「結論 → 理由 → 具体例」の順で伝えてみる。",
+        examples: ["上司への報告を、1行目に結論（結果どうなったか）を書いてから送る", "相談するとき、最初に「〇〇について、AかBか決めたいです」と言ってから説明する", "日報の「今日の学び」を、結論を1文で書いてから理由を書く"],
+        reflectHint: "最初の1文で結論が伝わったか。相手の反応はどう変わったか。",
+        links: ["https://www.kaonavi.jp/dictionary/prep_ho/", "https://biz.moneyforward.com/payroll/basic/106218/"],
+    },
+    {
         key: "backward_plan", area: "計画力", name: "期限から逆算する",
         what: "締切を先に決めて、そこから「いつまでに何をやるか」を逆向きに決める力。",
         tryHow: "締切のある仕事を1つ選び、締切から逆算して途中の予定を決め、そのとおりに動く。",
@@ -24,7 +40,10 @@ export const GROWTH_SKILLS: GrowthSkill[] = [
         links: ["https://www.kaonavi.jp/dictionary/mokuhyo_gyakusan/", "https://www.lifehacker.jp/article/2206-backwards-planning/"],
     },
 ];
-/** 育成ロードマップ（設計書の7章・14スキル）。公開中は GROWTH_SKILLS にある2つだけ。ほかは名前だけ見せて「準備中」にする */
+/** スキルの紋章。専用の絵があるのは最初の2つだけ。ほかは、絵が届くまでエリア用の紋章（ChatGPT製）を借りる */
+const OWN_EMBLEM = new Set(["fact_feeling", "backward_plan"]);
+export const growthEmblem = (s: { key: string; area: string }) => OWN_EMBLEM.has(s.key) ? `/training/emblem_${s.key}.webp` : `/world/sw2/${s.area === "思考力" ? "emblem_think" : "emblem_work"}.webp`;
+/** 育成ロードマップ（設計書の7章・14スキル）。公開中は GROWTH_SKILLS にあるものだけ。ほかは名前だけ見せて「準備中」にする */
 export const GROWTH_ROADMAP: { no: number; title: string; think: string; plan: string }[] = [
     { no: 1, title: "自己管理", think: "事実と感情を分ける", plan: "予定を管理する" },
     { no: 2, title: "仕事の基本", think: "結論から伝える", plan: "期限から逆算する" },
