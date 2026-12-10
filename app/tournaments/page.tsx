@@ -80,7 +80,7 @@ const CSS = `
 .tn-card{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;background:linear-gradient(180deg,#fffefa,#FFFCF2 60%,#fbf4e2);border:2.5px solid #e6cf8f;border-radius:20px;padding:10px;box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 4px 0 rgba(160,125,45,.2),0 10px 22px rgba(30,60,130,.14)}
 .tn-card.on{border-color:#D4A63C;border-width:3px;box-shadow:0 0 0 3px rgba(245,220,145,.7),0 4px 0 rgba(160,125,45,.25),0 10px 22px rgba(30,60,130,.18)}
 .tn-card .ps{display:block;width:112px;aspect-ratio:1200/1312;border-radius:12px;overflow:hidden;border:2px solid #D4A63C;padding:0;background:#fff;cursor:pointer;box-shadow:0 3px 8px rgba(20,40,94,.25)}
-.tn-card .ps img{display:block;width:100%;height:100%;object-fit:cover}
+.tn-card .ps img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
 .tn-card .ps.none{cursor:default;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:6px;box-sizing:border-box;background:linear-gradient(180deg,#4285E8,#2455B8 55%,#1a3f8e);color:#fff;box-shadow:inset 0 0 0 2px rgba(245,220,145,.55),0 3px 8px rgba(20,40,94,.25)}
 .tn-card .ps.none span{font-size:11px;font-weight:900;color:#F5DC91;letter-spacing:.14em}
 .tn-card .ps.none b{font-size:14px;font-weight:900;line-height:1.25;letter-spacing:.03em;text-shadow:0 2px 3px rgba(8,22,66,.5);word-break:break-word}
