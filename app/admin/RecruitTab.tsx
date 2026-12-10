@@ -10,6 +10,16 @@ const ACTION_LABEL: Record<string, string> = {
   hire: "入社",
 };
 
+// 承認で入るポイントは、申請の中の数字ではなく、ここで種類から決める（学生側の画面が送った数字は信用しない）。
+// メンツナは2種類：普通15pt／リファラル30pt。リファラルは、メモの先頭が「リファラル」の申請。DMはこの画面を通らない。
+const REFERRAL_TAG = "リファラル";
+const FIXED_PT: Record<string, number> = { mentsuna: 15, interview: 30, saiyo_interview: 50, hire: 100 };
+const isReferral = (r: { action_type: string; note: string | null }) => r.action_type === "mentsuna" && (r.note ?? "").startsWith(REFERRAL_TAG);
+const labelOf = (r: { action_type: string; note: string | null }) => isReferral(r) ? "リファラルのメンツナ" : (ACTION_LABEL[r.action_type] || r.action_type);
+/** 承認ずみ・却下ずみは記録どおり。承認待ちは、種類から決めた点数（1件ぶん）。一覧にない種類だけ、申請の数字を使う */
+const ptOf = (r: { action_type: string; note: string | null; points: number; status: string }) =>
+  r.status !== "pending" ? r.points : isReferral(r) ? 30 : (FIXED_PT[r.action_type] ?? r.points);
+
 type Row = {
   id: string;
   user_id: string;
@@ -52,16 +62,17 @@ export default function RecruitTab() {
   const approve = async (r: Row) => {
     if (busy) return;
     setBusy(r.id);
+    const pt = ptOf(r);
     const { data: up } = await supabase.from("user_points").select("points").eq("id", r.user_id).single();
     if (up) {
-      await supabase.from("user_points").update({ points: (up.points || 0) + r.points }).eq("id", r.user_id);
+      await supabase.from("user_points").update({ points: (up.points || 0) + pt }).eq("id", r.user_id);
     }
     await supabase.from("points_history").insert({
       user_id: r.user_id,
-      change: r.points,
-      reason: "HRキャンペーン承認: " + (ACTION_LABEL[r.action_type] || r.action_type),
+      change: pt,
+      reason: "HRキャンペーン承認: " + labelOf(r),
     });
-    await supabase.from("recruit_progress").update({ status: "approved", approved_at: new Date().toISOString() }).eq("id", r.id);
+    await supabase.from("recruit_progress").update({ status: "approved", approved_at: new Date().toISOString(), points: pt }).eq("id", r.id);
     setBusy(null);
     load();
   };
@@ -99,7 +110,7 @@ export default function RecruitTab() {
             <div key={r.id} style={{ background: "rgba(30,30,50,0.8)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: "16px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ color: "#fff", fontWeight: 800, fontSize: 14 }}>
-                  {r.name} <span style={{ color: "#a78bfa" }}>／ {ACTION_LABEL[r.action_type] || r.action_type} ×{r.count}</span> <span style={{ color: "#fbbf24" }}>+{r.points}pt</span>
+                  {r.name} <span style={{ color: "#a78bfa" }}>／ {labelOf(r)} ×{r.count}</span> <span style={{ color: "#fbbf24" }}>+{ptOf(r)}pt</span>
                 </div>
                 {r.note && <div style={{ color: "#9ca3af", fontSize: 12, marginTop: 4 }}>📝 {r.note}</div>}
                 <div style={{ color: "#6b7280", fontSize: 11, marginTop: 4 }}>{new Date(r.created_at).toLocaleString("ja-JP")}</div>
