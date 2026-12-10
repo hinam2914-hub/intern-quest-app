@@ -55,20 +55,22 @@ export default function RecruitTab() {
     setTRows(list);
   };
   // 個人別メンツナ数（ランキングの「メンツナ 個人(今月)」に出す数字）
-  const [mRows, setMRows] = useState<{ id: string; name: string; val: string }[]>([]);
+  const [mRows, setMRows] = useState<{ id: string; name: string; val: string; ref: string }[]>([]);
   const [mAdd, setMAdd] = useState("");
+  const [hasRef, setHasRef] = useState(true);   // 「うちリファラル」の列があるか（newyear_cup_20261210.sql で足す）
   const loadMembers = async () => {
-    const { data: cur, error } = await supabase.from("mentsuna_member_counts").select("user_id, count").eq("month", tMonth);
+    const { data: cur, error } = await supabase.from("mentsuna_member_counts").select("*").eq("month", tMonth);
     if (error) { setMRows([]); return; }
     const ids = (cur || []).map((r: { user_id: string }) => r.user_id);
     const nm: Record<string, string> = {};
     if (ids.length) { const { data: ps } = await supabase.from("profiles").select("id, name").in("id", ids); (ps || []).forEach((p2: { id: string; name: string }) => { nm[p2.id] = p2.name; }); }
-    setMRows((cur || []).map((r: { user_id: string; count: number }) => ({ id: r.user_id, name: nm[r.user_id] || "不明", val: String(r.count) })).sort((a, b) => Number(b.val) - Number(a.val)));
+    setHasRef((cur || []).length === 0 || "referral_count" in ((cur || [])[0] ?? {}));
+    setMRows((cur || []).map((r: { user_id: string; count: number; referral_count?: number }) => ({ id: r.user_id, name: nm[r.user_id] || "不明", val: String(r.count), ref: String(r.referral_count ?? 0) })).sort((a, b) => Number(b.val) - Number(a.val)));
   };
   const saveMembers = async () => {
     if (busy) return;
     setBusy("member"); setTMsg("");
-    const rows = mRows.map((r) => ({ month: tMonth, user_id: r.id, count: Math.max(0, Math.floor(Number(r.val) || 0)), updated_at: new Date().toISOString() }));
+    const rows = mRows.map((r) => { const c = Math.max(0, Math.floor(Number(r.val) || 0)); const base = { month: tMonth, user_id: r.id, count: c, updated_at: new Date().toISOString() }; return hasRef ? { ...base, referral_count: Math.min(c, Math.max(0, Math.floor(Number(r.ref) || 0))) } : base; });
     const { error } = rows.length ? await supabase.from("mentsuna_member_counts").upsert(rows, { onConflict: "month,user_id" }) : { error: null };
     setBusy(null); setTMsg(error ? "個人の数字を保存できませんでした（mentsuna_member_20261210.sql の実行と、管理者の登録を確認してください）。" : "個人の数字を保存しました。0件にした人は、ランキングに出ません。");
     if (!error) loadMembers();
@@ -200,7 +202,8 @@ export default function RecruitTab() {
           <div style={{ borderTop: "1px solid rgba(255,255,255,0.12)", marginTop: 8, paddingTop: 12, color: "#d1d5db", fontSize: 13, lineHeight: 1.7 }}>個人ごとのメンツナ数です。ランキングの「メンツナ 個人(今月)」に出ます。ポイントは付きません。</div>
           {mRows.map((r) => (
             <label key={r.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, color: "#fff", fontSize: 14, fontWeight: 800 }}>
-              {r.name}
+              <span style={{ flex: 1, minWidth: 0 }}>{r.name}</span>
+              {hasRef && <span style={{ fontSize: 11, color: "#9ca3af", display: "flex", alignItems: "center", gap: 4 }}>うちリファラル<input type="number" min={0} value={r.ref} onChange={(e) => setMRows((p2) => p2.map((x) => x.id === r.id ? { ...x, ref: e.target.value } : x))} style={{ width: 56, padding: "8px 4px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fbbf24", fontSize: 15, textAlign: "center", fontWeight: 800 }} /></span>}
               <input type="number" min={0} value={r.val} onChange={(e) => setMRows((p2) => p2.map((x) => x.id === r.id ? { ...x, val: e.target.value } : x))} style={{ width: 90, padding: "8px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 16, textAlign: "center", fontWeight: 800 }} />
             </label>
           ))}
@@ -209,7 +212,7 @@ export default function RecruitTab() {
               <option value="">人を足す…</option>
               {people.filter((u) => !mRows.some((r) => r.id === u.id)).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
-            <button onClick={() => { const u = people.find((x) => x.id === mAdd); if (u) { setMRows((p2) => [...p2, { id: u.id, name: u.name, val: "1" }]); setMAdd(""); } }} disabled={!mAdd} style={{ padding: "9px 14px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.25)", background: "rgba(255,255,255,0.08)", color: "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer", opacity: mAdd ? 1 : 0.5 }}>足す</button>
+            <button onClick={() => { const u = people.find((x) => x.id === mAdd); if (u) { setMRows((p2) => [...p2, { id: u.id, name: u.name, val: "1", ref: "0" }]); setMAdd(""); } }} disabled={!mAdd} style={{ padding: "9px 14px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.25)", background: "rgba(255,255,255,0.08)", color: "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer", opacity: mAdd ? 1 : 0.5 }}>足す</button>
           </div>
           {mRows.length > 0 && <div style={{ color: "#9ca3af", fontSize: 12 }}>個人の合計：{mRows.reduce((n, r) => n + (Number(r.val) || 0), 0)}件</div>}
           <button onClick={saveMembers} disabled={busy === "member"} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "member" ? 0.5 : 1 }}>{busy === "member" ? "保存中…" : "個人の数字を保存する"}</button>

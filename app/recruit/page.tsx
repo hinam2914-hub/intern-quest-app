@@ -171,7 +171,7 @@ export default function RecruitPage() {
                 <p className="hr-lead">新しい仲間を王国に迎えよう。</p>
 
                 {/* ===== ニューイヤー杯（期間中だけ。集計の仕組みが入るまでは出さない） ===== */}
-                {cupOn && <div className="hr-cup"><img src="/home/nav_trophy.webp" alt="" /><div><b>ニューイヤー杯　アプリ部門 開催中！</b><span>対象の採用活動が大会スコアに反映されます。</span></div></div>}
+                {cupOn && <div className="hr-cup"><img src="/home/nav_trophy.webp" alt="" /><div><b>ニューイヤー杯　アプリ部門 開催中！</b><span>メンツナは、大会の「つなぐスコア」に入ります。</span></div></div>}
 
                 {/* ===== あなたの採用スコア ===== */}
                 <section className="hr-card hr-score">
@@ -311,8 +311,8 @@ export default function RecruitPage() {
     );
 }
 
-/** ニューイヤー杯の帯を出すかどうか。大会スコアの集計の仕組みが入ったら true にする（入るまでは「反映されます」と出さない） */
-const NEWYEAR_CUP_READY = false;
+/** ニューイヤー杯の帯を出すかどうか。集計の仕組み（newyear_cup_20261210.sql）を入れたので true。出るのは 1/1〜1/31 だけ */
+const NEWYEAR_CUP_READY = true;
 
 const CSS = `
 .hr-root{position:relative;min-height:100vh;background:#eaf2fd;padding:0 0 120px;color:#19356A;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}

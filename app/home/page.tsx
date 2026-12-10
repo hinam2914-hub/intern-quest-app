@@ -178,6 +178,8 @@ export default function HomePage() {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) { router.push("/login"); return; }
+      // 今日ホームを開いたことを1日1回だけ記録する（ニューイヤー杯の「ログイン」のスコア用。ポイントは付かない。未適用の環境では何も起きない）
+      supabase.rpc("cup_touch").then(() => {}, () => {});
       const { data: profile } = await supabase.from("profiles").select("name, streak, avatar_config, licenses, job_class").eq("id", user.id).single();
       const { data: pointRow } = await supabase.from("user_points").select("total_earned").eq("id", user.id).single();
       const te = (pointRow as any)?.total_earned || 0;
