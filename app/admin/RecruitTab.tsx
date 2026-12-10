@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { MT_GOAL, MT_STRAY, mergedTeamName, monthStartJST, teamKey } from "../lib/mentsunaTeam";
 
 const ACTION_LABEL: Record<string, string> = {
   dm: "DM",
@@ -34,7 +35,39 @@ type Row = {
 };
 
 export default function RecruitTab() {
-  const [tab, setTab] = useState<"pending" | "history">("pending");
+  const [tab, setTab] = useState<"pending" | "history" | "add" | "team">("pending");
+  // チーム別メンツナ数（ランキングに出す数字。管理者が入力する）
+  const [tRows, setTRows] = useState<{ key: string; label: string; val: string }[]>([]);
+  const [tMsg, setTMsg] = useState("");
+  const tMonth = monthStartJST();
+  const loadTeams = async () => {
+    const [{ data: teams }, { data: cur, error }] = await Promise.all([
+      supabase.from("teams").select("name"),
+      supabase.from("mentsuna_team_counts").select("team_key, count").eq("month", tMonth),
+    ]);
+    if (error) { setTMsg("表がまだありません。mentsuna_team_20261210.sql を実行してください。"); return; }
+    const have: Record<string, number> = {}; (cur || []).forEach((r: { team_key: string; count: number }) => { have[r.team_key] = r.count; });
+    const seen = new Set<string>(); const list: { key: string; label: string; val: string }[] = [];
+    [...(teams || [])].map((t: { name: string }) => mergedTeamName(t.name) ?? t.name).sort((a, b) => a.localeCompare(b, "ja")).forEach((nm) => {
+      const k = teamKey(nm); if (!k || seen.has(k)) return; seen.add(k); list.push({ key: k, label: nm, val: String(have[k] ?? 0) });
+    });
+    list.push({ key: MT_STRAY, label: "流れ弾（チームなし）", val: String(have[MT_STRAY] ?? 0) }, { key: MT_GOAL, label: "今月の目標", val: String(have[MT_GOAL] ?? 0) });
+    setTRows(list);
+  };
+  const saveTeams = async () => {
+    if (busy) return;
+    const rows = tRows.map((r) => ({ month: tMonth, team_key: r.key, count: Math.max(0, Math.floor(Number(r.val) || 0)), updated_at: new Date().toISOString() }));
+    setBusy("team"); setTMsg("");
+    const { error } = await supabase.from("mentsuna_team_counts").upsert(rows, { onConflict: "month,team_key" });
+    setBusy(null); setTMsg(error ? "保存できませんでした（管理者として登録されているか確認してください）。" : "保存しました。ランキングの「メンツナ(今月)」に反映されます。");
+    if (!error) loadTeams();
+  };
+  // 管理者から追加する（学生の申請を待たずに、承認ずみの記録として入れる）
+  const [people, setPeople] = useState<{ id: string; name: string }[]>([]);
+  const [addUser, setAddUser] = useState("");
+  const [addKind, setAddKind] = useState("mentsuna");
+  const [addMemo, setAddMemo] = useState("");
+  const [addMsg, setAddMsg] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
@@ -57,7 +90,35 @@ export default function RecruitTab() {
     setLoading(false);
   };
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    supabase.from("profiles").select("id, name").eq("is_active", true).order("name").then(({ data }) => setPeople((data as { id: string; name: string }[]) || []));
+  }, []);
+
+  /** 追加できる種類。点数は承認のときと同じ決まり（メンツナ15／リファラル30／面談30／採用面談50／入社100） */
+  const ADD_KINDS = [
+    { key: "mentsuna", action: "mentsuna", label: "メンツナ（面談設定）", pt: 15, tag: "" },
+    { key: "mentsuna_referral", action: "mentsuna", label: "リファラルのメンツナ", pt: 30, tag: REFERRAL_TAG },
+    { key: "interview", action: "interview", label: "面談", pt: 30, tag: "" },
+    { key: "saiyo_interview", action: "saiyo_interview", label: "採用面談", pt: 50, tag: "" },
+    { key: "hire", action: "hire", label: "入社", pt: 100, tag: "" },
+  ];
+  const addRecord = async () => {
+    const k = ADD_KINDS.find((x) => x.key === addKind);
+    const who = people.find((x) => x.id === addUser);
+    if (!k || !who || busy) { setAddMsg("対象の人と種類を選んでください。"); return; }
+    if (!window.confirm(`${who.name} さんに「${k.label}」を1件追加し、${k.pt}pt を付けます。よろしいですか？`)) return;
+    setBusy("add"); setAddMsg("");
+    const note = [k.tag, "管理者が追加", addMemo.trim()].filter(Boolean).join("／");
+    // 先に記録を入れ、入ったときだけポイントを付ける（記録なしでポイントだけ入るのを防ぐ）
+    const { error } = await supabase.from("recruit_progress").insert([{ user_id: who.id, action_type: k.action, count: 1, points: k.pt, note, status: "approved", approved_at: new Date().toISOString() }]);
+    if (error) { setBusy(null); setAddMsg("追加できませんでした（記録を入れる権限がない可能性があります）。ポイントは付けていません。"); return; }
+    const { data: up } = await supabase.from("user_points").select("points").eq("id", who.id).single();
+    if (up) await supabase.from("user_points").update({ points: (up.points || 0) + k.pt }).eq("id", who.id);
+    await supabase.from("points_history").insert({ user_id: who.id, change: k.pt, reason: "HRキャンペーン承認: " + k.label.replace("（面談設定）", "") });
+    setBusy(null); setAddMemo(""); setAddMsg(`${who.name} さんに「${k.label}」を追加しました（+${k.pt}pt）。`);
+    load();
+  };
 
   const approve = async (r: Row) => {
     if (busy) return;
@@ -99,8 +160,47 @@ export default function RecruitTab() {
         <button onClick={() => setTab("history")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "history" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "history" ? "#fff" : "#9ca3af" }}>
           履歴
         </button>
+        <button onClick={() => { setTab("team"); loadTeams(); }} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "team" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "team" ? "#fff" : "#9ca3af" }}>
+          チームのメンツナ数
+        </button>
+        <button onClick={() => setTab("add")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "add" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "add" ? "#fff" : "#9ca3af" }}>
+          ＋ 追加する
+        </button>
       </div>
-      {loading ? (
+      {tab === "team" ? (
+        <div style={{ background: "rgba(30,30,50,0.8)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: "18px", display: "grid", gap: 10, maxWidth: 460 }}>
+          <div style={{ color: "#d1d5db", fontSize: 13, lineHeight: 1.7 }}>{tMonth.slice(0, 7).replace("-", "年")}月の、チームごとのメンツナ数です。ここの数字が、ランキングの「メンツナ(今月)」にそのまま出ます。月が変わると、0から入力し直します。</div>
+          {tRows.map((r, i) => (
+            <label key={r.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, color: i >= tRows.length - 2 ? "#fbbf24" : "#fff", fontSize: 14, fontWeight: 800 }}>
+              {r.label}
+              <input type="number" min={0} value={r.val} onChange={(e) => setTRows((p) => p.map((x) => x.key === r.key ? { ...x, val: e.target.value } : x))} style={{ width: 90, padding: "8px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 16, textAlign: "center", fontWeight: 800 }} />
+            </label>
+          ))}
+          {tRows.length > 0 && <div style={{ color: "#9ca3af", fontSize: 12 }}>チームの合計：{tRows.slice(0, -2).reduce((n, r) => n + (Number(r.val) || 0), 0)}件</div>}
+          <button onClick={saveTeams} disabled={busy === "team" || tRows.length === 0} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "team" || tRows.length === 0 ? 0.5 : 1 }}>{busy === "team" ? "保存中…" : "保存する"}</button>
+          {tMsg && <div style={{ color: "#fbbf24", fontSize: 13, fontWeight: 800, lineHeight: 1.6 }}>{tMsg}</div>}
+        </div>
+      ) : tab === "add" ? (
+        <div style={{ background: "rgba(30,30,50,0.8)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: "18px", display: "grid", gap: 12, maxWidth: 560 }}>
+          <div style={{ color: "#d1d5db", fontSize: 13, lineHeight: 1.7 }}>学生の申請を待たずに、管理者が記録を入れます。入れた時点で承認ずみになり、ポイントが付きます。</div>
+          <label style={{ color: "#9ca3af", fontSize: 12, fontWeight: 800 }}>対象の人
+            <select value={addUser} onChange={(e) => setAddUser(e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 14 }}>
+              <option value="">選んでください</option>
+              {people.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+            </select>
+          </label>
+          <label style={{ color: "#9ca3af", fontSize: 12, fontWeight: 800 }}>種類
+            <select value={addKind} onChange={(e) => setAddKind(e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 14 }}>
+              {ADD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}（+{k.pt}pt）</option>)}
+            </select>
+          </label>
+          <label style={{ color: "#9ca3af", fontSize: 12, fontWeight: 800 }}>メモ（任意）
+            <input value={addMemo} onChange={(e) => setAddMemo(e.target.value)} maxLength={200} placeholder="例：12/9 に面談を設定" style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 14 }} />
+          </label>
+          <button onClick={addRecord} disabled={busy === "add" || !addUser} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "add" || !addUser ? 0.5 : 1 }}>{busy === "add" ? "追加中…" : "1件追加する"}</button>
+          {addMsg && <div style={{ color: "#fbbf24", fontSize: 13, fontWeight: 800, lineHeight: 1.6 }}>{addMsg}</div>}
+        </div>
+      ) : loading ? (
         <p style={{ color: "#9ca3af", fontSize: 13 }}>読み込み中...</p>
       ) : shown.length === 0 ? (
         <p style={{ color: "#6b7280", fontSize: 13 }}>{tab === "pending" ? "承認待ちの申請はありません" : "履歴はありません"}</p>
