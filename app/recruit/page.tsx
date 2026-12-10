@@ -30,7 +30,7 @@ export default function RecruitPage() {
     const [userName, setUserName] = useState("");
     const [myStats, setMyStats] = useState({ dm: 0, mentsuna: 0, interview: 0, saiyo: 0, hire: 0, points: 0, pending: 0 });
     const [myRows, setMyRows] = useState<Progress[]>([]);
-    const [sheet, setSheet] = useState<null | "mentsuna" | "interview" | "saiyo_interview" | "hire" | "dm" | "mine" | "mentor">(null);
+    const [sheet, setSheet] = useState<null | "mentsuna" | "interview" | "saiyo_interview" | "hire" | "dm" | "mine">(null);
     const [rankAll, setRankAll] = useState(false);
     const [ranking, setRanking] = useState<RankRow[]>([]);
     const [requests, setRequests] = useState<Req[]>([]);
@@ -233,9 +233,6 @@ export default function RecruitPage() {
                         <button className="hr-card hr-link" onClick={() => setSheet("dm")}>
                             <img src="/home/icon_thanks.webp" alt="" /><div><b>DM送信数を記録</b><span className="hr-pt">{DM_UNIT}通ごとに +{PT.dm}pt</span></div><i>›</i>
                         </button>
-                        <button className="hr-card hr-link" onClick={() => setSheet("mentor")}>
-                            <img src="/world/sw2/token_practice.webp" alt="" /><div><b>面談官をやってみる</b><small>採用面談を担当したい人への案内</small></div><i>›</i>
-                        </button>
                         <button className="hr-card hr-link" onClick={() => setSheet("mine")}>
                             <img src="/world/sw2/token_es.webp" alt="" /><div><b>自分の申請を見る</b><small>承認待ち {myStats.pending}件</small></div><i>›</i>
                         </button>
@@ -271,11 +268,6 @@ export default function RecruitPage() {
                         <p className="hr-note">通常ノルマ20通＋追加{DM_UNIT}通ごとに +{PT.dm}pt（LINE報告済み前提）</p>
                         <div className="hr-dm"><input type="number" value={dmInput} min={DM_UNIT} step={DM_UNIT} onChange={(e) => setDmInput(parseInt(e.target.value) || 0)} /><span>通</span></div>
                         <button className="hr-btn wide" disabled={busy} onClick={() => { recordDM(); setSheet(null); }}>記録する</button>
-                    </>}
-
-                    {sheet === "mentor" && <>
-                        <h3>面談官を募集中！</h3>
-                        <p className="hr-body">採用面談をやってみたい人は、<b>人事まで連絡ください</b>。<br />面談を実施すると <b className="gd">+{PT.interview}pt</b> もらえます！</p>
                     </>}
 
                     {sheet === "mine" && <>
