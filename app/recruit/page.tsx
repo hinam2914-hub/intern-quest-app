@@ -323,7 +323,7 @@ export default function RecruitPage() {
 const NEWYEAR_CUP_READY = false;
 
 const CSS = `
-.hr-root{position:relative;min-height:100vh;background:#eaf2fd;padding:0 0 120px;color:#19356A;font-family:inherit}
+.hr-root{position:relative;min-height:100vh;background:#eaf2fd;padding:0 0 120px;color:#19356A;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 .hr-root::before{content:"";position:fixed;inset:0;background:url(/home/bg_mobile.webp) center top/cover no-repeat;z-index:0;pointer-events:none}
 @media(min-width:900px){.hr-root::before{background-image:url(/home/bg_pc.webp)}}
 .hr-col{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:12px 12px 0;display:grid;gap:12px;box-sizing:border-box}
@@ -385,7 +385,7 @@ const CSS = `
 .hr-rank h3 img{width:30px}
 .hr-rank h3 em{font-style:normal;color:#a8700a}
 .hr-rank .list.all{max-height:330px;overflow:auto}
-.hr-rank .row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #efe6cc;font-size:14.5px;font-weight:800}
+.hr-rank .row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #efe6cc;font-size:14.5px;font-weight:900}
 .hr-rank .row.me{background:#eaf2ff;border-radius:10px}
 .hr-rank .row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hr-rank .row b{font-size:16px}
