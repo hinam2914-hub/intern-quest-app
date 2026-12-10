@@ -84,14 +84,15 @@ function teamLogo(name: string): string | null {
     if (n.startsWith("チルビー")) return second ? "/teams/chillb_green.webp" : "/teams/chillb_blue.webp";   // 青＝チルビー①、緑＝チルビー②
     return null;
 }
-type TabKey = "total" | "weekly" | "teams" | "streak" | "sankyu" | "sankyu_sent" | "challenge" | "test" | "advice" | "learn" | "work" | "kpi" | "sales_month" | "sales_total" | "maru_total" | "job_rank" | "pay_forward" | "team_mentsuna" | "thinking" | "question" | "ippon" | "battle_count" | "battle_wins" | "battle_damage";
+type TabKey = "total" | "weekly" | "teams" | "streak" | "sankyu" | "sankyu_sent" | "challenge" | "test" | "advice" | "learn" | "work" | "kpi" | "sales_month" | "sales_total" | "maru_total" | "job_rank" | "pay_forward" | "team_mentsuna" | "mentsuna" | "thinking" | "question" | "ippon" | "battle_count" | "battle_wins" | "battle_damage";
 
 // タブ（旧ページの種別・ラベルをそのまま維持）
 const TABS: { key: TabKey; em: string; label: string }[] = [
     { key: "total", em: "🏆", label: "総合" },
     { key: "weekly", em: "⚡", label: "今週" },
     { key: "teams", em: "👥", label: "チーム" },
-    { key: "team_mentsuna", em: "🤝", label: "メンツナ(今月)" },
+    { key: "team_mentsuna", em: "🤝", label: "メンツナ チーム(今月)" },
+    { key: "mentsuna", em: "🫶", label: "メンツナ 個人(今月)" },
     { key: "streak", em: "🔥", label: "連続" },
     { key: "sankyu", em: "💌", label: "サンキュー受信" },
     { key: "sankyu_sent", em: "🎉", label: "サンキュー送信" },
@@ -232,6 +233,7 @@ export default function RankingPage() {
     const [jobRankUsers, setJobRankUsers] = useState<RankingUser[]>([]);
     const [payForwardUsers, setPayForwardUsers] = useState<RankingUser[]>([]);
     const [teamMentsuna, setTeamMentsuna] = useState<RankingUser[]>([]);
+    const [mentsunaUsers, setMentsunaUsers] = useState<RankingUser[]>([]);
     const [mtExtra, setMtExtra] = useState({ stray: 0, goal: 0, ready: false });
     const [loading, setLoading] = useState(true);
     const [myTeamId, setMyTeamId] = useState<string | null>(null);
@@ -584,6 +586,14 @@ export default function RankingPage() {
                 const { data: mtc } = await supabase.from("mentsuna_team_counts").select("team_key, count").eq("month", monthStartJST());
                 const cnt: Record<string, number> = {};
                 (mtc || []).forEach((r: any) => { cnt[r.team_key] = Number(r.count) || 0; });
+                // 個人別も、管理者が入力した数字（mentsuna_member_counts）を出す
+                const { data: mmc } = await supabase.from("mentsuna_member_counts").select("user_id, count").eq("month", monthStartJST()).gt("count", 0);
+                const mIds = (mmc || []).map((r: any) => r.user_id);
+                if (mIds.length > 0) {
+                    const { data: mProfiles } = await supabase.from("profiles").select("id, name, avatar_url, is_active").in("id", mIds);
+                    const by: Record<string, number> = {}; (mmc || []).forEach((r: any) => { by[r.user_id] = Number(r.count) || 0; });
+                    setMentsunaUsers((mProfiles || []).map((row: any) => ({ id: row.id, name: row.name, avatar_url: row.avatar_url, is_active: row.is_active, points: by[row.id] || 0 })).sort((a, b) => b.points - a.points));
+                }
                 setMtExtra({ stray: cnt[MT_STRAY] || 0, goal: cnt[MT_GOAL] || 0, ready: !!mtc && mtc.length > 0 });
                 setTeamMentsuna(groups.map((g) => {
                     const n = members.filter((m: any) => g.teamIds.includes(m.team_id)).length;
@@ -595,7 +605,7 @@ export default function RankingPage() {
         loadRanking();
     }, [router]);
 
-    const currentList = activeTab === "battle_count" ? battleCountUsers : activeTab === "battle_wins" ? battleWinUsers : activeTab === "battle_damage" ? battleDamageUsers : activeTab === "total" ? users : activeTab === "weekly" ? weeklyUsers : activeTab === "streak" ? streakUsers : activeTab === "sankyu" ? sankyuUsers : activeTab === "sankyu_sent" ? sankyuSentUsers : activeTab === "challenge" ? challengeUsers : activeTab === "test" ? testUsers : activeTab === "advice" ? adviceUsers : activeTab === "learn" ? learnUsers : activeTab === "work" ? workUsers : activeTab === "kpi" ? kpiUsers : activeTab === "sales_month" ? salesMonthUsers : activeTab === "sales_total" ? salesTotalUsers : activeTab === "maru_total" ? maruTotalUsers : activeTab === "job_rank" ? jobRankUsers : activeTab === "pay_forward" ? payForwardUsers : activeTab === "team_mentsuna" ? teamMentsuna : activeTab === "thinking" ? thinkingUsers : activeTab === "question" ? questionUsers : activeTab === "ippon" ? ipponUsers : teamRanking;
+    const currentList = activeTab === "battle_count" ? battleCountUsers : activeTab === "battle_wins" ? battleWinUsers : activeTab === "battle_damage" ? battleDamageUsers : activeTab === "total" ? users : activeTab === "weekly" ? weeklyUsers : activeTab === "streak" ? streakUsers : activeTab === "sankyu" ? sankyuUsers : activeTab === "sankyu_sent" ? sankyuSentUsers : activeTab === "challenge" ? challengeUsers : activeTab === "test" ? testUsers : activeTab === "advice" ? adviceUsers : activeTab === "learn" ? learnUsers : activeTab === "work" ? workUsers : activeTab === "kpi" ? kpiUsers : activeTab === "sales_month" ? salesMonthUsers : activeTab === "sales_total" ? salesTotalUsers : activeTab === "maru_total" ? maruTotalUsers : activeTab === "job_rank" ? jobRankUsers : activeTab === "pay_forward" ? payForwardUsers : activeTab === "team_mentsuna" ? teamMentsuna : activeTab === "mentsuna" ? mentsunaUsers : activeTab === "thinking" ? thinkingUsers : activeTab === "question" ? questionUsers : activeTab === "ippon" ? ipponUsers : teamRanking;
 
     // ===== 順位変動（前回スナップショット）。テーブル未作成・履歴なしなら「—」のまま =====
     useEffect(() => {
@@ -654,6 +664,7 @@ export default function RankingPage() {
 
     const formatPoints = (user: RankingUser): string => {
         if (activeTab === "team_mentsuna") return `${user.points}件`;
+        if (activeTab === "mentsuna") return `${user.points}件`;
         if (user.isTeam) return `${user.points}%`;
         if (activeTab === "streak") return `${user.points}日`;
         if (activeTab === "sankyu") return `${user.points}個`;
@@ -686,7 +697,7 @@ export default function RankingPage() {
         if (activeTab === "teams" || activeTab === "kpi") return `${n}%`;
         if (activeTab === "streak" || activeTab === "maru_total") return `${n}日`;
         if (["sankyu", "sankyu_sent", "challenge", "test", "learn", "work"].includes(activeTab)) return `${n}個`;
-        if (["question", "advice", "pay_forward", "team_mentsuna"].includes(activeTab)) return `${n}件`;
+        if (["question", "advice", "pay_forward", "team_mentsuna", "mentsuna"].includes(activeTab)) return `${n}件`;
         if (activeTab === "thinking" || activeTab === "battle_count") return `${n}回`;
         if (activeTab === "battle_wins") return `${n}城`;
         if (activeTab === "battle_damage") return `${n.toLocaleString()}ダメージ`;
@@ -869,6 +880,12 @@ export default function RankingPage() {
                             <div className="b">{mtExtra.goal > 0 ? `目標 ${mtExtra.goal}件まで 残り ${Math.max(0, mtExtra.goal - sum)}件${mtExtra.stray > 0 ? `（流れ弾を入れると 残り ${Math.max(0, mtExtra.goal - sum - mtExtra.stray)}件）` : ""}。` : ""}数字は管理者が入力しています。{!mtExtra.ready && "今月の数字は、まだ入っていません。"}</div>
                         </div>
                     ); })()}
+                    {activeTab === "mentsuna" && (
+                        <div className="rk-note" style={{ marginTop: 10 }}>
+                            <div className="a">🫶 メンツナ 個人（今月）</div>
+                            <div className="b">今月、メンターとの面談につないだ件数。数字は管理者が入力しています。</div>
+                        </div>
+                    )}
                     {activeTab === "teams" && (
                         <div className="rk-note" style={{ marginTop: 10 }}>
                             <div className="a">📊 チーム別 日報提出率（今週）</div>

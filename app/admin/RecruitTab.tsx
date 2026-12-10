@@ -54,6 +54,25 @@ export default function RecruitTab() {
     list.push({ key: MT_STRAY, label: "流れ弾（チームなし）", val: String(have[MT_STRAY] ?? 0) }, { key: MT_GOAL, label: "今月の目標", val: String(have[MT_GOAL] ?? 0) });
     setTRows(list);
   };
+  // 個人別メンツナ数（ランキングの「メンツナ 個人(今月)」に出す数字）
+  const [mRows, setMRows] = useState<{ id: string; name: string; val: string }[]>([]);
+  const [mAdd, setMAdd] = useState("");
+  const loadMembers = async () => {
+    const { data: cur, error } = await supabase.from("mentsuna_member_counts").select("user_id, count").eq("month", tMonth);
+    if (error) { setMRows([]); return; }
+    const ids = (cur || []).map((r: { user_id: string }) => r.user_id);
+    const nm: Record<string, string> = {};
+    if (ids.length) { const { data: ps } = await supabase.from("profiles").select("id, name").in("id", ids); (ps || []).forEach((p2: { id: string; name: string }) => { nm[p2.id] = p2.name; }); }
+    setMRows((cur || []).map((r: { user_id: string; count: number }) => ({ id: r.user_id, name: nm[r.user_id] || "不明", val: String(r.count) })).sort((a, b) => Number(b.val) - Number(a.val)));
+  };
+  const saveMembers = async () => {
+    if (busy) return;
+    setBusy("member"); setTMsg("");
+    const rows = mRows.map((r) => ({ month: tMonth, user_id: r.id, count: Math.max(0, Math.floor(Number(r.val) || 0)), updated_at: new Date().toISOString() }));
+    const { error } = rows.length ? await supabase.from("mentsuna_member_counts").upsert(rows, { onConflict: "month,user_id" }) : { error: null };
+    setBusy(null); setTMsg(error ? "個人の数字を保存できませんでした（mentsuna_member_20261210.sql の実行と、管理者の登録を確認してください）。" : "個人の数字を保存しました。0件にした人は、ランキングに出ません。");
+    if (!error) loadMembers();
+  };
   const saveTeams = async () => {
     if (busy) return;
     const rows = tRows.map((r) => ({ month: tMonth, team_key: r.key, count: Math.max(0, Math.floor(Number(r.val) || 0)), updated_at: new Date().toISOString() }));
@@ -160,8 +179,8 @@ export default function RecruitTab() {
         <button onClick={() => setTab("history")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "history" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "history" ? "#fff" : "#9ca3af" }}>
           履歴
         </button>
-        <button onClick={() => { setTab("team"); loadTeams(); }} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "team" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "team" ? "#fff" : "#9ca3af" }}>
-          チームのメンツナ数
+        <button onClick={() => { setTab("team"); loadTeams(); loadMembers(); }} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "team" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "team" ? "#fff" : "#9ca3af" }}>
+          メンツナ数（ランキング）
         </button>
         <button onClick={() => setTab("add")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "add" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "add" ? "#fff" : "#9ca3af" }}>
           ＋ 追加する
@@ -177,7 +196,23 @@ export default function RecruitTab() {
             </label>
           ))}
           {tRows.length > 0 && <div style={{ color: "#9ca3af", fontSize: 12 }}>チームの合計：{tRows.slice(0, -2).reduce((n, r) => n + (Number(r.val) || 0), 0)}件</div>}
-          <button onClick={saveTeams} disabled={busy === "team" || tRows.length === 0} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "team" || tRows.length === 0 ? 0.5 : 1 }}>{busy === "team" ? "保存中…" : "保存する"}</button>
+          <button onClick={saveTeams} disabled={busy === "team" || tRows.length === 0} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "team" || tRows.length === 0 ? 0.5 : 1 }}>{busy === "team" ? "保存中…" : "チームの数字を保存する"}</button>
+          <div style={{ borderTop: "1px solid rgba(255,255,255,0.12)", marginTop: 8, paddingTop: 12, color: "#d1d5db", fontSize: 13, lineHeight: 1.7 }}>個人ごとのメンツナ数です。ランキングの「メンツナ 個人(今月)」に出ます。ポイントは付きません。</div>
+          {mRows.map((r) => (
+            <label key={r.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, color: "#fff", fontSize: 14, fontWeight: 800 }}>
+              {r.name}
+              <input type="number" min={0} value={r.val} onChange={(e) => setMRows((p2) => p2.map((x) => x.id === r.id ? { ...x, val: e.target.value } : x))} style={{ width: 90, padding: "8px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 16, textAlign: "center", fontWeight: 800 }} />
+            </label>
+          ))}
+          <div style={{ display: "flex", gap: 8 }}>
+            <select value={mAdd} onChange={(e) => setMAdd(e.target.value)} style={{ flex: 1, minWidth: 0, padding: "9px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 14 }}>
+              <option value="">人を足す…</option>
+              {people.filter((u) => !mRows.some((r) => r.id === u.id)).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+            </select>
+            <button onClick={() => { const u = people.find((x) => x.id === mAdd); if (u) { setMRows((p2) => [...p2, { id: u.id, name: u.name, val: "1" }]); setMAdd(""); } }} disabled={!mAdd} style={{ padding: "9px 14px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.25)", background: "rgba(255,255,255,0.08)", color: "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer", opacity: mAdd ? 1 : 0.5 }}>足す</button>
+          </div>
+          {mRows.length > 0 && <div style={{ color: "#9ca3af", fontSize: 12 }}>個人の合計：{mRows.reduce((n, r) => n + (Number(r.val) || 0), 0)}件</div>}
+          <button onClick={saveMembers} disabled={busy === "member"} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "member" ? 0.5 : 1 }}>{busy === "member" ? "保存中…" : "個人の数字を保存する"}</button>
           {tMsg && <div style={{ color: "#fbbf24", fontSize: 13, fontWeight: 800, lineHeight: 1.6 }}>{tMsg}</div>}
         </div>
       ) : tab === "add" ? (
