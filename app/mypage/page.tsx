@@ -608,7 +608,9 @@ export default function MyPage() {
     const [growthGrade, setGrowthGrade] = useState("");
     const [themeColor, setThemeColor] = useState("#6366f1");
     const [bgColor, setBgColor] = useState("#0a0a0f");
-    const [fontFamily, setFontFamily] = useState("'Inter', sans-serif");
+    // 標準のフォントは、メニューなどほかの画面と同じ（太いヒラギノ）。プロフィール設定で別のフォントを選んだ人だけ、その設定を使う
+    const BASE_FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+    const [fontFamily, setFontFamily] = useState(BASE_FONT);
 
     // タグ state
     const [userTags, setUserTags] = useState<UserTag[]>([]);
@@ -829,7 +831,7 @@ export default function MyPage() {
             { const ac = (profileData as any)?.avatar_config; setAvatarCfg(ac?.type === "layered" ? ac : null); const jc = (profileData as any)?.job_class; setJobClass(jc && JOBS.some((j) => j.key === jc) ? jc : null); }
             setThemeColor((profileData as any)?.theme_color || "#6366f1");
             setBgColor((profileData as any)?.bg_color || "#0a0a0f");
-            setFontFamily((profileData as any)?.font_family || "'Inter', sans-serif");
+            { const ff = (profileData as any)?.font_family as string | null; setFontFamily(!ff || ff.includes("Inter") ? BASE_FONT : ff); }
             setGrowthRank((profileData as any)?.growth_rank || "");
             setGrowthGrade((profileData as any)?.growth_grade || "");
             setMbti((profileData as any)?.mbti || "");
