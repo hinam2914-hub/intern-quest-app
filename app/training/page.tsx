@@ -208,7 +208,7 @@ export default function TrainingPage() {
 }
 
 const CSS = `
-.tr-root{min-height:100vh;background:linear-gradient(180deg,#e9f1fc 0%,#f3f6fd 40%,#eef2fb 100%);padding:0 0 120px;color:#14285e;font-family:inherit}
+.tr-root{min-height:100vh;background:linear-gradient(180deg,#e9f1fc 0%,#f3f6fd 40%,#eef2fb 100%);padding:0 0 120px;color:#14285e;font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 .tr-col{max-width:480px;margin:0 auto;display:grid;gap:14px;padding:0 12px;box-sizing:border-box}
 .tr-hero{position:relative;margin:0 -12px}
 .tr-hero img{display:block;width:100%;height:auto}
