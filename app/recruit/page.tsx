@@ -64,10 +64,11 @@ export default function RecruitPage() {
         const ids = Object.keys(map);
         let names: Record<string, string> = {};
         if (ids.length > 0) {
-            const { data: profs } = await supabase.from("profiles").select("id, name").in("id", ids);
+            // 在籍中の人だけを出す（削除・退会した人はランキングに出さない。記録やポイントは消さない）
+            const { data: profs } = await supabase.from("profiles").select("id, name").eq("is_active", true).in("id", ids);
             (profs as { id: string; name: string }[] || []).forEach(p => { names[p.id] = p.name; });
         }
-        setRanking(ids.map(id => ({ user_id: id, name: names[id] || "名無し", total: map[id] })).sort((a, b) => b.total - a.total).slice(0, 20));
+        setRanking(ids.filter(id => names[id] !== undefined).map(id => ({ user_id: id, name: names[id] || "名無し", total: map[id] })).sort((a, b) => b.total - a.total).slice(0, 20));
 
         const { data: reqs } = await supabase.from("interview_requests").select("*").order("created_at", { ascending: false }).limit(50);
         setRequests((reqs as Req[]) || []);

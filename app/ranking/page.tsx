@@ -620,7 +620,7 @@ export default function RankingPage() {
                 const { data: mmc } = await supabase.from("mentsuna_member_counts").select("user_id, count").eq("month", monthStartJST()).gt("count", 0);
                 const mIds = (mmc || []).map((r: any) => r.user_id);
                 if (mIds.length > 0) {
-                    const { data: mProfiles } = await supabase.from("profiles").select("id, name, avatar_url, is_active").in("id", mIds);
+                    const { data: mProfiles } = await supabase.from("profiles").select("id, name, avatar_url, is_active").eq("is_active", true).in("id", mIds);
                     const by: Record<string, number> = {}; (mmc || []).forEach((r: any) => { by[r.user_id] = Number(r.count) || 0; });
                     setMentsunaUsers((mProfiles || []).map((row: any) => ({ id: row.id, name: row.name, avatar_url: row.avatar_url, is_active: row.is_active, points: by[row.id] || 0 })).sort((a, b) => b.points - a.points));
                 }
