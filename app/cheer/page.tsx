@@ -62,14 +62,17 @@ export default function CheerPage() {
   const load = async (uid: string) => {
     const d7 = new Date(Date.now() - 7 * 86400000).toISOString();
     const stageName = (id: string) => STAGES.find((x) => x.id === id)?.name || null;
-    const [{ data: ph }, { data: posts }, extras] = await Promise.all([
+    const [{ data: ph }, { data: posts }, extras, { data: mts }] = await Promise.all([
       supabase.from("points_history").select("user_id,reason,created_at").gt("change", 0).gte("created_at", d7).order("created_at", { ascending: false }).limit(400),
       supabase.from("cheer_posts").select("*").gte("created_at", d7).order("created_at", { ascending: false }).limit(100),
       loadCheerExtras(supabase, d7, stageName),
+      // メンツナランキング（管理者が入れた今月の数字）に載った人。表がまだ無いときは空で返るだけ
+      supabase.from("mentsuna_member_counts").select("user_id,count,updated_at").eq("month", new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 8) + "01").gt("count", 0).gte("updated_at", d7),
     ]);
     const auto: any[] = [
       ...(ph || []).map((p: any) => ({ uid: p.user_id, created_at: p.created_at, manual: false, body: "", ...LABEL(p.reason || "") })).filter((p: any) => p.text),
       ...extras.map((e) => ({ ...e, manual: false, body: "" })),
+      ...(mts || []).map((m: any) => ({ uid: m.user_id, created_at: m.updated_at, manual: false, body: "", text: "メンツナランキングにランクイン！", icon: "🤝", cat: "other" })),
     ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     const uniq: any[] = [];
     const seen = new Set<string>();
