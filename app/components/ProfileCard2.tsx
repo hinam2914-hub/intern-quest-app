@@ -36,20 +36,20 @@ const CSS = `
 /* アバター画像はキャンバス上部に透明余白が多い（実体は縦の約 80%）ため、
    枠の高さいっぱいにキャラクターが来るよう 126% に拡大し、足元を 8% 浮かせて上下の余白を均等にする */
 .pc2-av>div{flex:none;width:126%;margin-bottom:8%}
-.pc2-noav{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8a6a2b;font-weight:900;font-size:calc(var(--u)*22)}
-.pc2-noav button{border:2px solid #2f6fd6;background:#e8f0ff;color:#1d3f8c;font-weight:900;border-radius:999px;padding:.4em 1em;cursor:pointer;font-family:inherit;font-size:.8em}
-.pc2-name{font-size:calc(var(--u)*44);font-weight:900;color:#1f2a44;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc2-meta{font-size:calc(var(--u)*24);font-weight:900;color:#1f2a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc2-lv{justify-content:center;font-size:calc(var(--u)*32);font-weight:900;color:#5a3d12;text-shadow:0 1px 0 #fff3b0}
+.pc2-noav{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8a6a2b;font-weight:700;font-size:calc(var(--u)*22)}
+.pc2-noav button{border:2px solid #2f6fd6;background:#e8f0ff;color:#1d3f8c;font-weight:700;border-radius:999px;padding:.4em 1em;cursor:pointer;font-family:inherit;font-size:.8em}
+.pc2-name{font-size:calc(var(--u)*44);font-weight:700;color:#1f2a44;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc2-meta{font-size:calc(var(--u)*24);font-weight:700;color:#1f2a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc2-lv{justify-content:center;font-size:calc(var(--u)*32);font-weight:700;color:#5a3d12;text-shadow:0 1px 0 #fff3b0}
 .pc2-lv small{font-size:.6em;margin-right:.1em}
-.pc2-title{font-size:calc(var(--u)*24);font-weight:900;color:#5a3d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc2-btn{justify-content:center;background:transparent;border:0;cursor:pointer;font-family:inherit;font-weight:900;color:#17397d;font-size:calc(var(--u)*24);border-radius:999px;padding:0}
+.pc2-title{font-size:calc(var(--u)*24);font-weight:700;color:#5a3d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc2-btn{justify-content:center;background:transparent;border:0;cursor:pointer;font-family:inherit;font-weight:700;color:#17397d;font-size:calc(var(--u)*24);border-radius:999px;padding:0}
 .pc2-btn:hover{background:rgba(47,111,214,.08)}
 .pc2-btn:focus-visible{outline:3px solid #2f6fd6}
 .pc2-exp{justify-content:flex-start;gap:0}
 .pc2-exp .bar{position:absolute;left:0;top:0;height:100%;border-radius:999px;background:linear-gradient(180deg,#5db2ff,#1f7be0);box-shadow:inset 0 2px 0 rgba(255,255,255,.5);transition:width 1s ease}
-.pc2-exp-l{font-size:calc(var(--u)*22);font-weight:900;color:#1f2a44;justify-content:flex-start}
-.pc2-exp-v{font-size:calc(var(--u)*22);font-weight:900;color:#1f2a44;justify-content:flex-end}
+.pc2-exp-l{font-size:calc(var(--u)*22);font-weight:700;color:#1f2a44;justify-content:flex-start}
+.pc2-exp-v{font-size:calc(var(--u)*22);font-weight:700;color:#1f2a44;justify-content:flex-end}
 .pc2-m{display:none}
 @media (max-width:699px){
   .pc2-d{display:none}
@@ -63,16 +63,16 @@ const CSS = `
   .pc2m-avbox{position:absolute;left:0;right:0;bottom:8%;display:flex;justify-content:center}
   .pc2m-avbox>div{flex:none;width:113%}
   .pc2m-info{background:linear-gradient(180deg,#fffdf4,#f6ead0);border:3px solid #d8b55e;border-top:0;border-radius:0 0 18px 18px;padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
-  .pc2m-name{font-size:22px;font-weight:900;color:#1f2a44}
-  .pc2m-meta{font-size:13.5px;font-weight:900;color:#1f2a44;display:flex;gap:10px;flex-wrap:wrap}
+  .pc2m-name{font-size:22px;font-weight:700;color:#1f2a44}
+  .pc2m-meta{font-size:13.5px;font-weight:700;color:#1f2a44;display:flex;gap:10px;flex-wrap:wrap}
   .pc2m-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .pc2m-lv{background:linear-gradient(180deg,#ffe27a,#f2b705);border:2px solid #c98a00;border-radius:12px;padding:4px 12px;font-weight:900;color:#5a3d12;font-size:16px}
-  .pc2m-title{flex:1;min-width:0;background:#fffffb;border:2px solid #e7dcc0;border-radius:12px;padding:5px 10px;font-weight:900;font-size:13px;color:#5a3d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pc2m-exp{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px}
+  .pc2m-lv{background:linear-gradient(180deg,#ffe27a,#f2b705);border:2px solid #c98a00;border-radius:12px;padding:4px 12px;font-weight:700;color:#5a3d12;font-size:16px}
+  .pc2m-title{flex:1;min-width:0;background:#fffffb;border:2px solid #e7dcc0;border-radius:12px;padding:5px 10px;font-weight:700;font-size:13px;color:#5a3d12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pc2m-exp{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
   .pc2m-exp .tr{flex:1;height:14px;border-radius:999px;background:#d9d9d9;border:2px solid #e7dcc0;overflow:hidden}
   .pc2m-exp .tr>div{height:100%;background:linear-gradient(180deg,#5db2ff,#1f7be0)}
   .pc2m-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .pc2m-btns button{height:44px;border-radius:999px;border:2px solid #e8c45a;background:#fff;color:#17397d;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;padding:0 6px}
+  .pc2m-btns button{height:44px;border-radius:999px;border:2px solid #e8c45a;background:#fff;color:#17397d;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;padding:0 6px}
 }
 `;
 
