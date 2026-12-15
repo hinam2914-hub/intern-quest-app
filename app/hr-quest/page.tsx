@@ -1,16 +1,23 @@
 "use client";
 // 年間人事クエスト。1〜12月を一覧で見て、今月の進み具合と、過ぎた月の結果を見返す画面。
-// ・中身（月ごとの目標2つ・クエスト）は、管理者がこの画面から入れる。入っていない月は「準備中」と出す（中身を勝手に作らない）。
-// ・参加／実施の印は、管理者がつける（本人の申告では付かない）。ポイントは一切付けない。
-// ・表：hr_quest_months / hr_quest_items / hr_quest_marks（hr_quest_20261215.sql）。書けるのは管理者だけ（サーバー側で確認）。
+// ・中身（月ごとのテーマ・クエスト）は、管理者がこの画面から入れる。入っていない月は「準備中」と出す（中身を勝手に作らない）。
+// ・達成の印は、管理者がつける。「本人が報告できる」クエストは、本人の報告で「承認待ち」になり、管理者が承認して達成になる。ポイントは一切付けない。
+// ・表：hr_quest_months / hr_quest_items / hr_quest_marks（hr_quest_20261215.sql ＋ hr_quest2_20261215.sql）。書けるのは管理者だけ（サーバー側で確認）。
 // ・印は、本人と管理者にだけ見える。背景・題字・ナビは、ホームや年間大会スケジュールと同じ今ある素材。
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
-type MonthRow = { year: number; month: number; goal1: string | null; goal2: string | null };
-type Item = { id: string; year: number; month: number; title: string; kind: "join" | "do"; sort: number };
-type Mark = { item_id: string; user_id: string; done: boolean };
+type MonthRow = { year: number; month: number; theme: string | null; goal1: string | null; goal2: string | null };
+type Item = { id: string; year: number; month: number; title: string; kind: "join" | "do"; sort: number; detail: string | null; deadline: string | null; link: string | null; self_report: boolean };
+type Mark = { item_id: string; user_id: string; done: boolean; status: string; note: string | null; comment: string | null };
+// つなぎ先に選べるのは、アプリに今ある画面だけ
+const LINKS: { path: string; label: string }[] = [
+    { path: "/goals", label: "年間目標（書く・投票する）" }, { path: "/learn", label: "学習コンテンツ" }, { path: "/tests", label: "テスト" }, { path: "/challenge", label: "チャレンジ" }, { path: "/recruit", label: "メンツナ報告（HRキャンペーン）" },
+    { path: "/training", label: "思考力・計画力トレーニング" }, { path: "/skill-board", label: "SKILL WORLD" }, { path: "/report", label: "日報" }, { path: "/thanks", label: "サンキュー" },
+    { path: "/mentor-report", label: "メンター報告" }, { path: "/es", label: "ES" }, { path: "/roadmap", label: "ロードマップ" }, { path: "/mtg-report", label: "MTGレポート" },
+];
+const fmtDay = (d: string | null) => d ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : "";
 type Person = { id: string; name: string };
 const KIND = { join: { yes: "参加", no: "未参加" }, do: { yes: "実施", no: "未実施" } } as const;
 
@@ -27,22 +34,24 @@ export default function HrQuestPage() {
     const [items, setItems] = useState<Item[]>([]);
     const [marks, setMarks] = useState<Mark[]>([]);
     const [edit, setEdit] = useState(false);
-    const [g1, setG1] = useState(""); const [g2, setG2] = useState("");
+    const [th, setTh] = useState("");
     const [nt, setNt] = useState(""); const [nk, setNk] = useState<"join" | "do">("do");
+    const [nd, setNd] = useState(""); const [ndl, setNdl] = useState(""); const [nl, setNl] = useState(""); const [ns, setNs] = useState(false);
+    const [repItem, setRepItem] = useState<Item | null>(null); const [repText, setRepText] = useState("");
     const [markItem, setMarkItem] = useState<Item | null>(null);
     const [people, setPeople] = useState<Person[]>([]);
-    const [allMarks, setAllMarks] = useState<Record<string, boolean>>({});
+    const [allMarks, setAllMarks] = useState<Record<string, Mark>>({});
     const [q, setQ] = useState("");
     const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
 
     const load = useCallback(async (me: string, y: number) => {
         const [m, it] = await Promise.all([
-            supabase.from("hr_quest_months").select("year, month, goal1, goal2").eq("year", y),
-            supabase.from("hr_quest_items").select("id, year, month, title, kind, sort").eq("year", y).order("sort").order("created_at"),
+            supabase.from("hr_quest_months").select("year, month, theme, goal1, goal2").eq("year", y),
+            supabase.from("hr_quest_items").select("id, year, month, title, kind, sort, detail, deadline, link, self_report").eq("year", y).order("sort").order("created_at"),
         ]);
         if (m.error || it.error) { setReady(false); return; }
         const list = (it.data ?? []) as Item[];
-        const mk = list.length ? await supabase.from("hr_quest_marks").select("item_id, user_id, done").eq("user_id", me).in("item_id", list.map((i) => i.id)) : { data: [] as Mark[] };
+        const mk = list.length ? await supabase.from("hr_quest_marks").select("item_id, user_id, done, status, note, comment").eq("user_id", me).in("item_id", list.map((i) => i.id)) : { data: [] as Mark[] };
         setMonths((m.data ?? []) as MonthRow[]); setItems(list); setMarks((mk.data ?? []) as Mark[]); setReady(true);
     }, []);
 
@@ -57,22 +66,23 @@ export default function HrQuestPage() {
 
     const monthOf = (m: number) => months.find((r) => r.month === m);
     const itemsOf = (m: number) => items.filter((i) => i.month === m);
-    const doneOf = (id: string) => marks.some((k) => k.item_id === id && k.done);
+    const markOf = (id: string) => marks.find((k) => k.item_id === id);
+    const doneOf = (id: string) => !!markOf(id)?.done;
     const stateOf = (m: number) => year < curY || (year === curY && m < curM) ? "past" : year === curY && m === curM ? "now" : "future";
 
-    const openMonth = (m: number) => { setOpen(m); setEdit(false); setErr(""); const r = monthOf(m); setG1(r?.goal1 ?? ""); setG2(r?.goal2 ?? ""); };
+    const openMonth = (m: number) => { setOpen(m); setEdit(false); setErr(""); const r = monthOf(m); setTh(r?.theme ?? ""); };
     const fail = (msg: string) => { setBusy(false); setErr("保存できませんでした：" + msg + "（管理者として登録されていない可能性があります）"); };
     const saveGoals = async () => {
         if (busy || open === null) return; setBusy(true); setErr("");
-        const { error } = await supabase.from("hr_quest_months").upsert({ year, month: open, goal1: g1.trim() || null, goal2: g2.trim() || null, updated_at: new Date().toISOString() }, { onConflict: "year,month" });
+        const { error } = await supabase.from("hr_quest_months").upsert({ year, month: open, theme: th.trim() || null, updated_at: new Date().toISOString() }, { onConflict: "year,month" });
         if (error) return fail(error.message);
         await load(uid, year); setBusy(false);
     };
     const addItem = async () => {
         if (busy || open === null || !nt.trim()) return; setBusy(true); setErr("");
-        const { error } = await supabase.from("hr_quest_items").insert({ year, month: open, title: nt.trim(), kind: nk, sort: itemsOf(open).length });
+        const { error } = await supabase.from("hr_quest_items").insert({ year, month: open, title: nt.trim(), kind: nk, sort: itemsOf(open).length, detail: nd.trim() || null, deadline: ndl || null, link: nl || null, self_report: ns });
         if (error) return fail(error.message);
-        setNt(""); await load(uid, year); setBusy(false);
+        setNt(""); setNd(""); setNdl(""); setNl(""); setNs(false); await load(uid, year); setBusy(false);
     };
     const delItem = async (it: Item) => {
         if (busy || !window.confirm(`「${it.title}」を消します。付けた印も消えます。よろしいですか？`)) return; setBusy(true); setErr("");
@@ -84,22 +94,42 @@ export default function HrQuestPage() {
         setMarkItem(it); setQ(""); setErr("");
         const [p, k] = await Promise.all([
             supabase.from("profiles").select("id, name").eq("is_active", true).order("name"),
-            supabase.from("hr_quest_marks").select("user_id, done").eq("item_id", it.id),
+            supabase.from("hr_quest_marks").select("item_id, user_id, done, status, note, comment").eq("item_id", it.id),
         ]);
         setPeople((p.data ?? []) as Person[]);
-        const map: Record<string, boolean> = {}; (k.data ?? []).forEach((r: any) => { map[r.user_id] = !!r.done; }); setAllMarks(map);
+        const map: Record<string, Mark> = {}; (k.data ?? []).forEach((r: any) => { map[r.user_id] = r as Mark; }); setAllMarks(map);
     };
-    const toggle = async (p: Person) => {
-        if (!markItem) return; const next = !allMarks[p.id];
-        setAllMarks((s) => ({ ...s, [p.id]: next }));
-        const { error } = await supabase.from("hr_quest_marks").upsert({ item_id: markItem.id, user_id: p.id, done: next, updated_at: new Date().toISOString(), updated_by: uid }, { onConflict: "item_id,user_id" });
-        if (error) { setAllMarks((s) => ({ ...s, [p.id]: !next })); setErr("保存できませんでした：" + error.message); return; }
+    // 管理者が印をつける／外す。ok=true で達成、false で外す（comment があれば差し戻し）
+    const setMark = async (p: Person, ok: boolean, comment?: string) => {
+        if (!markItem) return; const prev = allMarks[p.id];
+        const row: Mark = { item_id: markItem.id, user_id: p.id, done: ok, status: ok ? "done" : comment ? "rejected" : "none", note: prev?.note ?? null, comment: ok ? null : comment ?? null };
+        setAllMarks((s) => ({ ...s, [p.id]: row }));
+        const { error } = await supabase.from("hr_quest_marks").upsert({ ...row, updated_at: new Date().toISOString(), updated_by: uid }, { onConflict: "item_id,user_id" });
+        if (error) { setAllMarks((s) => { const n = { ...s }; if (prev) n[p.id] = prev; else delete n[p.id]; return n; }); setErr("保存できませんでした：" + error.message); return; }
         if (p.id === uid) load(uid, year);
     };
+    const toggle = (p: Person) => setMark(p, !allMarks[p.id]?.done);
+    const reject = (p: Person) => { const c = window.prompt(`${p.name}さんに伝えるひとこと（差し戻しの理由）`); if (c && c.trim()) setMark(p, false, c.trim().slice(0, 200)); };
+    // 本人の報告。承認待ちになるだけ（達成にするのは管理者）
+    const sendReport = async () => {
+        if (busy || !repItem || !repText.trim()) return; setBusy(true); setErr("");
+        const { error } = await supabase.rpc("hr_quest_report", { p_item: repItem.id, p_note: repText.trim() });
+        setBusy(false);
+        if (error) { setErr("報告できませんでした：" + error.message); return; }
+        setRepItem(null); setRepText(""); await load(uid, year);
+    };
+    const stOf = (it: Item, st: string) => { const k = markOf(it.id); const lb = KIND[it.kind] ?? KIND.do;
+        if (k?.done) return { cls: "ok", label: it.self_report ? "達成" : lb.yes };
+        if (k?.status === "pending") return { cls: "pend", label: "承認待ち" };
+        if (st === "future") return { cls: "wait", label: "これから" };
+        if (k?.status === "rejected") return { cls: "ng", label: "差し戻し" };
+        return { cls: "ng", label: it.self_report ? "未提出" : lb.no }; };
 
     const cur = open !== null ? monthOf(open) : undefined;
     const curItems = open !== null ? itemsOf(open) : [];
     const curState = open !== null ? stateOf(open) : "future";
+    const curDone = curItems.filter((i) => doneOf(i.id)).length;
+    const pendings = people.filter((p) => allMarks[p.id]?.status === "pending");
 
     return (
         <main className="hq-root">
@@ -113,12 +143,13 @@ export default function HrQuestPage() {
                 {ready === false && <div className="hq-panel"><p className="hq-empty">この機能は準備中です。（データの置き場所がまだ作られていません）</p></div>}
 
                 {ready && <div className="hq-grid">
-                    {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => { const st = stateOf(m); const its = itemsOf(m); const r = monthOf(m); const done = its.filter((i) => doneOf(i.id)).length; const has = its.length > 0 || !!(r?.goal1 || r?.goal2); return (
+                    {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => { const st = stateOf(m); const its = itemsOf(m); const r = monthOf(m); const done = its.filter((i) => doneOf(i.id)).length; const has = its.length > 0 || !!r?.theme; return (
                         <button key={m} className={"hq-m " + st + (open === m ? " sel" : "")} onClick={() => openMonth(m)}>
                             <span className="n">{m}<small>月</small></span>
                             {st === "now" && <em>今月</em>}{st === "past" && <em className="g">終了</em>}
+                            {r?.theme && <span className="th">{r.theme}</span>}
                             {!has ? <span className="s tbd">準備中</span>
-                                : its.length === 0 ? <span className="s">目標のみ</span>
+                                : its.length === 0 ? <span className="s">クエストは準備中</span>
                                 : st === "future" ? <span className="s">クエスト {its.length}件</span>
                                 : <span className={"s " + (done === its.length ? "ok" : "ng")}>{done} / {its.length} 達成</span>}
                         </button>
@@ -128,45 +159,65 @@ export default function HrQuestPage() {
                 {ready && open !== null && <section className="hq-panel">
                     <div className="hq-ph"><h2>{open}月{curState === "now" && <em>今月</em>}{curState === "past" && <em className="g">終了</em>}</h2>
                         {isAdmin && <button className="hq-edit" onClick={() => { setEdit(!edit); setErr(""); }}>{edit ? "編集を終わる" : "編集する（管理者）"}</button>}</div>
+                    {!edit && cur?.theme && <div className="hq-theme">{cur.theme}</div>}
+                    {!edit && curItems.length > 0 && curState !== "future" && <div className="hq-bar"><span>達成状況</span><i><u style={{ width: `${Math.round(curDone / curItems.length * 100)}%` }} /></i><b>{curDone}/{curItems.length}</b></div>}
                     {err && <div className="hq-err">{err}</div>}
 
-                    <h3>今月の2つの目標</h3>
-                    {edit ? <div className="hq-form">
-                        <input value={g1} onChange={(e) => setG1(e.target.value)} placeholder="目標1" maxLength={80} />
-                        <input value={g2} onChange={(e) => setG2(e.target.value)} placeholder="目標2" maxLength={80} />
-                        <button onClick={saveGoals} disabled={busy}>目標を保存</button>
-                    </div> : (cur?.goal1 || cur?.goal2) ? <div className="hq-goals">
-                        {[cur?.goal1, cur?.goal2].map((g, i) => g ? <div key={i}><span>目標{i + 1}</span><b>{g}</b></div> : null)}
-                    </div> : <p className="hq-empty">準備中です。決まったら、ここに出ます。</p>}
+                    {edit && <div className="hq-form">
+                        <input value={th} onChange={(e) => setTh(e.target.value)} placeholder="テーマ（例：THANKS MONTH）" maxLength={40} />
+                        <button onClick={saveGoals} disabled={busy}>テーマを保存</button>
+                    </div>}
+                    {!edit && !cur?.theme && curItems.length === 0 && <p className="hq-empty" style={{ marginTop: 10 }}>準備中です。決まったら、ここに出ます。</p>}
 
                     <h3>クエスト</h3>
-                    {curItems.length === 0 && !edit && <p className="hq-empty">準備中です。決まったら、ここに出ます。</p>}
+                    {curItems.length === 0 && !edit && cur?.theme && <p className="hq-empty">クエストは準備中です。決まったら、ここに出ます。</p>}
                     <ul className="hq-list">
-                        {curItems.map((it) => { const ok = doneOf(it.id); const lb = KIND[it.kind] ?? KIND.do; return (
-                            <li key={it.id} className={ok ? "ok" : curState === "future" ? "wait" : "ng"}>
-                                <span className="t">{it.title}</span>
-                                {edit ? <span className="ops"><button onClick={() => openMarks(it)}>印をつける</button><button className="del" onClick={() => delItem(it)}>消す</button></span>
-                                    : <span className="st">{ok ? lb.yes : curState === "future" ? "これから" : lb.no}</span>}
+                        {curItems.map((it) => { const v = stOf(it, curState); const k = markOf(it.id); return (
+                            <li key={it.id} className={v.cls}>
+                                <div className="mn"><span className="t">{it.title}</span>
+                                    {edit ? <span className="ops"><button onClick={() => openMarks(it)}>印・承認</button><button className="del" onClick={() => delItem(it)}>消す</button></span>
+                                        : <span className="st">{v.label}</span>}</div>
+                                {(it.detail || it.deadline) && <p className="dt">{it.deadline && <b>締切 {fmtDay(it.deadline)}</b>}{it.detail}</p>}
+                                {!edit && k?.status === "rejected" && k.comment && <p className="cm">管理者から：{k.comment}</p>}
+                                {!edit && (it.link || (it.self_report && !k?.done && curState !== "future")) && <div className="ac">
+                                    {it.link && <button onClick={() => router.push(it.link!)}>{LINKS.find((l) => l.path === it.link)?.label ?? "この画面"}へ →</button>}
+                                    {it.self_report && !k?.done && curState !== "future" && <button className="rp" onClick={() => { setRepItem(it); setRepText(k?.note ?? ""); setErr(""); }}>{k?.status === "pending" ? "報告を書き直す" : "報告する"}</button>}
+                                </div>}
                             </li>
                         ); })}
                     </ul>
                     {edit && <div className="hq-form">
                         <input value={nt} onChange={(e) => setNt(e.target.value)} placeholder="クエストの名前（例：全体MTG）" maxLength={60} />
                         <select value={nk} onChange={(e) => setNk(e.target.value as "join" | "do")}><option value="do">実施／未実施</option><option value="join">参加／未参加</option></select>
+                        <input value={nd} onChange={(e) => setNd(e.target.value)} placeholder="達成条件・やること（なくてもよい）" maxLength={200} style={{ flexBasis: "100%" }} />
+                        <label className="lb">締切<input type="date" value={ndl} onChange={(e) => setNdl(e.target.value)} /></label>
+                        <select value={nl} onChange={(e) => setNl(e.target.value)}><option value="">つなぎ先：なし</option>{LINKS.map((l) => <option key={l.path} value={l.path}>つなぎ先：{l.label}</option>)}</select>
+                        <label className="lb ck"><input type="checkbox" checked={ns} onChange={(e) => setNs(e.target.checked)} />本人が報告できる（承認して達成）</label>
                         <button onClick={addItem} disabled={busy || !nt.trim()}>クエストを足す</button>
                     </div>}
-                    {!edit && curItems.length > 0 && <p className="hq-note">印は管理者がつけます。自分の印は、自分と管理者にだけ見えます。</p>}
+                    {!edit && curItems.length > 0 && <p className="hq-note">達成の印は管理者がつけます。「報告する」があるクエストは、報告すると承認待ちになります。自分の印は、自分と管理者にだけ見えます。</p>}
                 </section>}
             </div>
 
             {markItem && <div className="hq-ov" onClick={() => setMarkItem(null)}><div className="hq-sheet" onClick={(e) => e.stopPropagation()}>
                 <div className="hq-ph"><h2>{markItem.title}</h2><button className="hq-edit" onClick={() => setMarkItem(null)}>閉じる</button></div>
-                <p className="hq-note">{(KIND[markItem.kind] ?? KIND.do).yes}した人に印をつけます。押すたびに保存されます。（{Object.values(allMarks).filter(Boolean).length} / {people.length}人）</p>
+                <p className="hq-note">達成した人に印をつけます。押すたびに保存されます。（{Object.values(allMarks).filter((k) => k.done).length} / {people.length}人）</p>
                 {err && <div className="hq-err">{err}</div>}
+                {pendings.length > 0 && <div className="hq-pend"><b>承認待ち {pendings.length}件</b>
+                    {pendings.map((p) => <div key={p.id}><span><strong>{p.name}</strong>{allMarks[p.id]?.note}</span><button onClick={() => setMark(p, true)}>承認</button><button className="del" onClick={() => reject(p)}>差し戻す</button></div>)}
+                </div>}
                 <input className="hq-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="名前でさがす" />
                 <div className="hq-people">{people.filter((p) => !q.trim() || (p.name || "").includes(q.trim())).map((p) => (
-                    <button key={p.id} className={allMarks[p.id] ? "on" : ""} onClick={() => toggle(p)}><i>{allMarks[p.id] ? "✓" : ""}</i>{p.name || "（名前なし）"}</button>
+                    <button key={p.id} className={allMarks[p.id]?.done ? "on" : ""} onClick={() => toggle(p)}><i>{allMarks[p.id]?.done ? "✓" : ""}</i>{p.name || "（名前なし）"}</button>
                 ))}</div>
+            </div></div>}
+
+            {repItem && <div className="hq-ov" onClick={() => setRepItem(null)}><div className="hq-sheet" onClick={(e) => e.stopPropagation()}>
+                <div className="hq-ph"><h2>{repItem.title}</h2><button className="hq-edit" onClick={() => setRepItem(null)}>閉じる</button></div>
+                {repItem.detail && <p className="hq-note">{repItem.detail}</p>}
+                {err && <div className="hq-err">{err}</div>}
+                <textarea className="hq-ta" value={repText} onChange={(e) => setRepText(e.target.value)} placeholder="やったことを書いてください（いつ・何を）" maxLength={500} />
+                <div className="hq-form"><button onClick={sendReport} disabled={busy || !repText.trim()}>報告する（承認待ちになります）</button></div>
             </div></div>}
 
             <div className="hq-nav">
@@ -204,7 +255,7 @@ const CSS = `
 .hq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 @media(min-width:620px){.hq-grid{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:860px){.hq-grid{grid-template-columns:repeat(6,1fr)}}
-.hq-m{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;padding:10px 4px 8px;background:linear-gradient(180deg,#fffefa,#FFFCF2 60%,#fbf4e2);border:2.5px solid #e6cf8f;border-radius:16px;color:#19356A;cursor:pointer;box-shadow:0 3px 0 rgba(160,125,45,.2),0 6px 14px rgba(30,60,130,.12)}
+.hq-m{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:100px;min-width:0;padding:10px 4px 8px;background:linear-gradient(180deg,#fffefa,#FFFCF2 60%,#fbf4e2);border:2.5px solid #e6cf8f;border-radius:16px;color:#19356A;cursor:pointer;box-shadow:0 3px 0 rgba(160,125,45,.2),0 6px 14px rgba(30,60,130,.12)}
 .hq-m.now{border-color:#D4A63C;border-width:3px;box-shadow:0 0 0 3px rgba(245,220,145,.7),0 3px 0 rgba(160,125,45,.25)}
 .hq-m.sel{background:linear-gradient(180deg,#eef4ff,#dbe7ff);border-color:#2455B8}
 .hq-m .n{font-size:26px;font-weight:900;color:#2455B8;line-height:1}
@@ -212,6 +263,7 @@ const CSS = `
 .hq-m em,.hq-ph h2 em{font-style:normal;font-size:10.5px;font-weight:900;background:linear-gradient(180deg,#F5DC91,#D4A63C);color:#3d2a00;border-radius:999px;padding:1px 9px}
 .hq-m em.g,.hq-ph h2 em.g{background:#eef1f7;color:#66728e}
 .hq-m em{position:absolute;right:5px;top:5px}
+.hq-m .th{font-size:9.5px;font-weight:900;color:#8a6207;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
 .hq-m .s{font-size:11px;font-weight:900;color:#44506e;border-radius:999px;padding:2px 8px;background:#f1f4fa}
 .hq-m .s.tbd{color:#8a93a6}
 .hq-m .s.ok{background:#fff3cf;color:#6e4a00;border:1.5px solid #D4A63C}
@@ -228,13 +280,38 @@ const CSS = `
 .hq-goals b{font-size:15.5px;font-weight:900;color:#19356A;line-height:1.45}
 .hq-empty{margin:0;padding:12px;border-radius:12px;background:#f1f4fa;color:#66728e;font-size:13px;font-weight:800;text-align:center}
 .hq-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.hq-list li{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #d9dfeb;border-radius:14px;padding:10px 12px}
+.hq-list li{background:#fff;border:2px solid #d9dfeb;border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.hq-list .mn{display:flex;align-items:center;gap:10px}
 .hq-list .t{flex:1;min-width:0;font-size:14.5px;font-weight:800;color:#3a4256;line-height:1.45;overflow-wrap:anywhere}
 .hq-list .st{flex-shrink:0;font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 12px;background:#eef1f7;color:#66728e}
+.hq-list .dt{margin:0;font-size:12px;font-weight:700;color:#66728e;line-height:1.6;overflow-wrap:anywhere}
+.hq-list .dt b{display:inline-block;margin-right:8px;background:#fff3cf;border:1.5px solid #e2bf63;color:#8a6207;font-weight:900;font-size:11px;border-radius:999px;padding:0 8px}
+.hq-list .cm{margin:0;font-size:12px;font-weight:800;color:#991b1b;background:#fef2f2;border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
+.hq-list .ac{display:flex;gap:6px;flex-wrap:wrap}
+.hq-list .ac button{min-height:38px;padding:4px 14px;border-radius:999px;border:2px solid #b9cdf6;background:#f4f7ff;color:#17397d;font-size:12.5px;font-weight:900;cursor:pointer}
+.hq-list .ac .rp{border-color:#D4A63C;background:linear-gradient(180deg,#4285E8,#2455B8);color:#fff}
 .hq-list li.ok{border-color:#D4A63C;background:#fffaf0}
 .hq-list li.ok .st{background:linear-gradient(180deg,#F5DC91,#D4A63C);color:#3d2a00}
+.hq-list li.pend{border-color:#7fa6ec;background:#f4f8ff}
+.hq-list li.pend .st{background:#2455B8;color:#fff}
 .hq-list li.ng{border-color:#d92d20;border-width:3px;background:#fff1f0}
 .hq-list li.ng .st{background:#d92d20;color:#fff;font-size:15px;padding:6px 16px;box-shadow:0 0 0 3px rgba(217,45,32,.22)}
+.hq-theme{margin-top:8px;text-align:center;font-size:17px;font-weight:900;letter-spacing:.08em;color:#6e4a00;background:linear-gradient(180deg,#fff6d8,#f3dc95);border:2px solid #D4A63C;border-radius:12px;padding:6px 10px}
+.hq-bar{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;font-weight:900;color:#44506e}
+.hq-bar i{flex:1;height:12px;border-radius:999px;background:#e3e9f5;overflow:hidden;border:1.5px solid #c9d5ee}
+.hq-bar u{display:block;height:100%;background:linear-gradient(90deg,#4285E8,#2455B8);border-radius:999px}
+.hq-bar b{font-size:18px;color:#2455B8}
+.hq-form .lb{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#44506e}
+.hq-form .lb input[type=date]{flex:0 0 auto;min-width:0}
+.hq-form .lb.ck input{flex:0 0 auto;min-width:0;min-height:0;width:20px;height:20px}
+.hq-pend{display:grid;gap:6px;background:#f4f8ff;border:2px solid #7fa6ec;border-radius:14px;padding:10px;max-height:34vh;overflow-y:auto}
+.hq-pend>b{font-size:13px;font-weight:900;color:#2455B8}
+.hq-pend div{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:6px 8px}
+.hq-pend span{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:#3a4256;line-height:1.5;overflow-wrap:anywhere}
+.hq-pend strong{display:block;font-weight:900;color:#19356A}
+.hq-pend button{flex-shrink:0;min-height:36px;padding:4px 12px;border-radius:999px;border:2px solid #D4A63C;background:linear-gradient(180deg,#4285E8,#2455B8);color:#fff;font-size:12px;font-weight:900;cursor:pointer}
+.hq-pend .del{border-color:#e8a0a0;background:#fff8f8;color:#c04545}
+.hq-ta{width:100%;min-height:130px;padding:10px 12px;border-radius:12px;border:2px solid #b9cdf6;background:#fff;color:#19356A;font-size:14px;font-weight:700;line-height:1.6;box-sizing:border-box;resize:vertical;font-family:inherit}
 .hq-list .ops{display:flex;gap:6px;flex-shrink:0}
 .hq-list .ops button{min-height:36px;padding:4px 12px;border-radius:999px;border:2px solid #b9cdf6;background:#f4f7ff;color:#17397d;font-size:12px;font-weight:900;cursor:pointer}
 .hq-list .ops .del{border-color:#e8a0a0;background:#fff8f8;color:#c04545}
