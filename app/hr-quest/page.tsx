@@ -25,7 +25,7 @@ export default function HrQuestPage() {
     const router = useRouter();
     const now = useMemo(() => new Date(Date.now() + 9 * 3600 * 1000), []);
     const curY = now.getUTCFullYear(), curM = now.getUTCMonth() + 1;
-    const [year, setYear] = useState(curM === 12 ? curY + 1 : curY);
+    const [year, setYear] = useState(curY);   // 開いたときは今年。来年は上のボタンで切りかえる
     const [open, setOpen] = useState<number | null>(null);
     const [uid, setUid] = useState("");
     const [isAdmin, setIsAdmin] = useState(false);
