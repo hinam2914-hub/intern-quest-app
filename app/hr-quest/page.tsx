@@ -13,7 +13,7 @@ type Item = { id: string; year: number; month: number; title: string; kind: "joi
 type Mark = { item_id: string; user_id: string; done: boolean; status: string; note: string | null; comment: string | null };
 // つなぎ先に選べるのは、アプリに今ある画面だけ
 const LINKS: { path: string; label: string }[] = [
-    { path: "/goals", label: "年間目標（書く・投票する）" }, { path: "/learn", label: "学習コンテンツ" }, { path: "/tests", label: "テスト" }, { path: "/challenge", label: "チャレンジ" }, { path: "/recruit", label: "メンツナ報告（HRキャンペーン）" },
+    { path: "/goals", label: "年間目標（書く・投票する）" }, { path: "/diagnosis", label: "今年の日報診断" }, { path: "/learn", label: "学習コンテンツ" }, { path: "/tests", label: "テスト" }, { path: "/challenge", label: "チャレンジ" }, { path: "/recruit", label: "メンツナ報告（HRキャンペーン）" },
     { path: "/training", label: "思考力・計画力トレーニング" }, { path: "/skill-board", label: "SKILL WORLD" }, { path: "/report", label: "日報" }, { path: "/thanks", label: "サンキュー" },
     { path: "/mentor-report", label: "メンター報告" }, { path: "/es", label: "ES" }, { path: "/roadmap", label: "ロードマップ" }, { path: "/mtg-report", label: "MTGレポート" },
 ];
