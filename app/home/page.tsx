@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import MentorQuestEvent from "../components/MentorQuestEvent";
 import MentorInboxBanner from "../components/MentorInboxBanner";
 import TodayQuestCard from "../components/TodayQuestCard";
+import HrQuestHomeCard from "../components/HrQuestHomeCard";
 import CareerDocNudge from "../components/CareerDocNudge";
 import SeasonEventCard from "../components/SeasonEventCard";
 import { useRouter } from "next/navigation";
@@ -497,6 +498,9 @@ export default function HomePage() {
             );
           })}
         </div>
+
+        {/* 今月の人事クエスト（テーマ・達成状況・クエスト。中身が入っている月だけ出る） */}
+        <HrQuestHomeCard />
 
         {/* 重要なお知らせ（未読のときだけ・スマホ／タブレットのみ） */}
         <NewsImportantCard news={news} />
