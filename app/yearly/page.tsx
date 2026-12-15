@@ -16,6 +16,9 @@ function kpiName(code: string, position: string): string | null {
     if (code === "HR") return "面談数";
     if ((code === "CB" || code === "SP") && position === "appointer") return "商談数";
     if ((code === "CB" || code === "SP") && position === "closer") return "受注数";
+    // 役割が入っていない人：CBは商談、SPは受注（または実施）を営業の実績として数える
+    if (code === "CB") return "商談数";
+    if (code === "SP") return "受注・実施数";
     return null;
 }
 
@@ -74,10 +77,10 @@ export default function YearlyPage() {
         { key: "learn", label: "学習完了", unit: "本" },
         { key: "test", label: "テスト合格", unit: "個", note: "同じテストは、はじめて合格した月に1回" },
         { key: "challenge", label: "チャレンジ達成", unit: "件" },
-        { key: "mentsuna", label: "メンツナ", unit: "件", note: "HRキャンペーンで承認されたもの" },
-        { key: "referral", label: "リファラル", unit: "件", note: "HRキャンペーンで承認されたもの" },
-        { key: "hire", label: "入社報告", unit: "件", note: "HRキャンペーンで承認されたもの" },
-        ...(counts && "kpi" in counts && kpiLabel ? [{ key: "kpi", label: kpiLabel, unit: "件", note: "月次KPIに入れた実績" }] : []),
+        { key: "mentsuna", label: "メンツナ", unit: "件", note: "アプリのHRキャンペーンで報告して、承認されたぶんだけ" },
+        { key: "referral", label: "リファラル", unit: "件", note: "メンツナ報告で「リファラル」を選んで、承認されたぶんだけ" },
+        { key: "hire", label: "入社報告", unit: "件", note: "アプリのHRキャンペーンで報告して、承認されたぶんだけ" },
+        ...(counts && "kpi" in counts && kpiLabel ? [{ key: "kpi", label: kpiLabel, unit: "件", note: "営業の実績。月次KPIに入れた数字" }] : []),
         ...(counts && "hrq" in counts ? [{ key: "hrq", label: "人事クエスト", unit: "件", note: "達成の印がついたもの" }] : []),
     ];
     const sumOf = (k: string) => { const a = counts?.[k]; return a ? a.reduce<number>((n, v) => n + (v ?? 0), 0) : null; };
@@ -101,6 +104,8 @@ export default function YearlyPage() {
                             <div key={r.key}><span>{r.label}</span><b>{s == null ? "—" : s}<small>{s == null ? "" : r.unit}</small></b></div>
                         ); })}
                     </section>
+
+                    <p className="yr-warn"><b>メンツナ・リファラル・入社報告について</b>ここに出るのは、アプリの「メンツナ報告（HRキャンペーン）」で報告して、承認されたぶんだけです。ランキングのメンツナ数（管理者が進捗表から入れている数字）とは別なので、アプリで報告していないぶんは0件のままになります。<button onClick={() => router.push("/recruit")}>メンツナ報告へ →</button></p>
 
                     <section className="yr-panel">
                         <h2>月ごとの記録</h2>
@@ -164,6 +169,9 @@ const CSS = `
 .yr-sum span{font-size:12px;font-weight:900;color:#8a6207}
 .yr-sum b{font-size:28px;font-weight:900;color:#2455B8;line-height:1.1}
 .yr-sum small{font-size:12px;margin-left:2px;color:#44506e}
+.yr-warn{margin:0;background:#fff6d8;border:2px solid #D4A63C;border-radius:16px;padding:10px 14px;font-size:12.5px;font-weight:700;color:#5a4a1a;line-height:1.7}
+.yr-warn b{display:block;font-weight:900;color:#6e4a00;margin-bottom:2px}
+.yr-warn button{display:inline-block;margin-left:6px;border:none;background:none;color:#2455B8;font-weight:900;font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline}
 .yr-panel{background:linear-gradient(180deg,#fffefa,#FFFCF2 60%,#fbf4e2);border:2.5px solid #e6cf8f;border-radius:20px;padding:14px;box-shadow:0 4px 0 rgba(160,125,45,.2),0 10px 22px rgba(30,60,130,.14);min-width:0}
 .yr-panel h2{margin:0 0 10px;font-size:14px;font-weight:900;color:#fff;background:linear-gradient(180deg,#3b70d4,#1d3f96);border:1.5px solid #e2bf63;border-radius:10px;padding:5px 12px}
 .yr-empty{margin:0;padding:12px;border-radius:12px;background:#f1f4fa;color:#66728e;font-size:13px;font-weight:800;text-align:center}
