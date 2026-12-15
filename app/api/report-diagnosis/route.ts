@@ -20,7 +20,7 @@ async function callOpenAI(messages: { role: string; content: string }[]) {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
         body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4o-mini", temperature: 0.5, response_format: { type: "json_object" }, messages }),
     });
-    if (!res.ok) throw new Error(`OpenAI ${res.status}`);
+    if (!res.ok) throw new Error(`OpenAI ${res.status} ${(await res.text()).slice(0, 80)}`);
     const j = await res.json();
     return JSON.parse(j.choices[0].message.content);
 }
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
         const rows: { content: string; created_at: string }[] = [];
         for (let p = 0; p < 3; p++) {
             const r = await sb.from("submissions").select("content, created_at").eq("user_id", user.id).gte("created_at", from).lt("created_at", to).order("created_at", { ascending: true }).range(p * 1000, p * 1000 + 999);
-            if (r.error) return NextResponse.json({ error: "read_failed" }, { status: 500 });
+            if (r.error) return NextResponse.json({ error: "read_failed", detail: String(r.error.message).slice(0, 120) }, { status: 500 });
             rows.push(...((r.data ?? []) as any[]).filter((x) => typeof x.content === "string" && x.content.trim()));
             if ((r.data ?? []).length < 1000) break;
         }
@@ -71,10 +71,10 @@ export async function POST(req: Request) {
         };
         const now = new Date().toISOString();
         const sv = await sb.from("report_diagnoses").upsert({ user_id: user.id, year, result, updated_at: now }, { onConflict: "user_id,year" });
-        if (sv.error) return NextResponse.json({ error: "save_failed" }, { status: 500 });
+        if (sv.error) return NextResponse.json({ error: "save_failed", detail: String(sv.error.message).slice(0, 120) }, { status: 500 });
         await sb.rpc("report_diag_done", { p_year: year });   // 人事クエストに「日報診断」があれば達成にする（無ければ何も起きない）
         return NextResponse.json({ result, updated_at: now, cached: false });
     } catch (e: any) {
-        return NextResponse.json({ error: "failed", detail: String(e?.message || e).slice(0, 120) }, { status: 500 });
+        return NextResponse.json({ error: "failed", detail: String(e?.message || e).slice(0, 160) }, { status: 500 });
     }
 }

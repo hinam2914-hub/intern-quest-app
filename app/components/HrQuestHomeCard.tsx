@@ -9,13 +9,17 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
+// false のあいだは、ホームには看板（題字の板）と「準備中」だけを出す。中身（テーマ・クエスト・達成状況）は出さない。
+// 人事クエストを始めるときに true にする。
+const HR_QUEST_HOME_READY = false;
+
 type Item = { id: string; title: string; kind: "join" | "do"; self_report: boolean; deadline: string | null; detail: string | null };
 const KIND = { join: { yes: "参加", no: "未参加" }, do: { yes: "実施", no: "未実施" } } as const;
 
 export default function HrQuestHomeCard() {
     const router = useRouter();
     const [data, setData] = useState<{ month: number; theme: string; goals: string[]; items: Item[]; st: Record<string, string> } | null>(null);
-    useEffect(() => { (async () => {
+    useEffect(() => { if (!HR_QUEST_HOME_READY) return; (async () => {
         const { data: { user } } = await supabase.auth.getUser(); if (!user) return;
         const now = new Date(Date.now() + 9 * 3600 * 1000); const y = now.getUTCFullYear(), m = now.getUTCMonth() + 1;
         const [mo, it] = await Promise.all([
@@ -31,6 +35,16 @@ export default function HrQuestHomeCard() {
         const st: Record<string, string> = {}; (mk.data ?? []).forEach((k: any) => { st[k.item_id] = k.done ? "done" : k.status; });
         setData({ month: m, theme, goals, items, st });
     })(); }, []);
+    if (!HR_QUEST_HOME_READY) return (
+        <section className="hrq off" aria-label="今月の人事クエスト（準備中）">
+            <style>{CSS}</style>
+            <div className="plate"><img src="/hrquest/plate.webp" alt="" width={1100} height={311} /><div><span className="t1">今月の人事クエスト</span><span className="t2">MONTHLY QUEST</span></div></div>
+            <div className="pn">
+                <div className="bg" aria-hidden><img src="/hrquest/panel_top.webp" alt="" width={1100} height={244} /><i /><img src="/hrquest/panel_bottom.webp" alt="" width={1100} height={185} /></div>
+                <div className="in"><p className="soon">準備中です<small>もうすぐ始まります</small></p></div>
+            </div>
+        </section>
+    );
     if (!data) return null;
     const n = data.items.length; const done = data.items.filter((i) => data.st[i.id] === "done").length;
     const next = data.items.find((i) => data.st[i.id] !== "done" && data.st[i.id] !== "pending");
@@ -94,6 +108,9 @@ const CSS = `
 .hrq li.pend .st{color:#17397d}
 .hrq li.ng{border-color:#e9a39c;border-width:2px;background:linear-gradient(180deg,#fff8f6,#ffecea)}
 .hrq li.ng .st{color:#d92d20;font-size:clamp(12.5px,3.7cqw,16px)}
+.hrq.off{cursor:default}
+.hrq .soon{margin:0;padding:6px 0 2px;text-align:center;font-size:clamp(16px,5cqw,22px);font-weight:900;color:#17397d;letter-spacing:.08em;display:grid;gap:4px}
+.hrq .soon small{font-size:clamp(11px,3.2cqw,14px);font-weight:800;color:#8a8f9c;letter-spacing:.04em}
 .hrq .tbd{margin:0;padding:10px;border-radius:14px;background:rgba(255,255,255,.7);color:#8a8f9c;font-size:13px;font-weight:800;text-align:center}
 .hrq .nx{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#fffdf4,#f8efdb);border:2px solid #e2bf63;border-radius:999px;padding:6px 14px 6px 6px}
 .hrq .nx span{flex:none;background:linear-gradient(180deg,#fbe9b0,#f1d27a);border-radius:999px;padding:4px 12px;font-size:clamp(10.5px,3cqw,13px);font-weight:900;color:#6e4a00}

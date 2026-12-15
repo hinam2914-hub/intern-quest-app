@@ -7,6 +7,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
+// false のあいだは、メンバーには「準備中」とだけ出す。管理者だけが試せる（うまく動くのを確かめてから true にする）。
+const DIAGNOSIS_READY = false;
+
 type W = { word: string; count: number };
 type D = { word: string; before: number; after: number };
 type Result = { year: number; count: number; months: number[]; top: W[]; up: D[]; down: D[]; ai: { summary: string; good: string[]; advice: string[]; question: string } };
@@ -19,10 +22,14 @@ export default function DiagnosisPage() {
     const [at, setAt] = useState("");
     const [few, setFew] = useState({ count: 0, need: 10 });
     const [err, setErr] = useState("");
+    const [isAdmin, setIsAdmin] = useState(false);
 
     useEffect(() => { (async () => {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) { router.push("/login"); return; }
+        const admin = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "").split(",").map((e) => e.trim()).filter(Boolean).includes(user.email || "");
+        setIsAdmin(admin);
+        if (!DIAGNOSIS_READY && !admin) { setState("off"); return; }
         const { data, error } = await supabase.from("report_diagnoses").select("result, updated_at").eq("user_id", user.id).eq("year", year).maybeSingle();
         if (error) { setState("off"); return; }
         if (data) { setRes(data.result as Result); setAt(data.updated_at); setState("done"); } else setState("none");
@@ -36,9 +43,9 @@ export default function DiagnosisPage() {
             const j = await r.json();
             if (j.error === "few") { setFew({ count: j.count, need: j.need }); setState("few"); return; }
             if (j.error === "not_ready") { setState("off"); return; }
-            if (j.error || !j.result) { setErr("診断を作れませんでした。少し時間をおいて、もう一度ためしてください。"); setState(res ? "done" : "none"); return; }
+            if (j.error || !j.result) { setErr("診断を作れませんでした。少し時間をおいて、もう一度ためしてください。" + (isAdmin ? `（管理者向け・原因：${j.error ?? "結果なし"} ${j.detail ?? ""}）` : "")); setState(res ? "done" : "none"); return; }
             setRes(j.result as Result); setAt(j.updated_at); setState("done");
-        } catch { setErr("診断を作れませんでした。通信を確かめて、もう一度ためしてください。"); setState(res ? "done" : "none"); }
+        } catch (e: any) { setErr("診断を作れませんでした。通信を確かめて、もう一度ためしてください。" + (isAdmin ? `（管理者向け・原因：応答を読めませんでした ${String(e?.message || e).slice(0, 80)}）` : "")); setState(res ? "done" : "none"); }
     };
 
     const maxC = res ? Math.max(1, ...res.top.map((t) => t.count)) : 1;
@@ -56,7 +63,8 @@ export default function DiagnosisPage() {
                 {err && <div className="dg-err">{err}</div>}
 
                 {state === "load" && <div className="dg-panel"><p className="dg-empty">読みこみ中…</p></div>}
-                {state === "off" && <div className="dg-panel"><p className="dg-empty">この機能は準備中です。（データの置き場所がまだ作られていません）</p></div>}
+                {state === "off" && <div className="dg-panel"><p className="dg-empty">準備中です。もうすぐ使えるようになります。</p></div>}
+                {isAdmin && !DIAGNOSIS_READY && <div className="dg-err" style={{ background: "#fff6d8", borderColor: "#D4A63C", color: "#6e4a00" }}>いまはメンバーには「準備中」と出ています。この画面を試せるのは管理者だけです。</div>}
                 {state === "few" && <div className="dg-panel"><p className="dg-empty">まだ診断できる量がありません。今年の日報は{few.count}本です（{few.need}本から診断できます）。</p></div>}
                 {(state === "none" || state === "busy") && !res && <section className="dg-panel c">
                     <p className="dg-big">{year}年の日報を<br />まとめて読み返します</p>
