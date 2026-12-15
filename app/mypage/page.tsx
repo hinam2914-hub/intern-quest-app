@@ -831,7 +831,7 @@ export default function MyPage() {
             { const ac = (profileData as any)?.avatar_config; setAvatarCfg(ac?.type === "layered" ? ac : null); const jc = (profileData as any)?.job_class; setJobClass(jc && JOBS.some((j) => j.key === jc) ? jc : null); }
             setThemeColor((profileData as any)?.theme_color || "#6366f1");
             setBgColor((profileData as any)?.bg_color || "#0a0a0f");
-            { const ff = (profileData as any)?.font_family as string | null; setFontFamily(!ff || ff.includes("Inter") ? BASE_FONT : ff); }
+            { const ff = (profileData as any)?.font_family as string | null; void ff; setFontFamily(BASE_FONT); /* 全画面でフォントをそろえるため、個別のフォント設定は使わない */ }
             setGrowthRank((profileData as any)?.growth_rank || "");
             setGrowthGrade((profileData as any)?.growth_grade || "");
             setMbti((profileData as any)?.mbti || "");
