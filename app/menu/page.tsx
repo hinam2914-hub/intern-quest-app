@@ -45,6 +45,7 @@ const CATS: Cat[] = [
             { icon: "🏆", label: "ランキング", path: "/ranking" },
             { icon: "🗓️", label: "年間大会スケジュール", path: "/tournaments" },
             { icon: "🧭", label: "年間人事クエスト", path: "/hr-quest" },
+            { icon: "📒", label: "年間活動記録", path: "/yearly" },
             { icon: "📊", label: "月次KPI", path: "/kpi" },
             { icon: "🎖️", label: "バッジ・称号", path: "/badges" },
         ]
