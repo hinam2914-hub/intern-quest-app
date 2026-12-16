@@ -1,6 +1,8 @@
 "use client";
 // テスト一覧「試練の間」。合格／不合格／未受験を区別し、不合格のテストは結果詳細（間違えた問題と解説）→復習→再受験へ進める。
-// 一覧に出す成績は自分の受験履歴（test_attempts / quiz_attempts）だけ。問題・正解・解説は TestReview がサーバーから本人の分だけ受け取る。
+// 一覧に出す成績は自分の受験履歴（test_attempts / quiz_attempts / manager_tests）だけ。
+// マネージャーテストは「選択式に全問正解 → 記述を管理者が確認 → 合格」の2段階なので、確認待ちのあいだは「記述を確認中」と出す。
+//問題・正解・解説は TestReview がサーバーから本人の分だけ受け取る。
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
@@ -14,6 +16,7 @@ export default function TestsPage() {
     const [loading, setLoading] = useState(true);
     const [profile, setProfile] = useState<any>(null);
     const [byKey, setByKey] = useState<Record<string, Attempt[]>>({});
+    const [mgr, setMgr] = useState<{ status: "pass" | "review" | "fail" | "none"; retryAt: Date | null }>({ status: "none", retryAt: null });
     const [cat, setCat] = useState<string>("mind");
     const [openKey, setOpenKey] = useState<string | null>(null);
     const [pick, setPick] = useState<string | null>(null);   // 結果詳細を見ている受験（既定は最新）
@@ -23,14 +26,24 @@ export default function TestsPage() {
         (async () => {
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) { router.push("/login"); return; }
-            const [{ data: p }, { data: quiz }, { data: tests }] = await Promise.all([
+            const [{ data: p }, { data: quiz }, { data: tests }, { data: mgrRows }] = await Promise.all([
                 supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
                 supabase.from("quiz_attempts").select("score, passed, created_at, written_answers, written_evaluation, written_points_awarded").eq("user_id", user.id).order("created_at", { ascending: false }),
                 supabase.from("test_attempts").select("id, test_key, score, passed, created_at, written_answers, written_evaluation, written_points_awarded").eq("user_id", user.id).order("created_at", { ascending: false }),
+                supabase.from("manager_tests").select("id, score_choice, passed_choice, written_status, submitted_at, next_retry_at").eq("user_id", user.id).eq("status", "submitted").order("submitted_at", { ascending: false }),
             ]);
             setProfile(p);
             const m: Record<string, Attempt[]> = { quiz: (quiz || []) as Attempt[] };
             (tests || []).forEach((a: any) => { (m[a.test_key] = m[a.test_key] || []).push({ ...a, id: String(a.id) }); });
+            // マネージャーテスト：自分の提出を、ほかのテストと同じ形の履歴にして出す（点数は選択式の正解数）
+            const mg = ((mgrRows || []) as any[]).filter((r) => r.submitted_at);
+            if (mg.length) m.manager = mg.map((r) => ({ id: String(r.id), score: Number(r.score_choice) || 0, passed: r.written_status === "approved", created_at: r.submitted_at } as Attempt));
+            const certified = !!(p as any)?.manager_certified || mg.some((r) => r.written_status === "approved");
+            const latest = mg[0];
+            setMgr({
+                status: certified ? "pass" : !latest ? "none" : latest.passed_choice && latest.written_status === "pending" ? "review" : "fail",
+                retryAt: latest?.next_retry_at ? new Date(latest.next_retry_at) : null,
+            });
             setByKey(m);
             // ?open=テストキー で、そのテストの結果詳細を開いた状態にする（受験画面の「復習する」から来たとき）
             try {
@@ -51,7 +64,8 @@ export default function TestsPage() {
         const passed = !!(t.passedField && profile?.[t.passedField]) || at.some((a) => a.passed);
         const last = at[0] || null;
         const retryAt = last && !last.passed ? new Date(new Date(last.created_at).getTime() + 24 * 3600 * 1000) : null;
-        return { at, passed, last, status: passed ? "pass" : at.length ? "fail" : "none", best: at.length ? Math.max(...at.map((a) => a.score)) : null, retryAt };
+        if (t.key === "manager") return { at, passed: mgr.status === "pass", last, status: mgr.status as string, best: at.length ? Math.max(...at.map((a) => a.score)) : null, retryAt: mgr.status === "fail" ? mgr.retryAt : null };
+        return { at, passed, last, status: (passed ? "pass" : at.length ? "fail" : "none") as string, best: at.length ? Math.max(...at.map((a) => a.score)) : null, retryAt };
     };
     const waitText = (d: Date | null) => { if (!d || d.getTime() <= Date.now()) return ""; const m = Math.ceil((d.getTime() - Date.now()) / 60000); return m >= 60 ? `あと約${Math.ceil(m / 60)}時間` : `あと約${m}分`; };
     const toggle = (k: string) => { setPick(null); setShowW(null); setOpenKey((o) => (o === k ? null : k)); };
@@ -92,6 +106,7 @@ export default function TestsPage() {
                                     <div className="tq-name">{t.label}
                                         {s.status === "pass" && <em className="tq-badge g">✅ 合格</em>}
                                         {s.status === "fail" && <em className="tq-badge r">✕ 不合格</em>}
+                                        {s.status === "review" && <em className="tq-badge b">⏳ 記述を確認中</em>}
                                         {s.status === "none" && <em className="tq-badge n">未受験</em>}
                                     </div>
                                     <div className="tq-desc">{t.desc}<i>{t.rewardText}</i></div>
@@ -113,7 +128,8 @@ export default function TestsPage() {
                                     )}
                                     {s.status === "none" && <button className="tq-btn" onClick={() => router.push(t.path)}><img src={TEST_IMG.challenge} alt="" />挑戦する</button>}
                                     {s.status === "pass" && !manual && <button className="tq-btn sub" onClick={() => toggle(t.key)}>📜 {isOpen ? "とじる" : "履歴を見る"}</button>}
-                                    {s.status === "fail" && <button className="tq-btn" onClick={() => toggle(t.key)}><img src={TEST_IMG.book} alt="" />{isOpen ? "とじる" : "復習して再受験"}</button>}
+                                    {s.status === "fail" && manual && <button className="tq-btn" onClick={() => router.push(t.path)}><img src={TEST_IMG.challenge} alt="" />{wait ? `再受験（${wait}）` : "再受験する"}</button>}
+                                    {s.status === "fail" && !manual && <button className="tq-btn" onClick={() => toggle(t.key)}><img src={TEST_IMG.book} alt="" />{isOpen ? "とじる" : "復習して再受験"}</button>}
                                 </div>
                             </div>
 
@@ -183,6 +199,7 @@ const CSS = `
 .tq-badge.g{background:linear-gradient(180deg,#34c06b,#1c9a4e)}
 .tq-badge.r{background:linear-gradient(180deg,#f0506e,#d42a4c)}
 .tq-badge.n{background:#b9b2a0}
+.tq-badge.b{background:linear-gradient(180deg,#4285E8,#2455B8)}
 .tq-desc{font-size:13px;font-weight:700;color:#6b5a33;margin-top:2px}
 .tq-desc i{font-style:normal;font-size:11.5px;color:#a16207;margin-left:10px;white-space:nowrap}
 .tq-stats{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(217,164,65,.45);font-size:13px;color:#5b4a23;font-weight:700}
