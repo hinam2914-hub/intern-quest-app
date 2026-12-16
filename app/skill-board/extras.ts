@@ -34,7 +34,7 @@ export const EXTRA_DEFS: ExtraDef[] = [
     chal(0, 0, "今の悩みを言語化する", "頭の中を言葉にする"),
     chal(0, 1, "自分の強みを10個書く", "自分を知る"),
     { id: "x_course_c", kind: "course", title: "教養・その他", note: "仕事観・お金・人物・名言集", course: "c", ...PADS[1][2] },
-    { id: "x_course_d", kind: "course", title: "実務スキル", note: "チャット・メール・報告書・議事録・伝え方", course: "d", ...PADS[1][3] },
+    { id: "x_course_d", kind: "course", title: "実務スキル", note: "チャット・メール・報告書・議事録・コンプライアンス", course: "d", ...PADS[1][3] },
     chal(0, 4, "収支を記録する", "お金の基本"),
     chal(0, 5, "未来の理想年収を書き出す", "お金の基本"),
     chal(0, 6, "1年後の理想の自分を書く", "先を決める"),
