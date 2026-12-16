@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import TestReview from "./TestReview";
+import ManagerReview from "./ManagerReview";
 import { TESTS, CATEGORY_ORDER, TEST_ORDER, TEST_MAX_SCORES, TEST_IMG, formatDate, type TestItem, type Attempt } from "./meta";
 
 const EVAL_LABEL: Record<string, string> = { high: "記述評価：高", mid: "記述評価：中", none: "記述評価：なし" };
@@ -127,7 +128,8 @@ export default function TestsPage() {
                                         </div>
                                     )}
                                     {s.status === "none" && <button className="tq-btn" onClick={() => router.push(t.path)}><img src={TEST_IMG.challenge} alt="" />挑戦する</button>}
-                                    {s.status === "pass" && !manual && <button className="tq-btn sub" onClick={() => toggle(t.key)}>📜 {isOpen ? "とじる" : "履歴を見る"}</button>}
+                                    {(s.status === "pass" || s.status === "review") && (!manual || s.at.length > 0) && <button className="tq-btn sub" onClick={() => toggle(t.key)}>📜 {isOpen ? "とじる" : "履歴を見る"}</button>}
+                                    {s.status === "fail" && manual && <button className="tq-btn sub" onClick={() => toggle(t.key)}>📜 {isOpen ? "とじる" : "履歴を見る"}</button>}
                                     {s.status === "fail" && manual && <button className="tq-btn" onClick={() => router.push(t.path)}><img src={TEST_IMG.challenge} alt="" />{wait ? `再受験（${wait}）` : "再受験する"}</button>}
                                     {s.status === "fail" && !manual && <button className="tq-btn" onClick={() => toggle(t.key)}><img src={TEST_IMG.book} alt="" />{isOpen ? "とじる" : "復習して再受験"}</button>}
                                 </div>
@@ -135,7 +137,7 @@ export default function TestsPage() {
 
                             {isOpen && (
                                 <div className="tq-detail">
-                                    {cur?.id
+                                    {manual && cur?.id ? <ManagerReview testId={cur.id} /> : cur?.id
                                         ? <TestReview attemptId={cur.id} title={t.label} prevCorrect={prevCorrect} retryPath={s.status === "fail" ? t.path : undefined} retryAt={s.retryAt} />
                                         : <div className="tq-note">このテストは、問題ごとの結果表示にまだ対応していません（点数と履歴のみ表示します）
                                             {s.status === "fail" && <div style={{ marginTop: 10 }}><button className="tq-btn" disabled={!!wait} onClick={() => router.push(t.path)}>{wait ? `再受験は${wait}` : "もう一度挑戦する"}</button></div>}
@@ -148,7 +150,7 @@ export default function TestsPage() {
                                                 <button className="tq-hmain" onClick={() => a.id && setPick(a.id)} disabled={!a.id}>
                                                     <span className="d">{formatDate(a.created_at)}</span>
                                                     <b>{a.score}/{mx}</b>
-                                                    <em className={a.passed ? "g" : "r"}>{a.passed ? "合格" : "不合格"}</em>
+                                                    {manual && s.status === "review" && i === 0 ? <em className="e">記述を確認中</em> : <em className={a.passed ? "g" : "r"}>{a.passed ? "合格" : "不合格"}</em>}
                                                     {a.written_evaluation && <em className="e">{EVAL_LABEL[a.written_evaluation] || ""}{a.written_points_awarded ? `（+${a.written_points_awarded}pt）` : ""}</em>}
                                                 </button>
                                                 {a.written_answers && <button className="tq-wbtn" onClick={() => setShowW(showW === (a.id || String(i)) ? null : (a.id || String(i)))}>記述回答 {showW === (a.id || String(i)) ? "▲" : "▼"}</button>}
