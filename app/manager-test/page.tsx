@@ -195,7 +195,7 @@ export default function ManagerTestPage() {
                     <div style={{ fontSize: 64, marginBottom: 16 }}>{result.passed ? "🎉" : "💪"}</div>
                     <h1 style={{ color: "#f9fafb", fontSize: 28, fontWeight: 800, marginBottom: 12 }}>{result.passed ? "選択式 合格！" : "選択式 不合格"}</h1>
                     <p style={{ color: "#9ca3af", fontSize: 16, marginBottom: 8 }}>スコア: <span style={{ color: result.passed ? "#34d399" : "#f87171", fontWeight: 800 }}>{result.score} / 15</span></p>
-                    {result.passed && <p style={{ color: "#9ca3af", fontSize: 14, marginBottom: 32 }}>記述式の回答は運営レビュー中です。承認されるとマネージャー認定となり500ptが付与されます</p>}
+                    {result.passed && <p style={{ color: "#9ca3af", fontSize: 14, marginBottom: 32 }}>記述式の回答は運営レビュー中です。承認されるとマネージャー認定となり、評価に応じて10ptか30ptが付与されます</p>}
                     {!result.passed && <p style={{ color: "#9ca3af", fontSize: 14, marginBottom: 32 }}>合格基準: 全問正解（15問）。3日後に再挑戦できます</p>}
                     <button onClick={() => router.push("/menu")} style={{ padding: "12px 32px", borderRadius: 12, border: "none", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>メニューへ戻る</button>
                 </div>
