@@ -1,6 +1,6 @@
 "use client";
 // 今年の日報診断。自分の1年分の日報から、よく使った言葉と、AIのひとこと・アドバイスを見る画面。
-// ・作るのはサーバー側（/api/report-diagnosis）。言葉の回数はサーバーで数え、AIには数えさせない。
+// ・作るのはサーバー側（/api/report-diagnosis）。言葉の回数も、ひとこと・アドバイスも、数えた結果から決まったルールで作る（AIは使わない）。
 // ・見えるのは自分だけ。保存した結果を出し、7日以内は作り直さない。ポイントは付けない。
 // ・表：report_diagnoses（report_diagnosis_20261215.sql）。背景・題字・ナビは、ホームなどと同じ今ある素材。
 import { useEffect, useMemo, useState } from "react";
@@ -8,11 +8,11 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
 // false のあいだは、メンバーには「準備中」とだけ出す。管理者だけが試せる（うまく動くのを確かめてから true にする）。
-const DIAGNOSIS_READY = false;
+const DIAGNOSIS_READY = true;
 
 type W = { word: string; count: number };
 type D = { word: string; before: number; after: number };
-type Result = { year: number; count: number; months: number[]; top: W[]; up: D[]; down: D[]; ai: { summary: string; good: string[]; advice: string[]; question: string } | null };
+type Result = { year: number; count: number; months: number[]; top: W[]; up: D[]; down: D[]; ai: { headline?: string; summary: string; good: string[]; advice: string[]; question: string } | null };
 
 export default function DiagnosisPage() {
     const router = useRouter();
@@ -45,7 +45,6 @@ export default function DiagnosisPage() {
             if (j.error === "not_ready") { setState("off"); return; }
             if (j.error || !j.result) { setErr("診断を作れませんでした。少し時間をおいて、もう一度ためしてください。" + (isAdmin ? `（管理者向け・原因：${j.error ?? "結果なし"} ${j.detail ?? ""}）` : "")); setState(res ? "done" : "none"); return; }
             setRes(j.result as Result); setAt(j.updated_at); setState("done");
-            if (!j.result.ai && isAdmin && j.ai_error) setErr(`AIのひとことを作れませんでした。（管理者向け・原因：${j.ai_error}）`);
         } catch (e: any) { setErr("診断を作れませんでした。通信を確かめて、もう一度ためしてください。" + (isAdmin ? `（管理者向け・原因：応答を読めませんでした ${String(e?.message || e).slice(0, 80)}）` : "")); setState(res ? "done" : "none"); }
     };
 
@@ -69,8 +68,8 @@ export default function DiagnosisPage() {
                 {state === "few" && <div className="dg-panel"><p className="dg-empty">まだ診断できる量がありません。今年の日報は{few.count}本です（{few.need}本から診断できます）。</p></div>}
                 {(state === "none" || state === "busy") && !res && <section className="dg-panel c">
                     <p className="dg-big">{year}年の日報を<br />まとめて読み返します</p>
-                    <button className="dg-btn" onClick={run} disabled={state === "busy"}>{state === "busy" ? "診断しています…（30秒ほど）" : "診断する"}</button>
-                    <p className="dg-note">言葉の回数はアプリが数えます。ひとこととアドバイスは、数えた結果と日報の一部をもとにAIが書きます。性格の診断ではありません。</p>
+                    <button className="dg-btn" onClick={run} disabled={state === "busy"}>{state === "busy" ? "診断しています…" : "診断する"}</button>
+                    <p className="dg-note">日報の本数や、出てくる言葉をアプリが数えて、ひとこととアドバイスを出します。性格の診断ではありません。</p>
                 </section>}
 
                 {res && <>
@@ -101,16 +100,17 @@ export default function DiagnosisPage() {
                     </section>
 
                     {res.ai ? <section className="dg-panel ai">
-                        <h2>AIからのひとこと</h2>
+                        <h2>ふり返りのひとこと</h2>
+                        {res.ai.headline && <p className="dg-head">{res.ai.headline}</p>}
                         {res.ai.summary && <p className="dg-say">{res.ai.summary}</p>}
                         {res.ai.good.length > 0 && <><h3>続けるとよいこと</h3><ul className="dg-ul">{res.ai.good.map((g, i) => <li key={i}>{g}</li>)}</ul></>}
-                        {res.ai.advice.length > 0 && <><h3>来年へのアドバイス</h3><ol className="dg-adv">{res.ai.advice.map((g, i) => <li key={i}><em>{i + 1}</em>{g}</li>)}</ol></>}
+                        {res.ai.advice.length > 0 && <><h3>来年はこうするとよい</h3><ol className="dg-adv">{res.ai.advice.map((g, i) => <li key={i}><em>{i + 1}</em>{g}</li>)}</ol></>}
                         {res.ai.question && <div className="dg-q"><span>来年の自分への問い</span><b>{res.ai.question}</b></div>}
-                        <p className="dg-note">AIが、よく使った言葉と日報の一部から書いた文です。まちがいや、当てはまらないこともあります。性格や成績の評価ではありません。</p>
+                        <p className="dg-note">日報の本数と言葉の数え方から、決まったルールで出しています（AIは使っていません）。性格や成績の評価ではありません。</p>
                     </section> : <section className="dg-panel ai">
-                        <h2>AIからのひとこと</h2>
-                        <p className="dg-empty">AIのひとことは、いま作れませんでした。上の集計はそのまま見られます。</p>
-                        <button className="dg-btn sub" onClick={run} disabled={state === "busy"} style={{ justifySelf: "center" }}>{state === "busy" ? "ためしています…" : "AIのひとことをもう一度ためす"}</button>
+                        <h2>ふり返りのひとこと</h2>
+                        <p className="dg-empty">ひとことは、まだ作られていません。下のボタンで作れます。</p>
+                        <button className="dg-btn sub" onClick={run} disabled={state === "busy"} style={{ justifySelf: "center" }}>{state === "busy" ? "作っています…" : "ひとことを作る"}</button>
                     </section>}
 
                     <div className="dg-foot">
@@ -191,6 +191,7 @@ const CSS = `
 .dg-months u{display:block;width:100%;background:linear-gradient(180deg,#7fa6ec,#2455B8);border-radius:6px 6px 0 0}
 .dg-months b{font-size:11px;font-weight:900;color:#2455B8}
 .dg-months span{font-size:9.5px;font-weight:800;color:#8a93a6;white-space:nowrap}
+.dg-head{margin:0;text-align:center;font-size:18px;font-weight:900;color:#17397d;line-height:1.6;background:linear-gradient(180deg,#fff6d8,#f3dc95);border:2px solid #D4A63C;border-radius:14px;padding:10px 12px}
 .dg-say{margin:0;font-size:15.5px;font-weight:800;color:#19356A;line-height:1.8;background:#fff;border:1.5px solid #e3e9f5;border-radius:12px;padding:10px 12px}
 .dg-ul{margin:0;padding:0 0 0 18px;display:grid;gap:4px;font-size:14px;font-weight:800;color:#19356A;line-height:1.7}
 .dg-adv{list-style:none;margin:0;padding:0;display:grid;gap:6px}
