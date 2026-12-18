@@ -47,15 +47,18 @@ export function analyzeReports(rows: ReportRow[]) {
     return { months, top, up, down, picks };
 }
 
-// ───────── ひとこと（AIは使わない。数えた結果を7つの見方に分け、その組み合わせで文を選ぶ）─────────
-// 見方ごとに段階があり、組み合わせは 4×3×4×3×3×3×2 ＝ 2,592通り。そこに本人の数字と言葉が入る。
-// 書くのは「日報の書き方」についての事実と、こうするとよいという行動の提案だけ（人の性格や成績の評価はしない）。
+// ───────── アドバイス（AIは使わない。数えた結果を7つの見方に分け、その組み合わせで文を選ぶ）─────────
+// ・見方ごとに段階があり、組み合わせは 4×3×4×3×3×3×2 ＝ 2,592通り。そこに本人の数字と言葉が入る。
+// ・書きはじめた時期は人によって違う（アプリの日報は年の途中から。入社したばかりの人もいる）ので、
+//   量は「本数」ではなく「書きはじめてからの週あたりの本数」で見る。書きはじめて日が浅い人には、前半・後半の比較や月ごとのムラは言わない。
+// ・アドバイスは「事実（数字）→ 理由 → やること」の3点で出す。人の性格や成績の評価はしない。
 const sec = (t: string, ...labels: string[]) => { for (const l of labels) { const v = sectionOf(t, l); if (v) return v; } return ""; };
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
-type Axis = { key: string; name: string; level: number; score: number; fact: string; strong: string; advice: string };
+export type Advice = { title: string; fact: string; why: string; todo: string };
+type Axis = { key: string; score: number; fact: string; strong: string; advice: Advice | null };
 
-export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { word: string; count: number }[]; up: { word: string }[] }) {
+export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { word: string; count: number }[]; up: { word: string }[] }, nowMs: number = Date.now()) {
     const n = rows.length;
     const labeled = rows.filter((r) => /【[^】]+】/.test(r.content));
     const L = labeled.length;
@@ -68,7 +71,13 @@ export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { wor
     const half = Math.floor(n / 2);
     const len1 = avg(lens.slice(0, half)), len2 = avg(lens.slice(half)), lenAll = avg(lens);
     const pNum = pct(numN, n), pNext = pct(nextN, L);
-    const active = a.months.filter((m) => m > 0).length;
+    // 書きはじめてからの期間（最初の日報〜今）。量はこの期間でならして見る
+    const firstMs = Math.min(...rows.map((r) => new Date(r.created_at).getTime()));
+    const days = Math.max(1, Math.round((nowMs - firstMs) / 86400000) + 1);
+    const weeks = Math.max(1, Math.round(days / 7));
+    const perWeek = Math.round((n / (days / 7)) * 10) / 10;
+    const short = days < 60;                                        // 書きはじめて2か月たっていない
+    const firstMonth = jstMonth(new Date(firstMs).toISOString()) + 1;
     const first = a.months.findIndex((m) => m > 0), last = 11 - [...a.months].reverse().findIndex((m) => m > 0);
     const thin = a.months.map((m, i) => ({ m, i })).filter((x) => x.i > first && x.i < last && x.m < 10).map((x) => `${x.i + 1}月`);
     const iw: Record<string, number> = {};
@@ -77,89 +86,82 @@ export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { wor
     const repeat = !!issueTop && issueRows.length >= 10 && issueTop[1] >= issueRows.length * 0.3;
     const t1 = a.top[0]?.word, t2 = a.top[1]?.word;
     const pick = <T,>(lv: number, xs: T[]) => xs[Math.min(lv, xs.length - 1)];
+    const span = `書きはじめてから約${weeks}週で${n}本（週に約${perWeek}本）`;
 
-    // ① 量
-    const lvA = n >= 200 ? 3 : n >= 120 ? 2 : n >= 50 ? 1 : 0;
-    // ② 数字
-    const lvB = pNum >= 60 ? 2 : pNum >= 30 ? 1 : 0;
-    // ③ 明日の一手（見出しつきの日報が10本未満なら「分からない」＝3）
-    const lvC = L < 10 ? 3 : pNext >= 70 ? 2 : pNext >= 40 ? 1 : 0;
-    // ④ くわしさ（1本あたりの文字数）
-    const lvD = lenAll >= 200 ? 2 : lenAll >= 80 ? 1 : 0;
-    // ⑤ 変化（後半に増えた言葉があるか、後半のほうがくわしいか）
-    const lvE = len1 > 0 && len2 >= len1 * 1.2 ? 2 : a.up.length > 0 ? 1 : 0;
-    // ⑥ ムラ（本数が少なかった月）
-    const lvF = thin.length === 0 ? 2 : thin.length <= 2 ? 1 : 0;
+    const lvA = perWeek >= 5 ? 3 : perWeek >= 3 ? 2 : perWeek >= 1.5 ? 1 : 0;       // ① 量（週あたり）
+    const lvB = pNum >= 60 ? 2 : pNum >= 30 ? 1 : 0;                                 // ② 数字
+    const lvC = L < 10 ? 3 : pNext >= 70 ? 2 : pNext >= 40 ? 1 : 0;                  // ③ 明日の一手（見出しつきが10本未満なら「分からない」）
+    const lvD = lenAll >= 200 ? 2 : lenAll >= 80 ? 1 : 0;                            // ④ くわしさ
+    const lvE = short ? 3 : len1 > 0 && len2 >= len1 * 1.2 ? 2 : a.up.length > 0 ? 1 : 0;   // ⑤ 変化（日が浅い人は見ない）
+    const lvF = short ? 3 : thin.length === 0 ? 2 : thin.length <= 2 ? 1 : 0;        // ⑥ 続け方（日が浅い人は見ない）
 
     const axes: Axis[] = [
-        { key: "vol", name: "書く量", level: lvA, score: [0, 1, 2, 2][lvA],
-          fact: pick(lvA, [`今年の日報は${n}本でした。`, `今年は${n}本の日報を書きました。`, `今年は${n}本。週に何本も書く習慣があります。`, `今年は${n}本。ほぼ毎日書きつづけています。`]),
-          strong: pick(lvA, ["", "", `${n}本を書きつづけたこと`, `${n}本をほぼ毎日書きつづけたこと`]),
-          advice: pick(lvA, [
-              "まずは本数をふやしましょう。3行でよいので、稼働した日は必ず出す、と決めるのがおすすめです。書く時間（終わってすぐ、など）を先に決めると続きます",
-              "書く日と書かない日の差をなくしましょう。短くてよいので、稼働した日は必ず出す。本数がふえると、あとで見返したときに変化が分かります",
-              "", ""]) },
-        { key: "num", name: "数字", level: lvB, score: lvB,
-          fact: pick(lvB, [`数字が入っている日報は${pNum}%です。`, `${pNum}%の日報に数字が入っています。`, `${pNum}%の日報に数字が入っています。成果を数字で残せています。`]),
-          strong: pick(lvB, ["", "", "成果を数字で書けていること"]),
-          advice: pick(lvB, [
-              `成果の欄に、数字を1つ入れましょう（今は${pNum}%）。「がんばった」ではなく「30件かけて2件」のように書くと、昨日の自分とくらべられます。件数・時間・回数のどれか1つで十分です`,
-              `数字を入れる日をふやしましょう（今は${pNum}%）。うまくいかなかった日こそ数字を書くと、どこで止まったかが分かります。「何件中、何件」の形がおすすめです`,
-              ""]) },
-        { key: "next", name: "明日の一手", level: lvC, score: [0, 1, 2, 1][lvC],
-          fact: pick(lvC, [`「明日の一手」が書けている日報は${pNext}%です。`, `${pNext}%の日報で「明日の一手」を書いています。`, `${pNext}%の日報で「明日の一手」を書けています。`, ""]),
-          strong: pick(lvC, ["", "", "次の日にやることを決めてから終えていること", ""]),
-          advice: pick(lvC, [
-              `「明日の一手」を毎回書きましょう（今は${pNext}%）。「いつ・何を・どれだけ」の3つを1行で。例：「午前中に、切り返しのトークを5回声に出す」。決めて終わると、次の日の最初の動きが速くなります`,
-              `「明日の一手」を、やったかどうか分かる形にしましょう（今は${pNext}%）。「意識する」「がんばる」ではなく、回数や時間を入れます。次の日の日報の最初に、やれたかを一言書くとさらによいです`,
-              "", ""]) },
-        { key: "len", name: "くわしさ", level: lvD, score: lvD,
-          fact: pick(lvD, [`1本あたり、およそ${lenAll}字です。`, `1本あたり、およそ${lenAll}字です。`, `1本あたり、およそ${lenAll}字。くわしく書けています。`]),
-          strong: pick(lvD, ["", "", "場面が伝わるくわしさで書けていること"]),
-          advice: pick(lvD, [
-              `毎回1つだけ、具体的な場面を書きましょう（今は1本およそ${lenAll}字）。「だれに・何を言って・どうなったか」を1つ入れるだけで、あとで読み返したときに使える記録になります`,
-              "うまくいった場面か、止まった場面のどちらか1つを、会話のまま書いてみましょう。「相手がこう言った → 自分はこう返した」の形にすると、次に同じ場面が来たときの材料になります",
-              ""]) },
-        { key: "chg", name: "変化", level: lvE, score: lvE,
-          fact: pick(lvE, ["前半と後半で、使う言葉はあまり変わっていません。", a.up[0] ? `後半は「${a.up[0].word}」という言葉が増えました。` : "", "後半のほうが、1本あたりの文が長くなっています。"]),
-          strong: pick(lvE, ["", "後半に新しい言葉が増えていること", "後半のほうがくわしく書けていること"]),
-          advice: pick(lvE, [
-              "来年は、新しく取り組むことを1つ決めて、その言葉を日報に書きつづけましょう。同じ言葉が何か月も続くときは、やり方を1つ変える合図です。月の最初に「今月ためすこと」を1行書くのがおすすめです",
-              "", ""]) },
-        { key: "gap", name: "続け方", level: lvF, score: lvF,
-          fact: pick(lvF, [`本数が少ない月が${thin.length}回ありました（${thin.slice(0, 3).join("・")}など）。`, `本数が少ない月がありました（${thin.join("・")}）。`, "書きはじめてから、月ごとの本数が安定しています。"]),
-          strong: pick(lvF, ["", "", "月ごとのムラなく続けられていること"]),
-          advice: pick(lvF, [
-              `書く本数に波があります（${thin.slice(0, 3).join("・")}など）。いそがしい時期ほど、3行だけの日報でよいので切らさないようにしましょう。止まった月の前後を見返すと、くずれるきっかけが分かります`,
-              `本数が少ない月がありました（${thin.join("・")}）。テスト期間や予定が入る月は、先に「この月は3行だけ」と決めておくと切れません`,
-              ""]) },
+        { key: "vol", score: [0, 1, 2, 2][lvA],
+          fact: `${firstMonth}月に書きはじめて、約${weeks}週で${n}本（週に約${perWeek}本）です。`,
+          strong: pick(lvA, ["", "", `週に約${perWeek}本のペースで書けていること`, `週に約${perWeek}本。ほぼ毎日書けていること`]),
+          advice: pick<Advice | null>(lvA, [
+              { title: "本数をふやす", fact: `${span}です。`, why: "本数が少ないと、あとで見返すときに、何が変わったかをくらべる材料が足りません。", todo: "稼働した日は、3行でよいので必ず出す。書く時間を「稼働が終わってすぐ」に決める。" },
+              { title: "書かない日をへらす", fact: `${span}です。`, why: "書く日と書かない日があると、うまくいかなかった日の記録だけが抜けやすくなります。", todo: "うまくいかなかった日ほど短く出す。「3行だけ」の日があってよい、と先に決めておく。" },
+              null, null]) },
+        { key: "num", score: lvB,
+          fact: `数字が入っている日報は${pNum}%です。`,
+          strong: pick(lvB, ["", "", `成果を数字で書けていること（${pNum}%）`]),
+          advice: pick<Advice | null>(lvB, [
+              { title: "数字を入れる", fact: `数字が入っている日報は${pNum}%です。`, why: "数字がないと、昨日の自分とくらべられず、何がよくなったのかが分かりません。", todo: "成果の欄に「何件中、何件」を1つ書く。件数・時間・回数のどれか1つで十分。" },
+              { title: "数字を入れる日をふやす", fact: `数字が入っている日報は${pNum}%です。`, why: "数字のない日は、うまくいかなかった日に多くなりがちです。そこが見えないと、どこで止まったかが分かりません。", todo: "結果が出なかった日こそ、「何件やって、どこで止まったか」を数字で書く。" },
+              null]) },
+        { key: "next", score: [0, 1, 2, 1][lvC],
+          fact: lvC === 3 ? "" : `「明日の一手」を書いている日報は${pNext}%です。`,
+          strong: pick(lvC, ["", "", `次の日にやることを決めてから終えていること（${pNext}%）`, ""]),
+          advice: pick<Advice | null>(lvC, [
+              { title: "明日の一手を書く", fact: `「明日の一手」を書いている日報は${pNext}%です。`, why: "次の日の最初の動きが決まっていないと、始めるまでに時間がかかり、同じ課題をくり返しやすくなります。", todo: "「いつ・何を・どれだけ」を1行で書く。例：「午前中に、切り返しのトークを5回声に出す」。" },
+              { title: "明日の一手を、やれたか分かる形にする", fact: `「明日の一手」を書いている日報は${pNext}%です。`, why: "「意識する」「がんばる」では、次の日にやれたかどうかを確かめられません。", todo: "回数か時間を必ず入れる。次の日の日報の最初に、やれたかを一言書く。" },
+              null, null]) },
+        { key: "len", score: lvD,
+          fact: `1本あたり、およそ${lenAll}字です。`,
+          strong: pick(lvD, ["", "", `場面が伝わるくわしさで書けていること（1本およそ${lenAll}字）`]),
+          advice: pick<Advice | null>(lvD, [
+              { title: "場面を1つ書く", fact: `1本あたり、およそ${lenAll}字です。`, why: "何が起きたかが書かれていないと、読み返しても次に使えず、先輩も具体的に助言できません。", todo: "毎回1つだけ、「だれに・何を言って・どうなったか」を書く。" },
+              { title: "会話のまま書く", fact: `1本あたり、およそ${lenAll}字です。`, why: "まとめた言葉だけだと、どこで流れが変わったのかが残りません。", todo: "うまくいった場面か止まった場面を1つ選び、「相手がこう言った → 自分はこう返した」の形で書く。" },
+              null]) },
+        { key: "chg", score: [0, 1, 2, 1][lvE],
+          fact: pick(lvE, ["前半と後半で、よく使う言葉はほとんど同じです。", a.up[0] ? `後半は「${a.up[0].word}」という言葉が増えました。` : "", "後半のほうが、1本あたりの文が長くなっています。", ""]),
+          strong: pick(lvE, ["", "後半に新しい言葉が増えていること", "後半のほうがくわしく書けていること", ""]),
+          advice: pick<Advice | null>(lvE, [
+              { title: "新しいことを1つためす", fact: "前半と後半で、よく使う言葉がほとんど変わっていません。", why: "同じ言葉が何か月も続くのは、やり方が変わっていない合図であることが多いです。", todo: "月の最初に「今月ためすこと」を1つ決めて日報に書き、月末にどうだったかを1行で書く。" },
+              null, null, null]) },
+        { key: "gap", score: [0, 1, 2, 1][lvF],
+          fact: pick(lvF, [`本数が少ない月が${thin.length}回ありました（${thin.slice(0, 3).join("・")}など）。`, `本数が少ない月がありました（${thin.join("・")}）。`, "", ""]),
+          strong: pick(lvF, ["", "", "月ごとのムラなく続けられていること", ""]),
+          advice: pick<Advice | null>(lvF, [
+              { title: "切らさず続ける", fact: `本数が少ない月が${thin.length}回ありました（${thin.slice(0, 3).join("・")}など）。`, why: "一度止まると、再開するのに力がいります。止まった理由が分からないままだと、同じ時期にまた止まります。", todo: "止まった月の前後の日報を読み返して、きっかけを1つ書き出す。いそがしい時期は「3行だけ」に切りかえる。" },
+              { title: "いそがしい月の決まりを作る", fact: `本数が少ない月がありました（${thin.join("・")}）。`, why: "テスト期間や予定が入る月は、何も決めていないと日報から先に止まります。", todo: "予定が入ると分かった月は、先に「この月は3行だけ」と決めておく。" },
+              null, null]) },
     ];
-    // ⑦ 課題のくり返し（当てはまるときだけ、いちばん優先して伝える）
-    const repeatAdvice = repeat ? `課題の欄に「${issueTop![0]}」が${issueTop![1]}本出てきます。同じ課題が続いているので、次に書くときは「原因を1つ」と「ためすことを1つ」を足しましょう。原因が分からないときは、うまくいった日とくらべるのが近道です` : "";
+    // ⑦ 課題のくり返し（当てはまるときは、いちばん先に伝える）
+    const repeatAdvice: Advice | null = repeat ? {
+        title: "同じ課題をぬけ出す",
+        fact: `課題の欄に「${issueTop![0]}」が${issueTop![1]}本出てきます（課題を書いた日報の${pct(issueTop![1], issueRows.length)}%）。`,
+        why: "同じ課題が続くのは、対策が効いていないか、対策をまだ試していないかのどちらかです。",
+        todo: "次に課題を書くとき、「原因を1つ」と「ためすことを1つ」を足す。原因が分からないときは、うまくいった日の日報とくらべる。",
+    } : null;
 
-    const strongest = [...axes].filter((x) => x.strong).sort((x, y) => y.score - x.score || axes.indexOf(x) - axes.indexOf(y));
-    const weakest = [...axes].filter((x) => x.advice).sort((x, y) => x.score - y.score || axes.indexOf(x) - axes.indexOf(y));
-    const S = strongest[0], W = weakest[0];
-
-    const HEAD: Record<string, string> = { vol: "コツコツ書きつづける", num: "数字で残す", next: "次の一手を決める", len: "場面をくわしく書く", chg: "書くことが変わっていく", gap: "ムラなく続ける" };
-    const NEXT: Record<string, string> = { vol: "本数をふやす", num: "数字を入れる", next: "明日の一手を書く", len: "場面を1つ書く", chg: "新しいことを1つためす", gap: "切らさず続ける" };
-    // 見出し：来年まずやること（アドバイスの1つ目と同じ向き）
-    const headline = repeat ? "来年は「同じ課題をぬけ出す」をやってみよう" : W ? `来年は「${NEXT[W.key]}」をやってみよう` : S ? `「${HEAD[S.key]}」を、この調子で続けよう` : "来年も、日報を書きつづけよう";
-
-    // 今年のようす：数えた事実だけ（よいところ・アドバイスは別の欄に出すので、ここではくり返さない）
-    const summary = [axes[0].fact, t1 ? `いちばん多く出てきた言葉は「${t1}」${t2 ? `「${t2}」` : ""}です。` : "", axes[1].fact, axes[2].fact, axes[4].fact].filter(Boolean).join("");
-
-    const good = strongest.filter((x) => x.score >= 2).slice(0, 2).map((x) => x.strong.replace(/こと$/, ""));
-    if (good.length === 0) good.push(active >= 2 ? `${active}か月のあいだ、日報を書いて記録を残しました` : "日報を書いて、記録を残しはじめました");
-
-    const advice = [repeatAdvice, ...weakest.map((x) => x.advice)].filter(Boolean);
+    const strongest = axes.filter((x) => x.strong).sort((x, y) => y.score - x.score);
+    const weakest = axes.filter((x) => x.advice).sort((x, y) => x.score - y.score);
+    const advice: Advice[] = [repeatAdvice, ...weakest.map((x) => x.advice)].filter((x): x is Advice => !!x);
     for (const f of [
-        "月に1回、その月の日報を読み返して、いちばん大きな変化を1行で書きましょう。書きっぱなしにしないことで、日報が次の行動につながります",
-        "うまくいった日の日報に印をつけて、何がちがったかを1つ書き足しましょう。うまくいった理由を言葉にしておくと、くり返せます",
-        "書いた「明日の一手」を、次の日の日報の最初で、やれたかどうか一言ふり返りましょう",
-    ]) { if (advice.length >= 3) break; advice.push(f); }
+        { title: "月に1回、読み返す", fact: "日報は、書いたあとに読み返してはじめて次の行動につながります。", why: "書きっぱなしだと、同じ気づきを何度も書くことになります。", todo: "月の終わりに、その月の日報を読み返し、いちばん大きな変化を1行で書く。" },
+        { title: "うまくいった理由を残す", fact: "うまくいった日は、理由を書かないまま終わりがちです。", why: "理由が言葉になっていないと、同じ結果をもう一度出せません。", todo: "結果がよかった日の日報に、「何がちがったか」を1つ書き足す。" },
+        { title: "一手をふり返る", fact: "「明日の一手」は、やれたかを確かめてはじめて意味が出ます。", why: "確かめないと、書くことが目的になってしまいます。", todo: "次の日の日報の最初に、前の日の一手をやれたかどうか一言書く。" },
+    ] as Advice[]) { if (advice.length >= 3) break; advice.push(f); }
 
-    const question = repeat ? `「${issueTop![0]}」を来年の課題に書かなくてよくするために、最初の1か月でためすことは何ですか？`
-        : t1 ? `来年の日報で、「${t1}」の次にいちばん多く書きたい言葉は何ですか？` : "来年の日報に、いちばん多く書きたい言葉は何ですか？";
-    return { headline, summary, good: good.slice(0, 2), advice: advice.slice(0, 3), question };
+    const top1 = advice[0];
+    const headline = short ? `まずは「${top1.title}」から始めよう` : `次は「${top1.title}」をやってみよう`;
+    // 今のようす：数えた事実だけ
+    const summary = [axes[0].fact, t1 ? `いちばん多く出てきた言葉は「${t1}」${t2 ? `「${t2}」` : ""}です。` : "", axes[1].fact, axes[2].fact, axes[4].fact, short ? "書きはじめて日が浅いので、前半と後半のくらべや、月ごとの波は出していません。" : ""].filter(Boolean).join("");
+    const good = strongest.filter((x) => x.score >= 2).slice(0, 2).map((x) => x.strong.replace(/こと(（[^）]*）)?$/, "$1"));
+    if (good.length === 0) good.push(short ? "日報を書く習慣を作りはじめている" : "日報を書いて、記録を残している");
+    const question = repeat ? `「${issueTop![0]}」を課題に書かなくてよくするために、最初の1か月でためすことは何ですか？`
+        : t1 ? `これからの日報で、「${t1}」の次にいちばん多く書きたい言葉は何ですか？` : "これからの日報に、いちばん多く書きたい言葉は何ですか？";
+    return { headline, summary, good, advice: advice.slice(0, 3), question };
 }
