@@ -1,7 +1,7 @@
 "use client";
 // 今年の日報診断。自分の1年分の日報から、よく使った言葉と、AIのひとこと・アドバイスを見る画面。
 // ・作るのはサーバー側（/api/report-diagnosis）。言葉の回数も、ひとこと・アドバイスも、数えた結果から決まったルールで作る（AIは使わない）。
-// ・見えるのは自分だけ。保存した結果を出し、7日以内は作り直さない。ポイントは付けない。
+// ・見えるのは自分だけ。保存した結果を出す。作り直しはいつでもできる。ポイントは付けない。
 // ・表：report_diagnoses（report_diagnosis_20261215.sql）。背景・題字・ナビは、ホームなどと同じ今ある素材。
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -9,11 +9,13 @@ import { supabase } from "../lib/supabase";
 
 // false のあいだは、メンバーには「準備中」とだけ出す。管理者だけが試せる（うまく動くのを確かめてから true にする）。
 const DIAGNOSIS_READY = true;
+// 文の作り方の版。保存してある結果がこれより古い作り方のときは、開いたときに自動で作り直す（サーバー側の by と同じ値）
+const RULE_VERSION = "rule4";
 
 type W = { word: string; count: number };
 type D = { word: string; before: number; after: number };
 type Adv = string | { title: string; fact: string; why: string; todo: string };
-type Result = { year: number; count: number; months: number[]; top: W[]; up: D[]; down: D[]; ai: { headline?: string; summary: string; good: string[]; advice: Adv[]; question: string } | null };
+type Result = { by?: string; year: number; count: number; months: number[]; top: W[]; up: D[]; down: D[]; ai: { headline?: string; summary: string; good: string[]; advice: Adv[]; question: string } | null };
 
 export default function DiagnosisPage() {
     const router = useRouter();
@@ -24,6 +26,7 @@ export default function DiagnosisPage() {
     const [few, setFew] = useState({ count: 0, need: 10 });
     const [err, setErr] = useState("");
     const [isAdmin, setIsAdmin] = useState(false);
+    const [stale, setStale] = useState(false);
 
     useEffect(() => { (async () => {
         const { data: { user } } = await supabase.auth.getUser();
@@ -33,7 +36,7 @@ export default function DiagnosisPage() {
         if (!DIAGNOSIS_READY && !admin) { setState("off"); return; }
         const { data, error } = await supabase.from("report_diagnoses").select("result, updated_at").eq("user_id", user.id).eq("year", year).maybeSingle();
         if (error) { setState("off"); return; }
-        if (data) { setRes(data.result as Result); setAt(data.updated_at); setState("done"); } else setState("none");
+        if (data) { setRes(data.result as Result); setAt(data.updated_at); setState("done"); if ((data.result as Result).by !== RULE_VERSION) setStale(true); } else setState("none");
     })(); }, [router, year]);
 
     const run = async () => {
@@ -49,9 +52,11 @@ export default function DiagnosisPage() {
         } catch (e: any) { setErr("診断を作れませんでした。通信を確かめて、もう一度ためしてください。" + (isAdmin ? `（管理者向け・原因：応答を読めませんでした ${String(e?.message || e).slice(0, 80)}）` : "")); setState(res ? "done" : "none"); }
     };
 
+    // 古い作り方の結果が残っていたら、1回だけ自動で作り直す
+    useEffect(() => { if (stale) { setStale(false); run(); } }, [stale]);   // eslint-disable-line react-hooks/exhaustive-deps
+
     const maxC = res ? Math.max(1, ...res.top.map((t) => t.count)) : 1;
     const maxM = res ? Math.max(1, ...res.months) : 1;
-    const canRedo = !!at && Date.now() - new Date(at).getTime() >= 7 * 86400000;
     const atLabel = at ? (() => { const d = new Date(new Date(at).getTime() + 9 * 3600 * 1000); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; })() : "";
 
     return (
@@ -119,7 +124,7 @@ export default function DiagnosisPage() {
 
                     <div className="dg-foot">
                         <span>{atLabel}に作成</span>
-                        {!res.ai ? <span /> : canRedo ? <button className="dg-btn sub" onClick={run} disabled={state === "busy"}>{state === "busy" ? "作り直しています…" : "新しい日報もふくめて作り直す"}</button> : <span>作ってから7日たつと、作り直せます</span>}
+                        {res.ai && <button className="dg-btn sub" onClick={run} disabled={state === "busy"}>{state === "busy" ? "診断し直しています…" : "最新の日報で診断し直す"}</button>}
                     </div>
                 </>}
             </div>

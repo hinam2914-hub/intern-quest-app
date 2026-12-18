@@ -1,7 +1,7 @@
 // 今年の日報診断。本人の1年分の日報から、よく使った言葉を数え、ひとこととアドバイスを出す。
 // ・AIは使わない。言葉の回数も、ひとこと・アドバイスも、こちらで数えた結果から決まったルールで作る（app/lib/reportWords.ts）。
 // ・読むのも保存するのも、本人のログイン情報で行う（ほかの人の日報は読めない）。ポイントは付けない。
-// ・作った結果は report_diagnoses に保存し、7日以内は作り直さない。
+// ・作った結果は report_diagnoses に保存する。作り直しはいつでもできる。
 // ・書くのは数えた事実と行動の提案だけ。性格や成績の評価はしない。
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -11,7 +11,6 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const MIN_REPORTS = 10;
-const KEEP_DAYS = 7;
 export async function POST(req: Request) {
     try {
         const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -23,8 +22,7 @@ export async function POST(req: Request) {
         const year = new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear();
         const prev = await sb.from("report_diagnoses").select("result, updated_at").eq("user_id", user.id).eq("year", year).maybeSingle();
         if (prev.error) return NextResponse.json({ error: "not_ready" }, { status: 503 });
-        // 7日以内に作った結果があれば、それを返す。前の作り方のころの結果は、作り直す
-        if (prev.data && (prev.data.result as any)?.by === "rule4" && Date.now() - new Date(prev.data.updated_at).getTime() < KEEP_DAYS * 86400000) return NextResponse.json({ result: prev.data.result, updated_at: prev.data.updated_at, cached: true });
+        // 作り直しは、いつでもできる（AIを使わず、数えるだけなので費用がかからない）
 
         const from = new Date(Date.UTC(year, 0, 1) - 9 * 3600 * 1000).toISOString(), to = new Date(Date.UTC(year + 1, 0, 1) - 9 * 3600 * 1000).toISOString();
         const rows: { content: string; created_at: string }[] = [];
