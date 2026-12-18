@@ -41,7 +41,7 @@ export async function POST(req: Request) {
         const list = (v: unknown, k: number, n: number) => (Array.isArray(v) ? v.map((x) => str(x, n)).filter(Boolean).slice(0, k) : []);
         const result = {
             year, count: rows.length, months, top: top.slice(0, 10), up, down,
-            ai: { headline: str(ai.headline, 60), summary: str(ai.summary, 320), good: list(ai.good, 2, 80), advice: ai.advice.slice(0, 3).map((x) => ({ title: str(x.title, 40), fact: str(x.fact, 160), why: str(x.why, 200), todo: str(x.todo, 200) })), question: str(ai.question, 100) }, by: "rule4",
+            ai: { headline: str(ai.headline, 60), summary: str(ai.summary, 320), good: list(ai.good, 2, 80), advice: ai.advice.slice(0, 3).map((x) => ({ title: str(x.title, 40), fact: str(x.fact, 160), why: str(x.why, 200), todo: str(x.todo, 200) })), question: str(ai.question, 100) }, by: "rule5",
         };
         const now = new Date().toISOString();
         const sv = await sb.from("report_diagnoses").upsert({ user_id: user.id, year, result, updated_at: now }, { onConflict: "user_id,year" });

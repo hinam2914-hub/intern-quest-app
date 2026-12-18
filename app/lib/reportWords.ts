@@ -72,13 +72,18 @@ export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { wor
     const len1 = avg(lens.slice(0, half)), len2 = avg(lens.slice(half)), lenAll = avg(lens);
     const pNum = pct(numN, n), pNext = pct(nextN, L);
     // 書きはじめてからの期間（最初の日報〜今）。量はこの期間でならして見る
-    const firstMs = Math.min(...rows.map((r) => new Date(r.created_at).getTime()));
+    // 「書きはじめ」は、はじめて月10本以上書いた月から数える。その前の、ためしに数本だけ書いた月（アプリが本格的に始まる前など）は、
+    // 量やムラの判断に入れない。月10本以上の月が1つもない人は、最初の日報から数える。
+    const fullIdx = a.months.findIndex((m) => m >= 10);
+    const counted = fullIdx >= 0 ? rows.filter((r) => jstMonth(r.created_at) >= fullIdx) : rows;
+    const nC = counted.length;
+    const firstMs = Math.min(...counted.map((r) => new Date(r.created_at).getTime()));
     const days = Math.max(1, Math.round((nowMs - firstMs) / 86400000) + 1);
     const weeks = Math.max(1, Math.round(days / 7));
-    const perWeek = Math.round((n / (days / 7)) * 10) / 10;
+    const perWeek = Math.round((nC / (days / 7)) * 10) / 10;
     const short = days < 60;                                        // 書きはじめて2か月たっていない
     const firstMonth = jstMonth(new Date(firstMs).toISOString()) + 1;
-    const first = a.months.findIndex((m) => m > 0), last = 11 - [...a.months].reverse().findIndex((m) => m > 0);
+    const first = fullIdx >= 0 ? fullIdx : a.months.findIndex((m) => m > 0), last = 11 - [...a.months].reverse().findIndex((m) => m > 0);
     const thin = a.months.map((m, i) => ({ m, i })).filter((x) => x.i > first && x.i < last && x.m < 10).map((x) => `${x.i + 1}月`);
     const iw: Record<string, number> = {};
     issueRows.forEach((r) => wordsOf(sectionOf(r.content, "今日の課題")).forEach((w) => { iw[w] = (iw[w] || 0) + 1; }));
@@ -86,7 +91,7 @@ export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { wor
     const repeat = !!issueTop && issueRows.length >= 10 && issueTop[1] >= issueRows.length * 0.3;
     const t1 = a.top[0]?.word, t2 = a.top[1]?.word;
     const pick = <T,>(lv: number, xs: T[]) => xs[Math.min(lv, xs.length - 1)];
-    const span = `書きはじめてから約${weeks}週で${n}本（週に約${perWeek}本）`;
+    const span = `書きはじめてから約${weeks}週で${nC}本（週に約${perWeek}本）`;
 
     const lvA = perWeek >= 5 ? 3 : perWeek >= 3 ? 2 : perWeek >= 1.5 ? 1 : 0;       // ① 量（週あたり）
     const lvB = pNum >= 60 ? 2 : pNum >= 30 ? 1 : 0;                                 // ② 数字
@@ -97,7 +102,7 @@ export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { wor
 
     const axes: Axis[] = [
         { key: "vol", score: [0, 1, 2, 2][lvA],
-          fact: `${firstMonth}月に書きはじめて、約${weeks}週で${n}本（週に約${perWeek}本）です。`,
+          fact: `${firstMonth}月から本格的に書きはじめて、約${weeks}週で${nC}本（週に約${perWeek}本）です。`,
           strong: pick(lvA, ["", "", `週に約${perWeek}本のペースで書けていること`, `週に約${perWeek}本。ほぼ毎日書けていること`]),
           advice: pick<Advice | null>(lvA, [
               { title: "本数をふやす", fact: `${span}です。`, why: "本数が少ないと、あとで見返すときに、何が変わったかをくらべる材料が足りません。", todo: "稼働した日は、3行でよいので必ず出す。書く時間を「稼働が終わってすぐ」に決める。" },
