@@ -141,14 +141,13 @@ export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { wor
     const weakest = [...axes].filter((x) => x.advice).sort((x, y) => x.score - y.score || axes.indexOf(x) - axes.indexOf(y));
     const S = strongest[0], W = weakest[0];
 
-    // 見出し：いちばんできているところ × 次にのばすところ
     const HEAD: Record<string, string> = { vol: "コツコツ書きつづける", num: "数字で残す", next: "次の一手を決める", len: "場面をくわしく書く", chg: "書くことが変わっていく", gap: "ムラなく続ける" };
     const NEXT: Record<string, string> = { vol: "本数をふやす", num: "数字を入れる", next: "明日の一手を書く", len: "場面を1つ書く", chg: "新しいことを1つためす", gap: "切らさず続ける" };
-    const headline = S ? `「${HEAD[S.key]}」日報${repeat ? "。次は「同じ課題をぬけ出す」" : W ? `。次は「${NEXT[W.key]}」` : ""}` : repeat ? "次は「同じ課題をぬけ出す」" : W ? `次は「${NEXT[W.key]}」` : "1年の記録が残りました";
+    // 見出し：来年まずやること（アドバイスの1つ目と同じ向き）
+    const headline = repeat ? "来年は「同じ課題をぬけ出す」をやってみよう" : W ? `来年は「${NEXT[W.key]}」をやってみよう` : S ? `「${HEAD[S.key]}」を、この調子で続けよう` : "来年も、日報を書きつづけよう";
 
-    const summary = [axes[0].fact, t1 ? `いちばん多く出てきた言葉は「${t1}」${t2 ? `「${t2}」` : ""}です。` : "", axes[4].fact].filter(Boolean).join("")
-        + (S ? `とくによいのは、${S.strong}です。` : "")
-        + (repeat ? "来年は、同じ課題が続いているところから手をつけるのがおすすめです。" : W ? `来年は、「${NEXT[W.key]}」から始めるのがおすすめです。` : "");
+    // 今年のようす：数えた事実だけ（よいところ・アドバイスは別の欄に出すので、ここではくり返さない）
+    const summary = [axes[0].fact, t1 ? `いちばん多く出てきた言葉は「${t1}」${t2 ? `「${t2}」` : ""}です。` : "", axes[1].fact, axes[2].fact, axes[4].fact].filter(Boolean).join("");
 
     const good = strongest.filter((x) => x.score >= 2).slice(0, 2).map((x) => x.strong.replace(/こと$/, ""));
     if (good.length === 0) good.push(active >= 2 ? `${active}か月のあいだ、日報を書いて記録を残しました` : "日報を書いて、記録を残しはじめました");

@@ -68,8 +68,8 @@ export default function DiagnosisPage() {
                 {state === "few" && <div className="dg-panel"><p className="dg-empty">まだ診断できる量がありません。今年の日報は{few.count}本です（{few.need}本から診断できます）。</p></div>}
                 {(state === "none" || state === "busy") && !res && <section className="dg-panel c">
                     <p className="dg-big">{year}年の日報を<br />まとめて読み返します</p>
-                    <button className="dg-btn" onClick={run} disabled={state === "busy"}>{state === "busy" ? "診断しています…" : "診断する"}</button>
-                    <p className="dg-note">日報の本数や、出てくる言葉をアプリが数えて、ひとこととアドバイスを出します。性格の診断ではありません。</p>
+                    <button className="dg-btn" onClick={run} disabled={state === "busy"}>{state === "busy" ? "診断しています…" : "診断してアドバイスをもらう"}</button>
+                    <p className="dg-note">日報の本数や、出てくる言葉をアプリが数えて、来年へのアドバイスを出します。性格の診断ではありません。</p>
                 </section>}
 
                 {res && <>
@@ -100,17 +100,17 @@ export default function DiagnosisPage() {
                     </section>
 
                     {res.ai ? <section className="dg-panel ai">
-                        <h2>ふり返りのひとこと</h2>
+                        <h2>来年へのアドバイス</h2>
                         {res.ai.headline && <p className="dg-head">{res.ai.headline}</p>}
-                        {res.ai.summary && <p className="dg-say">{res.ai.summary}</p>}
-                        {res.ai.good.length > 0 && <><h3>続けるとよいこと</h3><ul className="dg-ul">{res.ai.good.map((g, i) => <li key={i}>{g}</li>)}</ul></>}
                         {res.ai.advice.length > 0 && <><h3>来年はこうするとよい</h3><ol className="dg-adv">{res.ai.advice.map((g, i) => <li key={i}><em>{i + 1}</em>{g}</li>)}</ol></>}
+                        {res.ai.good.length > 0 && <><h3>このまま続けるとよいこと</h3><ul className="dg-ul">{res.ai.good.map((g, i) => <li key={i}>{g}</li>)}</ul></>}
+                        {res.ai.summary && <><h3>今年の日報のようす</h3><p className="dg-say">{res.ai.summary}</p></>}
                         {res.ai.question && <div className="dg-q"><span>来年の自分への問い</span><b>{res.ai.question}</b></div>}
                         <p className="dg-note">日報の本数と言葉の数え方から、決まったルールで出しています（AIは使っていません）。性格や成績の評価ではありません。</p>
                     </section> : <section className="dg-panel ai">
-                        <h2>ふり返りのひとこと</h2>
-                        <p className="dg-empty">ひとことは、まだ作られていません。下のボタンで作れます。</p>
-                        <button className="dg-btn sub" onClick={run} disabled={state === "busy"} style={{ justifySelf: "center" }}>{state === "busy" ? "作っています…" : "ひとことを作る"}</button>
+                        <h2>来年へのアドバイス</h2>
+                        <p className="dg-empty">アドバイスは、まだ作られていません。下のボタンで作れます。</p>
+                        <button className="dg-btn sub" onClick={run} disabled={state === "busy"} style={{ justifySelf: "center" }}>{state === "busy" ? "作っています…" : "アドバイスをもらう"}</button>
                     </section>}
 
                     <div className="dg-foot">
@@ -192,7 +192,7 @@ const CSS = `
 .dg-months b{font-size:11px;font-weight:900;color:#2455B8}
 .dg-months span{font-size:9.5px;font-weight:800;color:#8a93a6;white-space:nowrap}
 .dg-head{margin:0;text-align:center;font-size:18px;font-weight:900;color:#17397d;line-height:1.6;background:linear-gradient(180deg,#fff6d8,#f3dc95);border:2px solid #D4A63C;border-radius:14px;padding:10px 12px}
-.dg-say{margin:0;font-size:15.5px;font-weight:800;color:#19356A;line-height:1.8;background:#fff;border:1.5px solid #e3e9f5;border-radius:12px;padding:10px 12px}
+.dg-say{margin:0;font-size:14px;font-weight:700;color:#19356A;line-height:1.8;background:#fff;border:1.5px solid #e3e9f5;border-radius:12px;padding:10px 12px}
 .dg-ul{margin:0;padding:0 0 0 18px;display:grid;gap:4px;font-size:14px;font-weight:800;color:#19356A;line-height:1.7}
 .dg-adv{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .dg-adv li{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #D4A63C;border-radius:12px;padding:9px 12px;font-size:14.5px;font-weight:800;color:#19356A;line-height:1.7}

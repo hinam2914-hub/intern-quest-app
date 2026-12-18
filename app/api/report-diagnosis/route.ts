@@ -24,7 +24,7 @@ export async function POST(req: Request) {
         const prev = await sb.from("report_diagnoses").select("result, updated_at").eq("user_id", user.id).eq("year", year).maybeSingle();
         if (prev.error) return NextResponse.json({ error: "not_ready" }, { status: 503 });
         // 7日以内に作った結果があれば、それを返す。前の作り方のころの結果は、作り直す
-        if (prev.data && (prev.data.result as any)?.by === "rule2" && Date.now() - new Date(prev.data.updated_at).getTime() < KEEP_DAYS * 86400000) return NextResponse.json({ result: prev.data.result, updated_at: prev.data.updated_at, cached: true });
+        if (prev.data && (prev.data.result as any)?.by === "rule3" && Date.now() - new Date(prev.data.updated_at).getTime() < KEEP_DAYS * 86400000) return NextResponse.json({ result: prev.data.result, updated_at: prev.data.updated_at, cached: true });
 
         const from = new Date(Date.UTC(year, 0, 1) - 9 * 3600 * 1000).toISOString(), to = new Date(Date.UTC(year + 1, 0, 1) - 9 * 3600 * 1000).toISOString();
         const rows: { content: string; created_at: string }[] = [];
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
         const list = (v: unknown, k: number, n: number) => (Array.isArray(v) ? v.map((x) => str(x, n)).filter(Boolean).slice(0, k) : []);
         const result = {
             year, count: rows.length, months, top: top.slice(0, 10), up, down,
-            ai: { headline: str(ai.headline, 60), summary: str(ai.summary, 320), good: list(ai.good, 2, 80), advice: list(ai.advice, 3, 220), question: str(ai.question, 100) }, by: "rule2",
+            ai: { headline: str(ai.headline, 60), summary: str(ai.summary, 320), good: list(ai.good, 2, 80), advice: list(ai.advice, 3, 220), question: str(ai.question, 100) }, by: "rule3",
         };
         const now = new Date().toISOString();
         const sv = await sb.from("report_diagnoses").upsert({ user_id: user.id, year, result, updated_at: now }, { onConflict: "user_id,year" });
