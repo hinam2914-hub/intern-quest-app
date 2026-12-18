@@ -46,7 +46,8 @@ export async function POST(req: Request) {
         const year = new Date(Date.now() + 9 * 3600 * 1000).getUTCFullYear();
         const prev = await sb.from("report_diagnoses").select("result, updated_at").eq("user_id", user.id).eq("year", year).maybeSingle();
         if (prev.error) return NextResponse.json({ error: "not_ready" }, { status: 503 });
-        if (prev.data && Date.now() - new Date(prev.data.updated_at).getTime() < KEEP_DAYS * 86400000) return NextResponse.json({ result: prev.data.result, updated_at: prev.data.updated_at, cached: true });
+        // 7日以内に作った結果があれば、それを返す。ただしAIのひとことが作れていない結果は、作り直す
+        if (prev.data && (prev.data.result as any)?.ai && Date.now() - new Date(prev.data.updated_at).getTime() < KEEP_DAYS * 86400000) return NextResponse.json({ result: prev.data.result, updated_at: prev.data.updated_at, cached: true });
 
         const from = new Date(Date.UTC(year, 0, 1) - 9 * 3600 * 1000).toISOString(), to = new Date(Date.UTC(year + 1, 0, 1) - 9 * 3600 * 1000).toISOString();
         const rows: { content: string; created_at: string }[] = [];
@@ -59,21 +60,25 @@ export async function POST(req: Request) {
         if (rows.length < MIN_REPORTS) return NextResponse.json({ error: "few", count: rows.length, need: MIN_REPORTS });
 
         const { months, top, up, down, picks } = analyzeReports(rows);
-        const ai = await callOpenAI([
+        // AIのひとこと。AIが使えないときも、数えた結果（言葉・本数）は保存して見せる
+        let ai: any = null; let aiError = "";
+        try {
+            ai = await callOpenAI([
             { role: "system", content: SYSTEM },
             { role: "user", content: `【日報の本数】${rows.length}本（${year}年）\n【よく使った言葉（出てきた日報の本数）】\n${top.map((t) => `${t.word}：${t.count}`).join("、")}\n【後半に増えた言葉】${up.map((x) => x.word).join("、") || "なし"}\n【後半に減った言葉】${down.map((x) => x.word).join("、") || "なし"}\n【月ごとの抜き書き】\n${picks.join("\n")}` },
-        ]);
+            ]);
+        } catch (e: any) { aiError = String(e?.message || e).slice(0, 160); }
         const str = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
         const list = (v: unknown, k: number, n: number) => (Array.isArray(v) ? v.map((x) => str(x, n)).filter(Boolean).slice(0, k) : []);
         const result = {
             year, count: rows.length, months, top: top.slice(0, 10), up, down,
-            ai: { summary: str(ai.summary, 120), good: list(ai.good, 2, 70), advice: list(ai.advice, 3, 90), question: str(ai.question, 80) },
+            ai: ai ? { summary: str(ai.summary, 120), good: list(ai.good, 2, 70), advice: list(ai.advice, 3, 90), question: str(ai.question, 80) } : null,
         };
         const now = new Date().toISOString();
         const sv = await sb.from("report_diagnoses").upsert({ user_id: user.id, year, result, updated_at: now }, { onConflict: "user_id,year" });
         if (sv.error) return NextResponse.json({ error: "save_failed", detail: String(sv.error.message).slice(0, 120) }, { status: 500 });
         await sb.rpc("report_diag_done", { p_year: year });   // 人事クエストに「日報診断」があれば達成にする（無ければ何も起きない）
-        return NextResponse.json({ result, updated_at: now, cached: false });
+        return NextResponse.json({ result, updated_at: now, cached: false, ai_error: aiError || undefined });
     } catch (e: any) {
         return NextResponse.json({ error: "failed", detail: String(e?.message || e).slice(0, 160) }, { status: 500 });
     }

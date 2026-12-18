@@ -12,7 +12,7 @@ const DIAGNOSIS_READY = false;
 
 type W = { word: string; count: number };
 type D = { word: string; before: number; after: number };
-type Result = { year: number; count: number; months: number[]; top: W[]; up: D[]; down: D[]; ai: { summary: string; good: string[]; advice: string[]; question: string } };
+type Result = { year: number; count: number; months: number[]; top: W[]; up: D[]; down: D[]; ai: { summary: string; good: string[]; advice: string[]; question: string } | null };
 
 export default function DiagnosisPage() {
     const router = useRouter();
@@ -45,6 +45,7 @@ export default function DiagnosisPage() {
             if (j.error === "not_ready") { setState("off"); return; }
             if (j.error || !j.result) { setErr("診断を作れませんでした。少し時間をおいて、もう一度ためしてください。" + (isAdmin ? `（管理者向け・原因：${j.error ?? "結果なし"} ${j.detail ?? ""}）` : "")); setState(res ? "done" : "none"); return; }
             setRes(j.result as Result); setAt(j.updated_at); setState("done");
+            if (!j.result.ai && isAdmin && j.ai_error) setErr(`AIのひとことを作れませんでした。（管理者向け・原因：${j.ai_error}）`);
         } catch (e: any) { setErr("診断を作れませんでした。通信を確かめて、もう一度ためしてください。" + (isAdmin ? `（管理者向け・原因：応答を読めませんでした ${String(e?.message || e).slice(0, 80)}）` : "")); setState(res ? "done" : "none"); }
     };
 
@@ -99,18 +100,22 @@ export default function DiagnosisPage() {
                         <div className="dg-months">{res.months.map((n, i) => <div key={i}><i><u style={{ height: `${Math.round(n / maxM * 100)}%` }} /></i><b>{n}</b><span>{i + 1}月</span></div>)}</div>
                     </section>
 
-                    <section className="dg-panel ai">
+                    {res.ai ? <section className="dg-panel ai">
                         <h2>AIからのひとこと</h2>
                         {res.ai.summary && <p className="dg-say">{res.ai.summary}</p>}
                         {res.ai.good.length > 0 && <><h3>続けるとよいこと</h3><ul className="dg-ul">{res.ai.good.map((g, i) => <li key={i}>{g}</li>)}</ul></>}
                         {res.ai.advice.length > 0 && <><h3>来年へのアドバイス</h3><ol className="dg-adv">{res.ai.advice.map((g, i) => <li key={i}><em>{i + 1}</em>{g}</li>)}</ol></>}
                         {res.ai.question && <div className="dg-q"><span>来年の自分への問い</span><b>{res.ai.question}</b></div>}
                         <p className="dg-note">AIが、よく使った言葉と日報の一部から書いた文です。まちがいや、当てはまらないこともあります。性格や成績の評価ではありません。</p>
-                    </section>
+                    </section> : <section className="dg-panel ai">
+                        <h2>AIからのひとこと</h2>
+                        <p className="dg-empty">AIのひとことは、いま作れませんでした。上の集計はそのまま見られます。</p>
+                        <button className="dg-btn sub" onClick={run} disabled={state === "busy"} style={{ justifySelf: "center" }}>{state === "busy" ? "ためしています…" : "AIのひとことをもう一度ためす"}</button>
+                    </section>}
 
                     <div className="dg-foot">
                         <span>{atLabel}に作成</span>
-                        {canRedo ? <button className="dg-btn sub" onClick={run} disabled={state === "busy"}>{state === "busy" ? "作り直しています…" : "新しい日報もふくめて作り直す"}</button> : <span>作ってから7日たつと、作り直せます</span>}
+                        {!res.ai ? <span /> : canRedo ? <button className="dg-btn sub" onClick={run} disabled={state === "busy"}>{state === "busy" ? "作り直しています…" : "新しい日報もふくめて作り直す"}</button> : <span>作ってから7日たつと、作り直せます</span>}
                     </div>
                 </>}
             </div>
