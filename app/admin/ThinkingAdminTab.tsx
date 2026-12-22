@@ -67,50 +67,50 @@ export default function ThinkingAdminTab() {
 
     return (
         <div>
-            <h2 style={{ fontSize: 20, fontWeight: 800, color: "#f9fafb", marginBottom: 16 }}>🧠 思考の試練・大喜利 お題管理</h2>
-            <div style={{ padding: 20, borderRadius: 12, background: "rgba(99,102,241,0.06)", border: "1px solid rgba(99,102,241,0.2)", marginBottom: 24 }}>
+            <h2 style={{ fontSize: 20, fontWeight: 800, color: "#172B50", marginBottom: 16 }}>🧠 思考の試練・大喜利 お題管理</h2>
+            <div style={{ padding: 20, borderRadius: 12, background: "rgba(20,84,184,0.06)", border: "1px solid rgba(20,84,184,0.2)", marginBottom: 24 }}>
                 <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
                     {(["thinking", "oogiri"] as const).map(t => (
-                        <button key={t} onClick={() => setType(t)} style={{ padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 700, fontSize: 13, background: type === t ? (t === "oogiri" ? "#f5c542" : "#6366f1") : "rgba(255,255,255,0.05)", color: type === t ? (t === "oogiri" ? "#1a1206" : "#fff") : "#9ca3af" }}>{label(t)}</button>
+                        <button key={t} onClick={() => setType(t)} style={{ padding: "8px 16px", borderRadius: 8, border: "none", cursor: "pointer", fontWeight: 700, fontSize: 13, background: type === t ? (t === "oogiri" ? "#f5c542" : "#2f6ad1") : "#EEF3FB", color: type === t ? (t === "oogiri" ? "#1a1206" : "#fff") : "#64748b" }}>{label(t)}</button>
                     ))}
                     {type === "thinking" && (
-                        <select value={category} onChange={e => setCategory(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(99,102,241,0.4)", background: "#15132b", color: "#e5e7eb", fontSize: 13, fontWeight: 700 }}>
+                        <select value={category} onChange={e => setCategory(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid rgba(20,84,184,0.4)", background: "#15132b", color: "#172B50", fontSize: 13, fontWeight: 700 }}>
                             {THINK_CATS.map(c => <option key={c.key} value={c.key}>{CAT_LABEL[c.key]}</option>)}
                         </select>
                     )}
                 </div>
-                <textarea value={content} onChange={e => setContent(e.target.value)} placeholder="お題を入力..." rows={2} style={{ width: "100%", padding: 12, borderRadius: 8, border: "1px solid rgba(99,102,241,0.3)", background: "rgba(0,0,0,0.2)", color: "#f9fafb", fontSize: 14, boxSizing: "border-box", fontFamily: "inherit", resize: "vertical" }} />
+                <textarea value={content} onChange={e => setContent(e.target.value)} placeholder="お題を入力..." rows={2} style={{ width: "100%", padding: 12, borderRadius: 8, border: "1px solid rgba(20,84,184,0.3)", background: "#F4F7FC", color: "#172B50", fontSize: 14, boxSizing: "border-box", fontFamily: "inherit", resize: "vertical" }} />
                 {type === "thinking" && (
-                    <input value={hint} onChange={e => setHint(e.target.value)} placeholder="ルクのヒント（任意。未入力なら種別ごとの共通ヒント）" style={{ width: "100%", marginTop: 8, padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(99,102,241,0.3)", background: "rgba(0,0,0,0.2)", color: "#f9fafb", fontSize: 13, boxSizing: "border-box", fontFamily: "inherit" }} />
+                    <input value={hint} onChange={e => setHint(e.target.value)} placeholder="ルクのヒント（任意。未入力なら種別ごとの共通ヒント）" style={{ width: "100%", marginTop: 8, padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(20,84,184,0.3)", background: "#F4F7FC", color: "#172B50", fontSize: 13, boxSizing: "border-box", fontFamily: "inherit" }} />
                 )}
-                <button onClick={add} disabled={saving || !content.trim()} style={{ marginTop: 10, padding: "10px 24px", borderRadius: 8, border: "none", background: saving || !content.trim() ? "rgba(99,102,241,0.4)" : "#6366f1", color: "#fff", fontWeight: 700, cursor: saving || !content.trim() ? "not-allowed" : "pointer", fontSize: 14 }}>{saving ? "追加中..." : "お題を追加"}</button>
+                <button onClick={add} disabled={saving || !content.trim()} style={{ marginTop: 10, padding: "10px 24px", borderRadius: 8, border: "none", background: saving || !content.trim() ? "rgba(20,84,184,0.4)" : "#2f6ad1", color: saving || !content.trim() ? "#172B50" : "#fff", fontWeight: 700, cursor: saving || !content.trim() ? "not-allowed" : "pointer", fontSize: 14 }}>{saving ? "追加中..." : "お題を追加"}</button>
             </div>
 
             <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
                 {[["all", "すべて"], ...THINK_CATS.map(c => [c.key, c.emoji + c.quest]), ["oogiri", "🎤 大喜利"]].map(([k, l]) => (
-                    <button key={k} onClick={() => setFilter(k)} style={{ padding: "5px 12px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: filter === k ? "rgba(139,92,246,0.35)" : "rgba(255,255,255,0.06)", color: filter === k ? "#e5e0ff" : "#9ca3af" }}>{l}</button>
+                    <button key={k} onClick={() => setFilter(k)} style={{ padding: "5px 12px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: filter === k ? "rgba(20,84,184,0.35)" : "#EEF3FB", color: filter === k ? "#e5e0ff" : "#64748b" }}>{l}</button>
                 ))}
             </div>
-            <div style={{ fontSize: 13, color: "#9ca3af", marginBottom: 8 }}>登録済みお題（{shown.length}）。思考の試練は曜日の種別に合わせて1日1問が自動出題されます（月:ひらめき 火:なぜなぜ 水:決断 木:逆転 金:説得 土:視点 日:大喜利）。</div>
+            <div style={{ fontSize: 13, color: "#64748b", marginBottom: 8 }}>登録済みお題（{shown.length}）。思考の試練は曜日の種別に合わせて1日1問が自動出題されます（月:ひらめき 火:なぜなぜ 水:決断 木:逆転 金:説得 土:視点 日:大喜利）。</div>
             {shown.map(q => (
-                <div key={q.id} style={{ padding: "14px 16px", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", marginBottom: 10 }}>
+                <div key={q.id} style={{ padding: "14px 16px", borderRadius: 10, background: "#F4F7FC", border: "1px solid #D6E0F0", marginBottom: 10 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
                         <div style={{ flex: 1 }}>
-                            <span style={{ fontSize: 11, fontWeight: 700, color: q.type === "oogiri" ? "#f5c542" : "#818cf8", marginRight: 8 }}>{label(q.type)}</span>
-                            {q.type === "thinking" && <span style={{ fontSize: 11, fontWeight: 700, color: "#34d399", marginRight: 8 }}>{CAT_LABEL[q.category || "idea"] || "（未分類→ひらめき扱い）"}</span>}
-                            <span style={{ fontSize: 14, color: "#e5e7eb" }}>{q.content}</span>
-                            {q.type === "thinking" && q.hint && <div style={{ fontSize: 12, color: "#9ca3af", marginTop: 4 }}>🦊 {q.hint}</div>}
+                            <span style={{ fontSize: 11, fontWeight: 700, color: q.type === "oogiri" ? "#f5c542" : "#1454B8", marginRight: 8 }}>{label(q.type)}</span>
+                            {q.type === "thinking" && <span style={{ fontSize: 11, fontWeight: 700, color: "#059669", marginRight: 8 }}>{CAT_LABEL[q.category || "idea"] || "（未分類→ひらめき扱い）"}</span>}
+                            <span style={{ fontSize: 14, color: "#172B50" }}>{q.content}</span>
+                            {q.type === "thinking" && q.hint && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>🦊 {q.hint}</div>}
                         </div>
                         <div style={{ display: "flex", gap: 8, flexShrink: 0, flexWrap: "wrap", justifyContent: "flex-end" }}>
                             {q.type === "thinking" && (
-                                <select value={q.category || ""} onChange={e => setCat(q, e.target.value)} style={{ padding: "5px 8px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.15)", background: "#15132b", color: "#c7c7de", fontSize: 11, fontWeight: 700 }}>
+                                <select value={q.category || ""} onChange={e => setCat(q, e.target.value)} style={{ padding: "5px 8px", borderRadius: 6, border: "1px solid #D6E0F0", background: "#15132b", color: "#c7c7de", fontSize: 11, fontWeight: 700 }}>
                                     <option value="">未分類</option>
                                     {THINK_CATS.map(c => <option key={c.key} value={c.key}>{c.quest}</option>)}
                                 </select>
                             )}
-                            {q.type === "thinking" && <button onClick={() => editHint(q)} style={{ padding: "6px 12px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: "rgba(251,191,36,0.15)", color: "#fbbf24" }}>ヒント</button>}
-                            <button onClick={() => toggleActive(q)} style={{ padding: "6px 12px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: q.is_active ? "rgba(52,211,153,0.2)" : "rgba(120,120,120,0.2)", color: q.is_active ? "#34d399" : "#9ca3af" }}>{q.is_active ? "出題中" : "停止中"}</button>
-                            <button onClick={() => remove(q.id)} style={{ padding: "6px 12px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: "rgba(248,113,113,0.15)", color: "#f87171" }}>削除</button>
+                            {q.type === "thinking" && <button onClick={() => editHint(q)} style={{ padding: "6px 12px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: "rgba(251,191,36,0.15)", color: "#b45309" }}>ヒント</button>}
+                            <button onClick={() => toggleActive(q)} style={{ padding: "6px 12px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: q.is_active ? "rgba(52,211,153,0.2)" : "rgba(120,120,120,0.2)", color: q.is_active ? "#059669" : "#64748b" }}>{q.is_active ? "出題中" : "停止中"}</button>
+                            <button onClick={() => remove(q.id)} style={{ padding: "6px 12px", borderRadius: 6, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: "rgba(248,113,113,0.15)", color: "#dc2626" }}>削除</button>
                         </div>
                     </div>
                 </div>

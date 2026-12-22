@@ -54,15 +54,15 @@ export default function NewsTab() {
     };
     const edit = (r: Row) => { setForm({ id: r.id, title: r.title, content: r.content, category: (categoryInfo(r.category).key), publishLocal: toLocal(r.publish_at || r.created_at), is_active: r.is_active, is_important: r.is_important, link_url: r.link_url || "" }); setMsg(null); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {} };
 
-    const box: React.CSSProperties = { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 16, padding: 20 };
-    const label: React.CSSProperties = { fontSize: 12, color: "#9ca3af", marginBottom: 6, fontWeight: 600, display: "block" };
-    const input: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.12)", background: "rgba(0,0,0,0.25)", color: "#f9fafb", fontSize: 14, fontFamily: "inherit" };
+    const box: React.CSSProperties = { background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 16, padding: 20 };
+    const label: React.CSSProperties = { fontSize: 12, color: "#64748b", marginBottom: 6, fontWeight: 600, display: "block" };
+    const input: React.CSSProperties = { width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#F4F7FC", color: "#172B50", fontSize: 14, fontFamily: "inherit" };
     const status = (r: Row) => !r.is_active ? { t: "非公開", c: "#9ca3af" } : new Date(r.publish_at || r.created_at).getTime() > Date.now() ? { t: "予約中", c: "#fbbf24" } : { t: "公開中", c: "#34d399" };
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div style={box}>
-                <div style={{ fontSize: 11, color: "#6b7280", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>{form.id === null ? "NEW ANNOUNCEMENT｜新しいお知らせ" : "EDIT｜お知らせを編集"}</div>
+                <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>{form.id === null ? "NEW ANNOUNCEMENT｜新しいお知らせ" : "EDIT｜お知らせを編集"}</div>
                 <div style={{ display: "grid", gap: 12 }}>
                     <div><span style={label}>タイトル（100文字まで）</span><input style={input} maxLength={100} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="例：島バトルに新しい武器が登場！" /></div>
                     <div><span style={label}>本文</span><textarea style={{ ...input, minHeight: 130, resize: "vertical", lineHeight: 1.7 }} maxLength={4000} value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} placeholder="お知らせの内容を入力してください" /></div>
@@ -75,34 +75,34 @@ export default function NewsTab() {
                         <div><span style={label}>遷移先（任意・アプリ内のページ）</span><input style={input} value={form.link_url} onChange={(e) => setForm({ ...form, link_url: e.target.value })} placeholder="例：/shop" /></div>
                     </div>
                     <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
-                        <label style={{ display: "flex", alignItems: "center", gap: 8, color: "#e5e7eb", fontSize: 14, cursor: "pointer" }}><input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} style={{ width: 18, height: 18 }} />公開する</label>
-                        <label style={{ display: "flex", alignItems: "center", gap: 8, color: "#e5e7eb", fontSize: 14, cursor: "pointer" }}><input type="checkbox" checked={form.is_important} onChange={(e) => setForm({ ...form, is_important: e.target.checked })} style={{ width: 18, height: 18 }} />重要表示（スマホのHOMEにも告知カードを出す）</label>
+                        <label style={{ display: "flex", alignItems: "center", gap: 8, color: "#172B50", fontSize: 14, cursor: "pointer" }}><input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} style={{ width: 18, height: 18 }} />公開する</label>
+                        <label style={{ display: "flex", alignItems: "center", gap: 8, color: "#172B50", fontSize: 14, cursor: "pointer" }}><input type="checkbox" checked={form.is_important} onChange={(e) => setForm({ ...form, is_important: e.target.checked })} style={{ width: 18, height: 18 }} />重要表示（スマホのHOMEにも告知カードを出す）</label>
                     </div>
                     <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                        <button onClick={submit} disabled={busy} style={{ padding: "12px 26px", borderRadius: 10, border: "none", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", color: "#fff", fontSize: 14, fontWeight: 700, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>{busy ? "送信中..." : form.id === null ? "📢 投稿する" : "更新する"}</button>
-                        {form.id !== null && <button onClick={() => { setForm(blank()); setMsg(null); }} style={{ padding: "12px 20px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.15)", background: "transparent", color: "#d1d5db", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>編集をやめる</button>}
-                        {msg && <span className="nt-msg" style={{ fontSize: 13, fontWeight: 700, color: msg.ok ? "#34d399" : "#f87171" }}>{msg.ok ? "✅ " : "⚠️ "}{msg.text}</span>}
+                        <button onClick={submit} disabled={busy} style={{ padding: "12px 26px", borderRadius: 10, border: "none", background: "linear-gradient(180deg,#2f6ad1,#1454B8)", color: "#fff", fontSize: 14, fontWeight: 700, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>{busy ? "送信中..." : form.id === null ? "📢 投稿する" : "更新する"}</button>
+                        {form.id !== null && <button onClick={() => { setForm(blank()); setMsg(null); }} style={{ padding: "12px 20px", borderRadius: 10, border: "1px solid #D6E0F0", background: "transparent", color: "#475569", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>編集をやめる</button>}
+                        {msg && <span className="nt-msg" style={{ fontSize: 13, fontWeight: 700, color: msg.ok ? "#059669" : "#dc2626" }}>{msg.ok ? "✅ " : "⚠️ "}{msg.text}</span>}
                     </div>
                 </div>
             </div>
 
             <div style={box}>
-                <div style={{ fontSize: 11, color: "#6b7280", fontWeight: 700, letterSpacing: 2, marginBottom: 14 }}>ANNOUNCEMENTS｜お知らせ一覧</div>
-                {loading ? <div style={{ color: "#6b7280", fontSize: 14 }}>読み込み中...</div> : rows.length === 0 ? <div style={{ color: "#6b7280", fontSize: 14 }}>お知らせはありません</div> : (
+                <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 2, marginBottom: 14 }}>ANNOUNCEMENTS｜お知らせ一覧</div>
+                {loading ? <div style={{ color: "#64748b", fontSize: 14 }}>読み込み中...</div> : rows.length === 0 ? <div style={{ color: "#64748b", fontSize: 14 }}>お知らせはありません</div> : (
                     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                         {rows.map((r) => {
                             const st = status(r); const c = categoryInfo(r.category);
                             return (
-                                <div key={String(r.id)} className="nt-row" style={{ padding: "12px 14px", borderRadius: 12, background: "rgba(255,255,255,0.02)", border: `1px solid ${r.is_active ? "rgba(99,102,241,0.35)" : "rgba(255,255,255,0.08)"}`, opacity: r.is_active ? 1 : 0.65 }}>
+                                <div key={String(r.id)} className="nt-row" style={{ padding: "12px 14px", borderRadius: 12, background: "#F4F7FC", border: `1px solid ${r.is_active ? "rgba(20,84,184,0.35)" : "#D6E0F0"}`, opacity: r.is_active ? 1 : 0.65 }}>
                                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 4 }}>
                                         <span style={{ fontSize: 11, fontWeight: 800, color: st.c, border: `1px solid ${st.c}`, borderRadius: 999, padding: "1px 9px" }}>{st.t}</span>
-                                        <span style={{ fontSize: 11, fontWeight: 700, color: "#c7d2fe" }}>{c.label}</span>
-                                        {r.is_important && <span style={{ fontSize: 11, fontWeight: 800, color: "#fca5a5" }}>★重要表示</span>}
-                                        <span style={{ fontSize: 11, color: "#6b7280", marginLeft: "auto" }}>公開日時 {fmt(r.publish_at || r.created_at)}</span>
+                                        <span style={{ fontSize: 11, fontWeight: 700, color: "#1454B8" }}>{c.label}</span>
+                                        {r.is_important && <span style={{ fontSize: 11, fontWeight: 800, color: "#dc2626" }}>★重要表示</span>}
+                                        <span style={{ fontSize: 11, color: "#64748b", marginLeft: "auto" }}>公開日時 {fmt(r.publish_at || r.created_at)}</span>
                                     </div>
-                                    <div style={{ fontSize: 15, fontWeight: 700, color: "#f9fafb", overflowWrap: "anywhere" }}>{r.title}</div>
-                                    <div style={{ fontSize: 13, color: "#9ca3af", marginTop: 4, whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 60, overflow: "hidden" }}>{r.content}</div>
-                                    {r.link_url && <div style={{ fontSize: 12, color: "#818cf8", marginTop: 4 }}>遷移先：{r.link_url}</div>}
+                                    <div style={{ fontSize: 15, fontWeight: 700, color: "#172B50", overflowWrap: "anywhere" }}>{r.title}</div>
+                                    <div style={{ fontSize: 13, color: "#64748b", marginTop: 4, whiteSpace: "pre-wrap", overflowWrap: "anywhere", maxHeight: 60, overflow: "hidden" }}>{r.content}</div>
+                                    {r.link_url && <div style={{ fontSize: 12, color: "#1454B8", marginTop: 4 }}>遷移先：{r.link_url}</div>}
                                     <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                                         <button onClick={() => edit(r)} style={btn}>✏️ 編集</button>
                                         <button onClick={() => toggle(r, "is_active")} disabled={busy} style={btn}>{r.is_active ? "非公開にする" : "公開する"}</button>
@@ -117,4 +117,4 @@ export default function NewsTab() {
         </div>
     );
 }
-const btn: React.CSSProperties = { padding: "7px 14px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.04)", color: "#e5e7eb", fontSize: 12.5, fontWeight: 700, cursor: "pointer" };
+const btn: React.CSSProperties = { padding: "7px 14px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#EEF3FB", color: "#172B50", fontSize: 12.5, fontWeight: 700, cursor: "pointer" };

@@ -66,27 +66,27 @@ export default function CareerDocTab() {
     }), [rows, q, filter]);
 
     const cnt = (k: Kind, s: string) => rows.filter((r) => stOf(r, k).state === s).length;
-    const box: React.CSSProperties = { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 14, marginBottom: 12 };
-    const chip = (s: DocStatus, pct?: boolean): React.CSSProperties => ({ display: "inline-block", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "2px 9px", whiteSpace: "nowrap", background: s.state === "done" ? "rgba(52,211,153,.15)" : s.state === "partial" ? "rgba(251,191,36,.15)" : "rgba(248,113,113,.15)", color: s.state === "done" ? "#34d399" : s.state === "partial" ? "#fbbf24" : "#f87171" });
-    const btn = (on: boolean): React.CSSProperties => ({ padding: "6px 12px", borderRadius: 999, border: "1px solid " + (on ? "#818cf8" : "rgba(255,255,255,.15)"), background: on ? "rgba(129,140,248,.2)" : "transparent", color: on ? "#c7d2fe" : "rgba(255,255,255,.6)", fontSize: 12, fontWeight: 700, cursor: "pointer" });
-    const act = (dis: boolean): React.CSSProperties => ({ padding: "5px 10px", borderRadius: 8, border: "1px solid rgba(129,140,248,.5)", background: dis ? "transparent" : "rgba(129,140,248,.18)", color: dis ? "rgba(255,255,255,.3)" : "#c7d2fe", fontSize: 11, fontWeight: 700, cursor: dis ? "default" : "pointer", whiteSpace: "nowrap" });
+    const box: React.CSSProperties = { background: "#EEF3FB", border: "1px solid #D6E0F0", borderRadius: 14, padding: 14, marginBottom: 12 };
+    const chip = (s: DocStatus, pct?: boolean): React.CSSProperties => ({ display: "inline-block", fontSize: 11, fontWeight: 800, borderRadius: 999, padding: "2px 9px", whiteSpace: "nowrap", background: s.state === "done" ? "rgba(52,211,153,.15)" : s.state === "partial" ? "rgba(251,191,36,.15)" : "rgba(248,113,113,.15)", color: s.state === "done" ? "#059669" : s.state === "partial" ? "#b45309" : "#dc2626" });
+    const btn = (on: boolean): React.CSSProperties => ({ padding: "6px 12px", borderRadius: 999, border: "1px solid " + (on ? "#2f6ad1" : "#D6E0F0"), background: on ? "rgba(20,84,184,.2)" : "transparent", color: on ? "#1454B8" : "#475569", fontSize: 12, fontWeight: 700, cursor: "pointer" });
+    const act = (dis: boolean): React.CSSProperties => ({ padding: "5px 10px", borderRadius: 8, border: "1px solid rgba(20,84,184,.5)", background: dis ? "transparent" : "rgba(20,84,184,.18)", color: dis ? "#64748b" : "#1454B8", fontSize: 11, fontWeight: 700, cursor: dis ? "default" : "pointer", whiteSpace: "nowrap" });
 
-    if (loading) return <div style={{ color: "rgba(255,255,255,.5)", padding: 20 }}>読み込み中…</div>;
+    if (loading) return <div style={{ color: "#64748b", padding: 20 }}>読み込み中…</div>;
     return (
         <div>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>ES・ロードマップの記入状況</h2>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,.5)", marginBottom: 12, lineHeight: 1.7 }}>在籍中の {rows.length}人 が対象です。催促を送ると本人の通知に届き、押すとES／ロードマップが開きます。同じ催促が未読のままの人には重ねて送りません。</div>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: "#172B50", marginBottom: 4 }}>ES・ロードマップの記入状況</h2>
+            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 12, lineHeight: 1.7 }}>在籍中の {rows.length}人 が対象です。催促を送ると本人の通知に届き、押すとES／ロードマップが開きます。同じ催促が未読のままの人には重ねて送りません。</div>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 12 }}>
                 {(["es", "roadmap"] as Kind[]).map((k) => {
                     const ids = sendable(k, rows).map((r) => r.id);
                     return (
                         <div key={k} style={box}>
-                            <div style={{ fontSize: 13, fontWeight: 800, color: "#fff", marginBottom: 8 }}>{k === "es" ? "✍️ ES" : "🗺️ ロードマップ"}</div>
-                            <div style={{ display: "flex", gap: 14, fontSize: 12, color: "rgba(255,255,255,.7)", marginBottom: 10, flexWrap: "wrap" }}>
-                                <span>未記入 <b style={{ color: "#f87171", fontSize: 16 }}>{cnt(k, "none")}</b></span>
-                                <span>途中 <b style={{ color: "#fbbf24", fontSize: 16 }}>{cnt(k, "partial")}</b></span>
-                                <span>完成 <b style={{ color: "#34d399", fontSize: 16 }}>{cnt(k, "done")}</b></span>
+                            <div style={{ fontSize: 13, fontWeight: 800, color: "#172B50", marginBottom: 8 }}>{k === "es" ? "✍️ ES" : "🗺️ ロードマップ"}</div>
+                            <div style={{ display: "flex", gap: 14, fontSize: 12, color: "#475569", marginBottom: 10, flexWrap: "wrap" }}>
+                                <span>未記入 <b style={{ color: "#dc2626", fontSize: 16 }}>{cnt(k, "none")}</b></span>
+                                <span>途中 <b style={{ color: "#b45309", fontSize: 16 }}>{cnt(k, "partial")}</b></span>
+                                <span>完成 <b style={{ color: "#059669", fontSize: 16 }}>{cnt(k, "done")}</b></span>
                             </div>
                             <button disabled={busy || ids.length === 0} onClick={() => setConfirm({ kind: k, ids })} style={{ ...act(busy || ids.length === 0), padding: "8px 14px", fontSize: 12 }}>
                                 {ids.length === 0 ? "送れる相手はいません" : `未記入・途中の ${ids.length}人 にまとめて催促`}
@@ -97,35 +97,35 @@ export default function CareerDocTab() {
             </div>
 
             {confirm && (
-                <div style={{ ...box, borderColor: "#818cf8", background: "rgba(129,140,248,.1)" }}>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: "#fff", marginBottom: 6 }}>{confirm.kind === "es" ? "ES" : "ロードマップ"}の催促を {confirm.ids.length}人 に送ります。よろしいですか？</div>
-                    <div style={{ fontSize: 12, color: "rgba(255,255,255,.6)", marginBottom: 10 }}>通知の文面：「{NUDGE[confirm.kind].title}」</div>
+                <div style={{ ...box, borderColor: "#2f6ad1", background: "rgba(20,84,184,.1)" }}>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: "#172B50", marginBottom: 6 }}>{confirm.kind === "es" ? "ES" : "ロードマップ"}の催促を {confirm.ids.length}人 に送ります。よろしいですか？</div>
+                    <div style={{ fontSize: 12, color: "#475569", marginBottom: 10 }}>通知の文面：「{NUDGE[confirm.kind].title}」</div>
                     <button disabled={busy} onClick={() => send(confirm.kind, confirm.ids)} style={{ ...act(busy), padding: "8px 16px", fontSize: 12, marginRight: 8 }}>{busy ? "送信中…" : "送る"}</button>
                     <button disabled={busy} onClick={() => setConfirm(null)} style={{ ...btn(false), borderRadius: 8 }}>やめる</button>
                 </div>
             )}
-            {msg && <div role="status" style={{ ...box, color: "#c7d2fe", fontSize: 13, fontWeight: 700 }}>{msg}</div>}
+            {msg && <div role="status" style={{ ...box, color: "#1454B8", fontSize: 13, fontWeight: 700 }}>{msg}</div>}
 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
                 <button style={btn(filter === "todo")} onClick={() => setFilter("todo")}>どちらか未完成</button>
                 <button style={btn(filter === "es")} onClick={() => setFilter("es")}>ES未完成</button>
                 <button style={btn(filter === "roadmap")} onClick={() => setFilter("roadmap")}>ロードマップ未完成</button>
                 <button style={btn(filter === "all")} onClick={() => setFilter("all")}>全員</button>
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="名前・事業部で検索" style={{ marginLeft: "auto", minWidth: 160, padding: "7px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,.15)", background: "rgba(255,255,255,.05)", color: "#fff", fontSize: 13 }} />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="名前・事業部で検索" style={{ marginLeft: "auto", minWidth: 160, padding: "7px 12px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#EEF3FB", color: "#172B50", fontSize: 13 }} />
             </div>
 
             <div style={{ ...box, padding: 0, maxHeight: "62vh", overflowY: "auto", overscrollBehavior: "contain" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, color: "rgba(255,255,255,.85)" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, color: "#172B50" }}>
                     <thead>
-                        <tr style={{ position: "sticky", top: 0, background: "#1b1f3a", textAlign: "left", fontSize: 11, color: "rgba(255,255,255,.5)" }}>
+                        <tr style={{ position: "sticky", top: 0, background: "#fff", textAlign: "left", fontSize: 11, color: "#64748b" }}>
                             <th style={{ padding: "10px 12px" }}>名前（{list.length}人）</th><th style={{ padding: "10px 8px" }}>ES</th><th style={{ padding: "10px 8px" }}>ロードマップ</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {list.length === 0 && <tr><td colSpan={3} style={{ padding: 20, textAlign: "center", color: "rgba(255,255,255,.4)" }}>該当する人はいません</td></tr>}
+                        {list.length === 0 && <tr><td colSpan={3} style={{ padding: 20, textAlign: "center", color: "#64748b" }}>該当する人はいません</td></tr>}
                         {list.map((r) => (
-                            <tr key={r.id} style={{ borderTop: "1px solid rgba(255,255,255,.06)" }}>
-                                <td style={{ padding: "9px 12px" }}><div style={{ fontWeight: 700 }}>{r.name}</div><div style={{ fontSize: 10.5, color: "rgba(255,255,255,.4)" }}>{r.dept}</div></td>
+                            <tr key={r.id} style={{ borderTop: "1px solid #D6E0F0" }}>
+                                <td style={{ padding: "9px 12px" }}><div style={{ fontWeight: 700 }}>{r.name}</div><div style={{ fontSize: 10.5, color: "#64748b" }}>{r.dept}</div></td>
                                 {(["es", "roadmap"] as Kind[]).map((k) => {
                                     const s = stOf(r, k); const sent = k === "es" ? r.esSent : r.rmSent; const unread = unreadOf(r, k);
                                     return (
@@ -134,7 +134,7 @@ export default function CareerDocTab() {
                                             {s.state !== "done" && (
                                                 <div style={{ marginTop: 6, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
                                                     <button disabled={busy || unread} onClick={() => send(k, [r.id])} style={act(busy || unread)}>{unread ? "催促ずみ（未読）" : "催促を送る"}</button>
-                                                    {sent && <span style={{ fontSize: 10.5, color: "rgba(255,255,255,.4)" }}>前回 {day(sent)}</span>}
+                                                    {sent && <span style={{ fontSize: 10.5, color: "#64748b" }}>前回 {day(sent)}</span>}
                                                 </div>
                                             )}
                                         </td>

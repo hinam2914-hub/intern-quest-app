@@ -24,12 +24,10 @@ const GROUPS: Group[] = [
     {
         id: "reports", icon: "📋", label: "日報・評価", items: [
             { key: "reports", label: "日報の確認・評価", badge: "pendingCount" },
-            { key: "report_eval", label: "日報評価" },
             { key: "report_analytics", label: "日報分析" },
             { key: "mtg_report", label: "MTG報告書", badge: "pendingMtg" },
             { key: "mentor_report", label: "ペイフォワード", badge: "pendingMentor" },
             { key: "thanks_history", label: "サンキュー履歴" },
-            { key: "schedule", label: "スケジュール" },
             { key: "tests", label: "テスト結果", badge: "pendingTest" },
         ],
     },

@@ -173,93 +173,93 @@ export default function RecruitTab() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ fontSize: 20, fontWeight: 800, color: "#fff", margin: 0 }}>🎯 HRキャンペーン承認</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 800, color: "#172B50", margin: 0 }}>🎯 HRキャンペーン承認</h2>
       <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={() => setTab("pending")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "pending" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "pending" ? "#fff" : "#9ca3af" }}>
+        <button onClick={() => setTab("pending")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "pending" ? "linear-gradient(180deg,#2f6ad1,#1454B8)" : "#EEF3FB", color: tab === "pending" ? "#fff" : "#64748b" }}>
           承認待ち{pending.length > 0 ? ` (${pending.length})` : ""}
         </button>
-        <button onClick={() => setTab("history")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "history" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "history" ? "#fff" : "#9ca3af" }}>
+        <button onClick={() => setTab("history")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "history" ? "linear-gradient(180deg,#2f6ad1,#1454B8)" : "#EEF3FB", color: tab === "history" ? "#fff" : "#64748b" }}>
           履歴
         </button>
-        <button onClick={() => { setTab("team"); loadTeams(); loadMembers(); }} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "team" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "team" ? "#fff" : "#9ca3af" }}>
+        <button onClick={() => { setTab("team"); loadTeams(); loadMembers(); }} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "team" ? "linear-gradient(180deg,#2f6ad1,#1454B8)" : "#EEF3FB", color: tab === "team" ? "#fff" : "#64748b" }}>
           メンツナ数（ランキング）
         </button>
-        <button onClick={() => setTab("add")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "add" ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === "add" ? "#fff" : "#9ca3af" }}>
+        <button onClick={() => setTab("add")} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === "add" ? "linear-gradient(180deg,#2f6ad1,#1454B8)" : "#EEF3FB", color: tab === "add" ? "#fff" : "#64748b" }}>
           ＋ 追加する
         </button>
       </div>
       {tab === "team" ? (
-        <div style={{ background: "rgba(30,30,50,0.8)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: "18px", display: "grid", gap: 10, maxWidth: 460 }}>
-          <div style={{ color: "#d1d5db", fontSize: 13, lineHeight: 1.7 }}>{tMonth.slice(0, 7).replace("-", "年")}月の、チームごとのメンツナ数です。ここの数字が、ランキングの「メンツナ(今月)」にそのまま出ます。月が変わると、0から入力し直します。</div>
+        <div style={{ background: "#fff", border: "1px solid #D6E0F0", borderRadius: 14, padding: "18px", display: "grid", gap: 10, maxWidth: 460 }}>
+          <div style={{ color: "#475569", fontSize: 13, lineHeight: 1.7 }}>{tMonth.slice(0, 7).replace("-", "年")}月の、チームごとのメンツナ数です。ここの数字が、ランキングの「メンツナ(今月)」にそのまま出ます。月が変わると、0から入力し直します。</div>
           {tRows.map((r, i) => (
-            <label key={r.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, color: i >= tRows.length - 2 ? "#fbbf24" : "#fff", fontSize: 14, fontWeight: 800 }}>
+            <label key={r.key} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, color: i >= tRows.length - 2 ? "#b45309" : "#172B50", fontSize: 14, fontWeight: 800 }}>
               {r.label}
-              <input type="number" min={0} value={r.val} onChange={(e) => setTRows((p) => p.map((x) => x.key === r.key ? { ...x, val: e.target.value } : x))} style={{ width: 90, padding: "8px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 16, textAlign: "center", fontWeight: 800 }} />
+              <input type="number" min={0} value={r.val} onChange={(e) => setTRows((p) => p.map((x) => x.key === r.key ? { ...x, val: e.target.value } : x))} style={{ width: 90, padding: "8px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#fff", color: "#172B50", fontSize: 16, textAlign: "center", fontWeight: 800 }} />
             </label>
           ))}
-          {tRows.length > 0 && <div style={{ color: "#9ca3af", fontSize: 12 }}>チームの合計：{tRows.slice(0, -2).reduce((n, r) => n + (Number(r.val) || 0), 0)}件</div>}
+          {tRows.length > 0 && <div style={{ color: "#64748b", fontSize: 12 }}>チームの合計：{tRows.slice(0, -2).reduce((n, r) => n + (Number(r.val) || 0), 0)}件</div>}
           <button onClick={saveTeams} disabled={busy === "team" || tRows.length === 0} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "team" || tRows.length === 0 ? 0.5 : 1 }}>{busy === "team" ? "保存中…" : "チームの数字を保存する"}</button>
-          <div style={{ borderTop: "1px solid rgba(255,255,255,0.12)", marginTop: 8, paddingTop: 12, color: "#d1d5db", fontSize: 13, lineHeight: 1.7 }}>個人ごとのメンツナ数です。ランキングの「メンツナ 個人(今月)」に出ます。ポイントは付きません。</div>
+          <div style={{ borderTop: "1px solid #D6E0F0", marginTop: 8, paddingTop: 12, color: "#475569", fontSize: 13, lineHeight: 1.7 }}>個人ごとのメンツナ数です。ランキングの「メンツナ 個人(今月)」に出ます。ポイントは付きません。</div>
           {mRows.map((r) => (
-            <label key={r.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, color: "#fff", fontSize: 14, fontWeight: 800 }}>
+            <label key={r.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, color: "#172B50", fontSize: 14, fontWeight: 800 }}>
               <span style={{ flex: 1, minWidth: 0 }}>{r.name}</span>
-              {hasRef && <span style={{ fontSize: 11, color: "#9ca3af", display: "flex", alignItems: "center", gap: 4 }}>うちリファラル<input type="number" min={0} value={r.ref} onChange={(e) => setMRows((p2) => p2.map((x) => x.id === r.id ? { ...x, ref: e.target.value } : x))} style={{ width: 56, padding: "8px 4px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fbbf24", fontSize: 15, textAlign: "center", fontWeight: 800 }} /></span>}
-              <input type="number" min={0} value={r.val} onChange={(e) => setMRows((p2) => p2.map((x) => x.id === r.id ? { ...x, val: e.target.value } : x))} style={{ width: 90, padding: "8px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 16, textAlign: "center", fontWeight: 800 }} />
+              {hasRef && <span style={{ fontSize: 11, color: "#64748b", display: "flex", alignItems: "center", gap: 4 }}>うちリファラル<input type="number" min={0} value={r.ref} onChange={(e) => setMRows((p2) => p2.map((x) => x.id === r.id ? { ...x, ref: e.target.value } : x))} style={{ width: 56, padding: "8px 4px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#fff", color: "#b45309", fontSize: 15, textAlign: "center", fontWeight: 800 }} /></span>}
+              <input type="number" min={0} value={r.val} onChange={(e) => setMRows((p2) => p2.map((x) => x.id === r.id ? { ...x, val: e.target.value } : x))} style={{ width: 90, padding: "8px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#fff", color: "#172B50", fontSize: 16, textAlign: "center", fontWeight: 800 }} />
             </label>
           ))}
           <div style={{ display: "flex", gap: 8 }}>
-            <select value={mAdd} onChange={(e) => setMAdd(e.target.value)} style={{ flex: 1, minWidth: 0, padding: "9px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 14 }}>
+            <select value={mAdd} onChange={(e) => setMAdd(e.target.value)} style={{ flex: 1, minWidth: 0, padding: "9px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#fff", color: "#172B50", fontSize: 14 }}>
               <option value="">人を足す…</option>
               {people.filter((u) => !mRows.some((r) => r.id === u.id)).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
-            <button onClick={() => { const u = people.find((x) => x.id === mAdd); if (u) { setMRows((p2) => [...p2, { id: u.id, name: u.name, val: "1", ref: "0" }]); setMAdd(""); } }} disabled={!mAdd} style={{ padding: "9px 14px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.25)", background: "rgba(255,255,255,0.08)", color: "#fff", fontWeight: 800, fontSize: 13, cursor: "pointer", opacity: mAdd ? 1 : 0.5 }}>足す</button>
+            <button onClick={() => { const u = people.find((x) => x.id === mAdd); if (u) { setMRows((p2) => [...p2, { id: u.id, name: u.name, val: "1", ref: "0" }]); setMAdd(""); } }} disabled={!mAdd} style={{ padding: "9px 14px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#E3EBF8", color: "#172B50", fontWeight: 800, fontSize: 13, cursor: "pointer", opacity: mAdd ? 1 : 0.5 }}>足す</button>
           </div>
-          {mRows.length > 0 && <div style={{ color: "#9ca3af", fontSize: 12 }}>個人の合計：{mRows.reduce((n, r) => n + (Number(r.val) || 0), 0)}件</div>}
+          {mRows.length > 0 && <div style={{ color: "#64748b", fontSize: 12 }}>個人の合計：{mRows.reduce((n, r) => n + (Number(r.val) || 0), 0)}件</div>}
           <button onClick={saveMembers} disabled={busy === "member"} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "member" ? 0.5 : 1 }}>{busy === "member" ? "保存中…" : "個人の数字を保存する"}</button>
-          {tMsg && <div style={{ color: "#fbbf24", fontSize: 13, fontWeight: 800, lineHeight: 1.6 }}>{tMsg}</div>}
+          {tMsg && <div style={{ color: "#b45309", fontSize: 13, fontWeight: 800, lineHeight: 1.6 }}>{tMsg}</div>}
         </div>
       ) : tab === "add" ? (
-        <div style={{ background: "rgba(30,30,50,0.8)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: "18px", display: "grid", gap: 12, maxWidth: 560 }}>
-          <div style={{ color: "#d1d5db", fontSize: 13, lineHeight: 1.7 }}>学生の申請を待たずに、管理者が記録を入れます。入れた時点で承認ずみになり、ポイントが付きます。</div>
-          <label style={{ color: "#9ca3af", fontSize: 12, fontWeight: 800 }}>対象の人
-            <select value={addUser} onChange={(e) => setAddUser(e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 14 }}>
+        <div style={{ background: "#fff", border: "1px solid #D6E0F0", borderRadius: 14, padding: "18px", display: "grid", gap: 12, maxWidth: 560 }}>
+          <div style={{ color: "#475569", fontSize: 13, lineHeight: 1.7 }}>学生の申請を待たずに、管理者が記録を入れます。入れた時点で承認ずみになり、ポイントが付きます。</div>
+          <label style={{ color: "#64748b", fontSize: 12, fontWeight: 800 }}>対象の人
+            <select value={addUser} onChange={(e) => setAddUser(e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#fff", color: "#172B50", fontSize: 14 }}>
               <option value="">選んでください</option>
               {people.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
           </label>
-          <label style={{ color: "#9ca3af", fontSize: 12, fontWeight: 800 }}>種類
-            <select value={addKind} onChange={(e) => setAddKind(e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 14 }}>
+          <label style={{ color: "#64748b", fontSize: 12, fontWeight: 800 }}>種類
+            <select value={addKind} onChange={(e) => setAddKind(e.target.value)} style={{ display: "block", width: "100%", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#fff", color: "#172B50", fontSize: 14 }}>
               {ADD_KINDS.map((k) => <option key={k.key} value={k.key}>{k.label}（+{k.pt}pt）</option>)}
             </select>
           </label>
-          <label style={{ color: "#9ca3af", fontSize: 12, fontWeight: 800 }}>メモ（任意）
-            <input value={addMemo} onChange={(e) => setAddMemo(e.target.value)} maxLength={200} placeholder="例：12/9 に面談を設定" style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.2)", background: "#1f2037", color: "#fff", fontSize: 14 }} />
+          <label style={{ color: "#64748b", fontSize: 12, fontWeight: 800 }}>メモ（任意）
+            <input value={addMemo} onChange={(e) => setAddMemo(e.target.value)} maxLength={200} placeholder="例：12/9 に面談を設定" style={{ display: "block", width: "100%", boxSizing: "border-box", marginTop: 4, padding: "10px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#fff", color: "#172B50", fontSize: 14 }} />
           </label>
           <button onClick={addRecord} disabled={busy === "add" || !addUser} style={{ padding: "11px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === "add" || !addUser ? 0.5 : 1 }}>{busy === "add" ? "追加中…" : "1件追加する"}</button>
-          {addMsg && <div style={{ color: "#fbbf24", fontSize: 13, fontWeight: 800, lineHeight: 1.6 }}>{addMsg}</div>}
+          {addMsg && <div style={{ color: "#b45309", fontSize: 13, fontWeight: 800, lineHeight: 1.6 }}>{addMsg}</div>}
         </div>
       ) : loading ? (
-        <p style={{ color: "#9ca3af", fontSize: 13 }}>読み込み中...</p>
+        <p style={{ color: "#64748b", fontSize: 13 }}>読み込み中...</p>
       ) : shown.length === 0 ? (
-        <p style={{ color: "#6b7280", fontSize: 13 }}>{tab === "pending" ? "承認待ちの申請はありません" : "履歴はありません"}</p>
+        <p style={{ color: "#64748b", fontSize: 13 }}>{tab === "pending" ? "承認待ちの申請はありません" : "履歴はありません"}</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {shown.map((r) => (
-            <div key={r.id} style={{ background: "rgba(30,30,50,0.8)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: "16px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
+            <div key={r.id} style={{ background: "#fff", border: "1px solid #D6E0F0", borderRadius: 14, padding: "16px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, flexWrap: "wrap" }}>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ color: "#fff", fontWeight: 800, fontSize: 14 }}>
-                  {r.name} <span style={{ color: "#a78bfa" }}>／ {labelOf(r)} ×{r.count}</span> <span style={{ color: "#fbbf24" }}>+{ptOf(r)}pt</span>
+                <div style={{ color: "#172B50", fontWeight: 800, fontSize: 14 }}>
+                  {r.name} <span style={{ color: "#1454B8" }}>／ {labelOf(r)} ×{r.count}</span> <span style={{ color: "#b45309" }}>+{ptOf(r)}pt</span>
                 </div>
-                {r.note && <div style={{ color: "#9ca3af", fontSize: 12, marginTop: 4 }}>📝 {r.note}</div>}
-                <div style={{ color: "#6b7280", fontSize: 11, marginTop: 4 }}>{new Date(r.created_at).toLocaleString("ja-JP")}</div>
+                {r.note && <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>📝 {r.note}</div>}
+                <div style={{ color: "#64748b", fontSize: 11, marginTop: 4 }}>{new Date(r.created_at).toLocaleString("ja-JP")}</div>
               </div>
               {tab === "pending" ? (
                 <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
                   <button onClick={() => approve(r)} disabled={busy === r.id} style={{ padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === r.id ? 0.5 : 1 }}>✅ 承認</button>
-                  <button onClick={() => reject(r)} disabled={busy === r.id} style={{ padding: "9px 16px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "rgba(255,255,255,0.05)", color: "#f87171", opacity: busy === r.id ? 0.5 : 1 }}>却下</button>
+                  <button onClick={() => reject(r)} disabled={busy === r.id} style={{ padding: "9px 16px", borderRadius: 10, border: "1px solid #D6E0F0", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "#EEF3FB", color: "#dc2626", opacity: busy === r.id ? 0.5 : 1 }}>却下</button>
                 </div>
               ) : (
-                <span style={{ fontSize: 12, fontWeight: 800, flexShrink: 0, color: r.status === "approved" ? "#34d399" : "#f87171" }}>
+                <span style={{ fontSize: 12, fontWeight: 800, flexShrink: 0, color: r.status === "approved" ? "#059669" : "#dc2626" }}>
                   {r.status === "approved" ? "承認済み" : "却下"}
                 </span>
               )}

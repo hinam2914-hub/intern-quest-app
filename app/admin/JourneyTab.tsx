@@ -48,11 +48,11 @@ const STEPS = [
 function timeAgo(iso: string): { label: string; color: string } {
     const diff = Date.now() - new Date(iso).getTime();
     const min = Math.floor(diff / 60000);
-    if (min < 60) return { label: min <= 1 ? "たった今" : min + "分前", color: "#34d399" };
+    if (min < 60) return { label: min <= 1 ? "たった今" : min + "分前", color: "#059669" };
     const hr = Math.floor(min / 60);
-    if (hr < 24) return { label: hr + "時間前", color: "#fbbf24" };
+    if (hr < 24) return { label: hr + "時間前", color: "#b45309" };
     const day = Math.floor(hr / 24);
-    return { label: day + "日前", color: day >= 3 ? "#ef4444" : "#fbbf24" };
+    return { label: day + "日前", color: day >= 3 ? "#dc2626" : "#b45309" };
 }
 
 type Filter = "all" | "pending" | "approved" | 1 | 2 | 3 | 4 | 5;
@@ -156,7 +156,7 @@ export default function JourneyTab() {
         await load();
     };
 
-    if (loading) return <div style={{ padding: 40, color: "#8b8fa8" }}>集計中...</div>;
+    if (loading) return <div style={{ padding: 40, color: "#64748b" }}>集計中...</div>;
 
     const pending = subs.filter(s => s.status === "pending");
     const approved = subs.filter(s => s.status === "approved");
@@ -183,10 +183,10 @@ export default function JourneyTab() {
     };
 
     const kpiCard = (label: string, value: string, sub: string, accent: string, onClick?: () => void) => (
-        <div onClick={onClick} style={{ flex: "1 1 180px", padding: "20px 22px", borderRadius: 24, background: "linear-gradient(145deg, rgba(139,92,246,.18), rgba(30,27,58,.6))", border: "1px solid rgba(167,139,250,.25)", boxShadow: "0 4px 24px rgba(139,92,246,.15)", backdropFilter: "blur(8px)", cursor: onClick ? "pointer" : "default" }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: "#a78bfa", marginBottom: 8 }}>{label}</div>
+        <div onClick={onClick} style={{ flex: "1 1 180px", padding: "20px 22px", borderRadius: 24, background: "linear-gradient(145deg, rgba(20,84,184,.18), #fff)", border: "1px solid rgba(20,84,184,.25)", boxShadow: "0 4px 24px rgba(139,92,246,.15)", backdropFilter: "blur(8px)", cursor: onClick ? "pointer" : "default" }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#1454B8", marginBottom: 8 }}>{label}</div>
             <div style={{ fontSize: 30, fontWeight: 900, color: accent, lineHeight: 1 }}>{value}</div>
-            <div style={{ fontSize: 11, color: "#8b8fa8", marginTop: 6 }}>{sub}</div>
+            <div style={{ fontSize: 11, color: "#64748b", marginTop: 6 }}>{sub}</div>
         </div>
     );
 
@@ -194,16 +194,16 @@ export default function JourneyTab() {
         const c = STEP_COLOR[s.step_no];
         const t = timeAgo(s.created_at);
         return (
-            <div key={s.id} style={{ padding: "18px 20px", borderRadius: 24, background: "linear-gradient(160deg, rgba(30,27,58,.75), rgba(14,12,28,.75))", border: "1px solid rgba(139,92,246,.18)", boxShadow: "0 4px 18px rgba(0,0,0,.25)", marginBottom: 16, backdropFilter: "blur(6px)" }}>
+            <div key={s.id} style={{ padding: "18px 20px", borderRadius: 24, background: "linear-gradient(160deg, #fff, #fff)", border: "1px solid rgba(20,84,184,.18)", boxShadow: "0 4px 18px rgba(0,0,0,.25)", marginBottom: 16, backdropFilter: "blur(6px)" }}>
                 {/* ヘッダー行 */}
                 <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
                     <div style={{ width: 40, height: 40, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, background: c.bg, border: "2px solid " + c.bd, flexShrink: 0 }}>{stepIcon(s.step_no)}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                            <span style={{ fontSize: 15, fontWeight: 800, color: "#f9fafb" }}>{s.name}</span>
+                            <span style={{ fontSize: 15, fontWeight: 800, color: "#172B50" }}>{s.name}</span>
                             <span style={{ fontSize: 11, fontWeight: 800, color: c.fg, background: c.bg, border: "1px solid " + c.bd, padding: "2px 10px", borderRadius: 999 }}>{STEP_LABEL[s.step_no]}</span>
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 3, fontSize: 11.5, color: "#8b8fa8", flexWrap: "wrap" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 3, fontSize: 11.5, color: "#64748b", flexWrap: "wrap" }}>
                             <span style={{ color: t.color, fontWeight: 700 }}>● {t.label}</span>
                             {s.scheduled_date && <span>📅 {s.scheduled_date}</span>}
                             {s.step_no === 3 && s.mtg_date && <span>🗣 MTG {s.mtg_date}</span>}
@@ -212,38 +212,38 @@ export default function JourneyTab() {
                     </div>
                     {/* 右アクション */}
                     <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, position: "relative" }}>
-                        <button title="コメントを送る" onClick={() => setBox(box?.id === s.id && box.mode === "comment" ? null : { id: s.id, mode: "comment", text: "" })} style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid rgba(167,139,250,.35)", cursor: "pointer", background: "transparent", color: "#a78bfa", fontSize: 12, fontWeight: 800 }}>💬</button>
+                        <button title="コメントを送る" onClick={() => setBox(box?.id === s.id && box.mode === "comment" ? null : { id: s.id, mode: "comment", text: "" })} style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid rgba(20,84,184,.35)", cursor: "pointer", background: "transparent", color: "#1454B8", fontSize: 12, fontWeight: 800 }}>💬</button>
                         {s.status === "pending"
                             ? <button onClick={() => approve(s)} style={{ padding: "8px 18px", borderRadius: 999, border: "none", cursor: "pointer", background: "linear-gradient(135deg, #34d399, #10b981)", color: "#fff", fontSize: 12.5, fontWeight: 800, boxShadow: "0 2px 12px rgba(52,211,153,.35)" }}>✔ 承認</button>
                             : s.status === "rejected"
-                                ? <span style={{ fontSize: 12, fontWeight: 800, color: "#f87171" }}>↩ 差し戻し済み</span>
-                                : <span style={{ fontSize: 12, fontWeight: 800, color: "#34d399" }}>✔ 承認済み</span>}
-                        {s.status === "pending" && <button onClick={() => setBox(box?.id === s.id && box.mode === "reject" ? null : { id: s.id, mode: "reject", text: "" })} style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid rgba(248,113,113,.5)", cursor: "pointer", background: "transparent", color: "#f87171", fontSize: 12.5, fontWeight: 800 }}>↩ 却下</button>}
-                        <button onClick={() => setMenuOpen(menuOpen === s.id ? null : s.id)} style={{ padding: "6px 10px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#8b8fa8", fontSize: 16, fontWeight: 900 }}>⋯</button>
+                                ? <span style={{ fontSize: 12, fontWeight: 800, color: "#dc2626" }}>↩ 差し戻し済み</span>
+                                : <span style={{ fontSize: 12, fontWeight: 800, color: "#059669" }}>✔ 承認済み</span>}
+                        {s.status === "pending" && <button onClick={() => setBox(box?.id === s.id && box.mode === "reject" ? null : { id: s.id, mode: "reject", text: "" })} style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid rgba(248,113,113,.5)", cursor: "pointer", background: "transparent", color: "#dc2626", fontSize: 12.5, fontWeight: 800 }}>↩ 却下</button>}
+                        <button onClick={() => setMenuOpen(menuOpen === s.id ? null : s.id)} style={{ padding: "6px 10px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#64748b", fontSize: 16, fontWeight: 900 }}>⋯</button>
                         {menuOpen === s.id && (
-                            <div style={{ position: "absolute", top: "110%", right: 0, zIndex: 10, background: "#1a1830", border: "1px solid rgba(139,92,246,.3)", borderRadius: 12, padding: 6, boxShadow: "0 8px 24px rgba(0,0,0,.5)" }}>
-                                {s.status === "approved" && <button onClick={() => revoke(s)} style={{ display: "block", width: "100%", textAlign: "left", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#f87171", fontSize: 12.5, fontWeight: 700, whiteSpace: "nowrap" }}>承認を取り消す</button>}
-                                <button onClick={() => { setMenuOpen(null); alert("詳細画面は準備中です"); }} style={{ display: "block", width: "100%", textAlign: "left", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#c2b8ee", fontSize: 12.5, fontWeight: 700, whiteSpace: "nowrap" }}>👀 詳細</button>
+                            <div style={{ position: "absolute", top: "110%", right: 0, zIndex: 10, background: "#1a1830", border: "1px solid rgba(20,84,184,.3)", borderRadius: 12, padding: 6, boxShadow: "0 8px 24px rgba(0,0,0,.5)" }}>
+                                {s.status === "approved" && <button onClick={() => revoke(s)} style={{ display: "block", width: "100%", textAlign: "left", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#dc2626", fontSize: 12.5, fontWeight: 700, whiteSpace: "nowrap" }}>承認を取り消す</button>}
+                                <button onClick={() => { setMenuOpen(null); alert("詳細画面は準備中です"); }} style={{ display: "block", width: "100%", textAlign: "left", padding: "8px 14px", borderRadius: 8, border: "none", cursor: "pointer", background: "transparent", color: "#1454B8", fontSize: 12.5, fontWeight: 700, whiteSpace: "nowrap" }}>👀 詳細</button>
                             </div>
                         )}
                     </div>
                 </div>
                 {/* 提出内容 */}
-                {s.review && <div style={{ fontSize: 13, color: "#c2b8ee", lineHeight: 1.7, whiteSpace: "pre-wrap", padding: "12px 14px", borderRadius: 14, background: "rgba(0,0,0,.25)", border: "1px solid rgba(255,255,255,.04)" }}>{s.review}</div>}
+                {s.review && <div style={{ fontSize: 13, color: "#1454B8", lineHeight: 1.7, whiteSpace: "pre-wrap", padding: "12px 14px", borderRadius: 14, background: "#F4F7FC", border: "1px solid #D6E0F0" }}>{s.review}</div>}
                 {/* 管理者からのコメント・差し戻し理由 */}
                 {s.admin_comment && (
-                    <div style={{ marginTop: 8, fontSize: 12.5, lineHeight: 1.7, whiteSpace: "pre-wrap", padding: "10px 14px", borderRadius: 14, background: s.status === "rejected" ? "rgba(248,113,113,.1)" : "rgba(167,139,250,.1)", border: "1px solid " + (s.status === "rejected" ? "rgba(248,113,113,.3)" : "rgba(167,139,250,.3)"), color: s.status === "rejected" ? "#fca5a5" : "#d8ccff" }}>
+                    <div style={{ marginTop: 8, fontSize: 12.5, lineHeight: 1.7, whiteSpace: "pre-wrap", padding: "10px 14px", borderRadius: 14, background: s.status === "rejected" ? "rgba(248,113,113,.1)" : "rgba(20,84,184,.1)", border: "1px solid " + (s.status === "rejected" ? "rgba(248,113,113,.3)" : "rgba(20,84,184,.3)"), color: s.status === "rejected" ? "#dc2626" : "#d8ccff" }}>
                         <b style={{ marginRight: 8 }}>{s.status === "rejected" ? "↩ 差し戻し理由" : "💬 送ったコメント"}</b>{s.admin_comment}
                     </div>
                 )}
                 {/* コメント／却下の入力欄 */}
                 {box?.id === s.id && (
-                    <div style={{ marginTop: 10, padding: 12, borderRadius: 14, background: "rgba(0,0,0,.3)", border: "1px solid " + (box.mode === "reject" ? "rgba(248,113,113,.4)" : "rgba(167,139,250,.4)") }}>
-                        <div style={{ fontSize: 12, fontWeight: 800, color: box.mode === "reject" ? "#fca5a5" : "#c4b5fd", marginBottom: 6 }}>{box.mode === "reject" ? "↩ 却下する理由（必須）：本人に通知され、もう一度提出できる状態に戻ります" : "💬 コメント：本人に通知されます（承認・却下はしません）"}</div>
-                        <textarea autoFocus value={box.text} onChange={(e) => setBox({ ...box, text: e.target.value })} rows={3} placeholder={box.mode === "reject" ? "例：感想が短いので、学んだことを3つ書いてください" : "例：いいね！次のSTEPも期待してます"} style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 10, border: "1px solid rgba(255,255,255,.15)", background: "rgba(0,0,0,.35)", color: "#f9fafb", fontSize: 14, lineHeight: 1.6, resize: "vertical", outline: "none", fontFamily: "inherit" }} />
+                    <div style={{ marginTop: 10, padding: 12, borderRadius: 14, background: "#F4F7FC", border: "1px solid " + (box.mode === "reject" ? "rgba(248,113,113,.4)" : "rgba(20,84,184,.4)") }}>
+                        <div style={{ fontSize: 12, fontWeight: 800, color: box.mode === "reject" ? "#dc2626" : "#1454B8", marginBottom: 6 }}>{box.mode === "reject" ? "↩ 却下する理由（必須）：本人に通知され、もう一度提出できる状態に戻ります" : "💬 コメント：本人に通知されます（承認・却下はしません）"}</div>
+                        <textarea autoFocus value={box.text} onChange={(e) => setBox({ ...box, text: e.target.value })} rows={3} placeholder={box.mode === "reject" ? "例：感想が短いので、学んだことを3つ書いてください" : "例：いいね！次のSTEPも期待してます"} style={{ width: "100%", boxSizing: "border-box", padding: "10px 12px", borderRadius: 10, border: "1px solid #D6E0F0", background: "#F4F7FC", color: "#172B50", fontSize: 14, lineHeight: 1.6, resize: "vertical", outline: "none", fontFamily: "inherit" }} />
                         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 8 }}>
-                            <button onClick={() => setBox(null)} disabled={busy} style={{ padding: "8px 16px", borderRadius: 999, border: "1px solid rgba(255,255,255,.15)", cursor: "pointer", background: "transparent", color: "#c2b8ee", fontSize: 12.5, fontWeight: 800 }}>やめる</button>
-                            <button onClick={() => (box.mode === "reject" ? reject(s, box.text) : sendComment(s, box.text))} disabled={busy || !box.text.trim()} style={{ padding: "8px 18px", borderRadius: 999, border: "none", cursor: busy || !box.text.trim() ? "not-allowed" : "pointer", opacity: busy || !box.text.trim() ? 0.5 : 1, background: box.mode === "reject" ? "linear-gradient(135deg,#f87171,#dc2626)" : "linear-gradient(135deg,#a78bfa,#7c5cf0)", color: "#fff", fontSize: 12.5, fontWeight: 800 }}>{busy ? "送信中…" : box.mode === "reject" ? "↩ 却下して通知する" : "💬 コメントを送る"}</button>
+                            <button onClick={() => setBox(null)} disabled={busy} style={{ padding: "8px 16px", borderRadius: 999, border: "1px solid #D6E0F0", cursor: "pointer", background: "transparent", color: "#1454B8", fontSize: 12.5, fontWeight: 800 }}>やめる</button>
+                            <button onClick={() => (box.mode === "reject" ? reject(s, box.text) : sendComment(s, box.text))} disabled={busy || !box.text.trim()} style={{ padding: "8px 18px", borderRadius: 999, border: "none", cursor: busy || !box.text.trim() ? "not-allowed" : "pointer", opacity: busy || !box.text.trim() ? 0.5 : 1, background: box.mode === "reject" ? "linear-gradient(135deg,#f87171,#dc2626)" : "linear-gradient(180deg,#2f6ad1,#1454B8)", color: box.mode === "reject" ? "#fff" : "#172B50", fontSize: 12.5, fontWeight: 800 }}>{busy ? "送信中…" : box.mode === "reject" ? "↩ 却下して通知する" : "💬 コメントを送る"}</button>
                         </div>
                     </div>
                 )}
@@ -252,7 +252,7 @@ export default function JourneyTab() {
     };
 
     const chip = (label: string, val: Filter) => (
-        <button key={String(val)} onClick={() => setFilter(val)} style={{ padding: "7px 16px", borderRadius: 999, border: filter === val ? "1px solid rgba(167,139,250,.6)" : "1px solid rgba(255,255,255,.1)", cursor: "pointer", background: filter === val ? "rgba(139,92,246,.25)" : "rgba(255,255,255,.03)", color: filter === val ? "#e5e0ff" : "#8b8fa8", fontSize: 12.5, fontWeight: 800 }}>{label}</button>
+        <button key={String(val)} onClick={() => setFilter(val)} style={{ padding: "7px 16px", borderRadius: 999, border: filter === val ? "1px solid rgba(20,84,184,.6)" : "1px solid #D6E0F0", cursor: "pointer", background: filter === val ? "rgba(20,84,184,.25)" : "#F4F7FC", color: filter === val ? "#e5e0ff" : "#64748b", fontSize: 12.5, fontWeight: 800 }}>{label}</button>
     );
 
     const filteredPending = applyFilter(pending);
@@ -262,8 +262,8 @@ export default function JourneyTab() {
     return (
         <div style={{ padding: "8px 0" }}>
             <div style={{ marginBottom: 20 }}>
-                <h2 style={{ fontSize: 22, fontWeight: 900, color: "#f9fafb", margin: "0 0 4px" }}>🗺️ 冒険マップ 司令室</h2>
-                <p style={{ fontSize: 13, color: "#8b8fa8", margin: 0 }}>インターン全員の成長ログをリアルタイムで管理</p>
+                <h2 style={{ fontSize: 22, fontWeight: 900, color: "#172B50", margin: "0 0 4px" }}>🗺️ 冒険マップ 司令室</h2>
+                <p style={{ fontSize: 13, color: "#64748b", margin: 0 }}>インターン全員の成長ログをリアルタイムで管理</p>
             </div>
 
             <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 24 }}>
@@ -273,19 +273,19 @@ export default function JourneyTab() {
                 {kpiCard("営業デビュー", doneAll + "名", "キャリア面談まで完了", "#fbbf24", () => openRoster(5, "営業デビュー名簿"))}
             </div>
 
-            <div style={{ fontSize: 13, fontWeight: 800, color: "#c4b5fd", marginBottom: 12, letterSpacing: 1 }}>ステップ別 到達状況</div>
+            <div style={{ fontSize: 13, fontWeight: 800, color: "#1454B8", marginBottom: 12, letterSpacing: 1 }}>ステップ別 到達状況</div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 28 }}>
                 {STEPS.map((st) => {
                     const cnt = st.no <= 5 ? (doneByStep[st.no] || 0) : (doneByStep[5] || 0);
                     const rate = totalInterns > 0 ? Math.round((cnt / totalInterns) * 100) : 0;
                     return (
-                        <div key={st.no} onClick={() => openRoster(st.no <= 5 ? st.no : 5, (st.no <= 5 ? "STEP" + st.no + " " : "GOAL ") + st.title + " 到達者")} style={{ flex: "1 1 140px", minWidth: 130, padding: "16px 14px", borderRadius: 20, textAlign: "center", cursor: "pointer", background: "linear-gradient(160deg, rgba(30,27,58,.7), rgba(16,14,32,.7))", border: "1px solid rgba(139,92,246,.2)" }}>
+                        <div key={st.no} onClick={() => openRoster(st.no <= 5 ? st.no : 5, (st.no <= 5 ? "STEP" + st.no + " " : "GOAL ") + st.title + " 到達者")} style={{ flex: "1 1 140px", minWidth: 130, padding: "16px 14px", borderRadius: 20, textAlign: "center", cursor: "pointer", background: "linear-gradient(160deg, #fff, #fff)", border: "1px solid rgba(20,84,184,.2)" }}>
                             <div style={{ fontSize: 30, marginBottom: 6 }}>{st.icon}</div>
-                            <div style={{ fontSize: 11, fontWeight: 800, color: "#a78bfa" }}>{st.no <= 5 ? "STEP " + st.no : "GOAL"}</div>
-                            <div style={{ fontSize: 11.5, color: "#c2b8ee", margin: "2px 0 8px", lineHeight: 1.3, minHeight: 30 }}>{st.title}</div>
-                            <div style={{ fontSize: 22, fontWeight: 900, color: "#f9fafb" }}>{cnt}<span style={{ fontSize: 12, color: "#8b8fa8", fontWeight: 700 }}>名</span></div>
-                            <div style={{ height: 5, borderRadius: 999, background: "rgba(255,255,255,.08)", marginTop: 8, overflow: "hidden" }}>
-                                <div style={{ width: rate + "%", height: "100%", background: "linear-gradient(90deg, #a78bfa, #7c5cf0)" }} />
+                            <div style={{ fontSize: 11, fontWeight: 800, color: "#1454B8" }}>{st.no <= 5 ? "STEP " + st.no : "GOAL"}</div>
+                            <div style={{ fontSize: 11.5, color: "#1454B8", margin: "2px 0 8px", lineHeight: 1.3, minHeight: 30 }}>{st.title}</div>
+                            <div style={{ fontSize: 22, fontWeight: 900, color: "#172B50" }}>{cnt}<span style={{ fontSize: 12, color: "#64748b", fontWeight: 700 }}>名</span></div>
+                            <div style={{ height: 5, borderRadius: 999, background: "#E3EBF8", marginTop: 8, overflow: "hidden" }}>
+                                <div style={{ width: rate + "%", height: "100%", background: "linear-gradient(180deg,#2f6ad1,#1454B8)" }} />
                             </div>
                         </div>
                     );
@@ -307,28 +307,28 @@ export default function JourneyTab() {
             {/* 活動フィード：承認待ち優先 */}
             {filteredPending.length > 0 && (
                 <div style={{ marginBottom: 24 }}>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: "#fbbf24", marginBottom: 12 }}>🟡 承認待ち（{filteredPending.length}）</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: "#b45309", marginBottom: 12 }}>🟡 承認待ち（{filteredPending.length}）</div>
                     {filteredPending.map(feedCard)}
                 </div>
             )}
             {filteredPending.length === 0 && filter !== "approved" && (
-                <div style={{ padding: "18px 20px", borderRadius: 16, background: "rgba(52,211,153,.06)", border: "1px solid rgba(52,211,153,.2)", color: "#34d399", fontSize: 13, fontWeight: 700, marginBottom: 24 }}>✔ 承認待ちはありません</div>
+                <div style={{ padding: "18px 20px", borderRadius: 16, background: "rgba(52,211,153,.06)", border: "1px solid rgba(52,211,153,.2)", color: "#059669", fontSize: 13, fontWeight: 700, marginBottom: 24 }}>✔ 承認待ちはありません</div>
             )}
 
             {/* 承認済み（折りたたみ） */}
             <div>
-                <button onClick={() => setShowApproved(!showApproved)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 12, border: "1px solid rgba(255,255,255,.08)", cursor: "pointer", background: "rgba(255,255,255,.03)", color: "#8b8fa8", fontSize: 13, fontWeight: 800, marginBottom: 14 }}>
-                    <span style={{ color: "#34d399" }}>✔ 承認済み</span>
+                <button onClick={() => setShowApproved(!showApproved)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 12, border: "1px solid #D6E0F0", cursor: "pointer", background: "#F4F7FC", color: "#64748b", fontSize: 13, fontWeight: 800, marginBottom: 14 }}>
+                    <span style={{ color: "#059669" }}>✔ 承認済み</span>
                     <span>{showApproved ? "▲" : "▼"} {filteredApproved.length}件</span>
                 </button>
-                {showApproved && (filteredApproved.length === 0 ? <div style={{ fontSize: 13, color: "#6b7280" }}>まだありません</div> : filteredApproved.map(feedCard))}
+                {showApproved && (filteredApproved.length === 0 ? <div style={{ fontSize: 13, color: "#64748b" }}>まだありません</div> : filteredApproved.map(feedCard))}
             </div>
 
             {/* 差し戻し済み（折りたたみ）：本人が出し直すと承認待ちに戻る */}
             {filteredRejected.length > 0 && (
                 <div style={{ marginTop: 12 }}>
-                    <button onClick={() => setShowRejected(!showRejected)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 12, border: "1px solid rgba(255,255,255,.08)", cursor: "pointer", background: "rgba(255,255,255,.03)", color: "#c2b8ee", fontSize: 13, fontWeight: 800, marginBottom: 12 }}>
-                        <span style={{ color: "#f87171" }}>↩ 差し戻し済み</span>
+                    <button onClick={() => setShowRejected(!showRejected)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px", borderRadius: 12, border: "1px solid #D6E0F0", cursor: "pointer", background: "#F4F7FC", color: "#1454B8", fontSize: 13, fontWeight: 800, marginBottom: 12 }}>
+                        <span style={{ color: "#dc2626" }}>↩ 差し戻し済み</span>
                         <span>{showRejected ? "▲" : "▼"} {filteredRejected.length}件</span>
                     </button>
                     {showRejected && filteredRejected.map(feedCard)}
@@ -337,21 +337,21 @@ export default function JourneyTab() {
 
             {/* 名簿モーダル */}
             {roster && (
-                <div onClick={() => setRoster(null)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.75)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
-                    <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 440, maxHeight: "80vh", overflowY: "auto", borderRadius: 24, padding: 26, background: "linear-gradient(160deg, rgba(30,27,58,.97), rgba(14,12,28,.97))", border: "1px solid rgba(167,139,250,.35)", boxShadow: "0 12px 48px rgba(139,92,246,.3)" }}>
+                <div onClick={() => setRoster(null)} style={{ position: "fixed", inset: 0, background: "rgba(16,47,112,.45)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+                    <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 440, maxHeight: "80vh", overflowY: "auto", borderRadius: 24, padding: 26, background: "linear-gradient(160deg, #fff, #fff)", border: "1px solid rgba(20,84,184,.35)", boxShadow: "0 12px 48px rgba(139,92,246,.3)" }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-                            <div style={{ fontSize: 16, fontWeight: 900, color: "#f9fafb" }}>📜 {roster.title}（{roster.people.length}名）</div>
-                            <button onClick={() => setRoster(null)} style={{ background: "none", border: "none", color: "#8b8fa8", fontSize: 22, cursor: "pointer", lineHeight: 1 }}>×</button>
+                            <div style={{ fontSize: 16, fontWeight: 900, color: "#172B50" }}>📜 {roster.title}（{roster.people.length}名）</div>
+                            <button onClick={() => setRoster(null)} style={{ background: "none", border: "none", color: "#64748b", fontSize: 22, cursor: "pointer", lineHeight: 1 }}>×</button>
                         </div>
                         {roster.people.length === 0 ? (
-                            <div style={{ fontSize: 13, color: "#6b7280", padding: "20px 0", textAlign: "center" }}>まだいません</div>
+                            <div style={{ fontSize: 13, color: "#64748b", padding: "20px 0", textAlign: "center" }}>まだいません</div>
                         ) : (
                             roster.people.map((p, i) => (
-                                <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 14, background: "rgba(255,255,255,.03)", border: "1px solid rgba(139,92,246,.12)", marginBottom: 8 }}>
-                                    <div style={{ width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, background: "rgba(167,139,250,.15)", border: "1px solid rgba(167,139,250,.3)", flexShrink: 0 }}>👤</div>
+                                <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 14, background: "#F4F7FC", border: "1px solid rgba(20,84,184,.12)", marginBottom: 8 }}>
+                                    <div style={{ width: 34, height: 34, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, background: "rgba(20,84,184,.15)", border: "1px solid rgba(20,84,184,.3)", flexShrink: 0 }}>👤</div>
                                     <div style={{ flex: 1 }}>
-                                        <div style={{ fontSize: 14, fontWeight: 800, color: "#f9fafb" }}>{p.name}</div>
-                                        {p.date && <div style={{ fontSize: 11, color: "#8b8fa8", marginTop: 1 }}>📅 {p.date} 承認</div>}
+                                        <div style={{ fontSize: 14, fontWeight: 800, color: "#172B50" }}>{p.name}</div>
+                                        {p.date && <div style={{ fontSize: 11, color: "#64748b", marginTop: 1 }}>📅 {p.date} 承認</div>}
                                     </div>
                                 </div>
                             ))

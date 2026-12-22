@@ -90,15 +90,15 @@ export default function UrgentNotifyTab() {
     setTimeout(() => setMessage(""), 4000);
   };
 
-  if (loading) return <div style={{ color: "#9ca3af", fontSize: 14, padding: 20 }}>読み込み中...</div>;
+  if (loading) return <div style={{ color: "#64748b", fontSize: 14, padding: 20 }}>読み込み中...</div>;
 
   return (
-    <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 16, padding: 24 }}>
-      <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 800, color: "#f87171" }}>🚨 3日連続 日報未提出者</h3>
-      <div style={{ fontSize: 12, color: "#9ca3af", marginBottom: 16 }}>昨日までの3日間、一度も日報を出していないメンバーです。緊急通知を送ると、本人がアプリを開いたとき全画面で警告が表示されます。</div>
-      {message && <div style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "rgba(52,211,153,0.1)", color: "#34d399", fontSize: 13, fontWeight: 700 }}>{message}</div>}
+    <div style={{ background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 16, padding: 24 }}>
+      <h3 style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 800, color: "#dc2626" }}>🚨 3日連続 日報未提出者</h3>
+      <div style={{ fontSize: 12, color: "#64748b", marginBottom: 16 }}>昨日までの3日間、一度も日報を出していないメンバーです。緊急通知を送ると、本人がアプリを開いたとき全画面で警告が表示されます。</div>
+      {message && <div style={{ marginBottom: 12, padding: "10px 14px", borderRadius: 8, background: "rgba(52,211,153,0.1)", color: "#059669", fontSize: 13, fontWeight: 700 }}>{message}</div>}
       {offenders.length === 0 ? (
-        <div style={{ color: "#6b7280", fontSize: 14, padding: 12 }}>3日連続未提出のメンバーはいません 🎉</div>
+        <div style={{ color: "#64748b", fontSize: 14, padding: 12 }}>3日連続未提出のメンバーはいません 🎉</div>
       ) : (
         <>
           <button onClick={sendAll} style={{ marginBottom: 16, padding: "10px 20px", borderRadius: 8, border: "none", background: "linear-gradient(135deg, #ef4444, #f87171)", color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
@@ -107,11 +107,11 @@ export default function UrgentNotifyTab() {
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {offenders.map((p) => (
               <div key={p.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", borderRadius: 10, background: "rgba(239,68,68,0.06)", border: "1px solid rgba(239,68,68,0.2)" }}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: "#f9fafb" }}>{p.name}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: "#172B50" }}>{p.name}</span>
                 {sentIds.includes(p.id) ? (
-                  <span style={{ fontSize: 12, color: "#34d399", fontWeight: 700 }}>✓ 送信済み</span>
+                  <span style={{ fontSize: 12, color: "#059669", fontWeight: 700 }}>✓ 送信済み</span>
                 ) : (
-                  <button onClick={() => sendUrgent(p.id, p.name)} style={{ padding: "6px 14px", borderRadius: 6, border: "none", background: "rgba(239,68,68,0.2)", color: "#f87171", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>緊急通知を送る</button>
+                  <button onClick={() => sendUrgent(p.id, p.name)} style={{ padding: "6px 14px", borderRadius: 6, border: "none", background: "rgba(239,68,68,0.2)", color: "#dc2626", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>緊急通知を送る</button>
                 )}
               </div>
             ))}

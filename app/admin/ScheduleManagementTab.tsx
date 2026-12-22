@@ -86,52 +86,52 @@ export default function ScheduleManagementTab({ initialUserId }: { initialUserId
   return (
     <div>
       <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 20 }}>
-        <div style={{ fontSize: 11, color: "#6b7280", fontWeight: 700, letterSpacing: 2 }}>☀️ スケジュール管理</div>
+        <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 2 }}>☀️ スケジュール管理</div>
         <input
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.05)", color: "#f9fafb", colorScheme: "dark" }}
+          style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#EEF3FB", color: "#172B50", colorScheme: "dark" }}
         />
         {!loading && (
-          <span style={{ fontSize: 13, color: "#9ca3af" }}>
+          <span style={{ fontSize: 13, color: "#64748b" }}>
             入力 {inputCount} / {rows.length} 人
           </span>
         )}
       </div>
 
       {loading ? (
-        <div style={{ color: "#6b7280", padding: 20 }}>読み込み中...</div>
+        <div style={{ color: "#64748b", padding: 20 }}>読み込み中...</div>
       ) : selected ? (
         // ===== 個人詳細 =====
         <div>
           <button
             onClick={() => setSelected(null)}
-            style={{ marginBottom: 16, padding: "6px 14px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.05)", color: "#9ca3af", cursor: "pointer", fontSize: 13 }}
+            style={{ marginBottom: 16, padding: "6px 14px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#EEF3FB", color: "#64748b", cursor: "pointer", fontSize: 13 }}
           >
             ← 一覧に戻る
           </button>
-          <div style={{ fontSize: 16, fontWeight: 700, color: "#f9fafb", marginBottom: 4 }}>{selected.name}</div>
-          <div style={{ fontSize: 12, color: "#9ca3af", marginBottom: 16 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: "#172B50", marginBottom: 4 }}>{selected.name}</div>
+          <div style={{ fontSize: 12, color: "#64748b", marginBottom: 16 }}>
             {date} ／ 達成 {selected.slots.filter((s) => s.result === "ok").length}/{selected.slots.length}
             {selected.reviewed ? "（振り返り済み）" : "（振り返り未）"}
             {(streaks.get(selected.user_id) || 0) > 0 && (
-              <span style={{ color: "#fbbf24", fontWeight: 700, marginLeft: 8 }}>
+              <span style={{ color: "#b45309", fontWeight: 700, marginLeft: 8 }}>
                 🔥{streaks.get(selected.user_id)}日全丸連続
               </span>
             )}
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {selected.slots.map((slot, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 8, padding: "10px 12px" }}>
-                <span style={{ fontSize: 12, color: "#9ca3af", width: 100, flexShrink: 0 }}>{slot.start}–{slot.end}</span>
-                <span style={{ flex: 1, fontSize: 14, color: "#e5e7eb" }}>{slot.content}</span>
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 8, padding: "10px 12px" }}>
+                <span style={{ fontSize: 12, color: "#64748b", width: 100, flexShrink: 0 }}>{slot.start}–{slot.end}</span>
+                <span style={{ flex: 1, fontSize: 14, color: "#172B50" }}>{slot.content}</span>
                 <span style={{ fontSize: 16 }}>{slot.result === "ok" ? "⭕️" : slot.result === "ng" ? "❌" : "—"}</span>
               </div>
             ))}
           </div>
           {selected.rejected ? (
-            <div style={{ marginTop: 16, padding: "10px 14px", borderRadius: 8, background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.3)", color: "#f87171", fontSize: 13, fontWeight: 700 }}>
+            <div style={{ marginTop: 16, padding: "10px 14px", borderRadius: 8, background: "rgba(248,113,113,0.12)", border: "1px solid rgba(248,113,113,0.3)", color: "#dc2626", fontSize: 13, fontWeight: 700 }}>
               🔄 このスケジュールは差し戻し済みです（全丸対象外）
             </div>
           ) : (
@@ -174,7 +174,7 @@ export default function ScheduleManagementTab({ initialUserId }: { initialUserId
                 setSelected({ ...selected, rejected: true });
                 setRows((prev) => prev.map((r) => r.user_id === selected.user_id ? { ...r, rejected: true } : r));
               }}
-              style={{ marginTop: 16, padding: "10px 20px", borderRadius: 8, border: "none", background: "rgba(248,113,113,0.2)", color: "#f87171", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+              style={{ marginTop: 16, padding: "10px 20px", borderRadius: 8, border: "none", background: "rgba(248,113,113,0.2)", color: "#dc2626", fontSize: 14, fontWeight: 700, cursor: "pointer" }}
             >
               🔄 スケジュールを差し戻す
             </button>
@@ -192,30 +192,30 @@ export default function ScheduleManagementTab({ initialUserId }: { initialUserId
                 onClick={() => r.hasSchedule && setSelected(r)}
                 style={{
                   display: "flex", alignItems: "center", justifyContent: "space-between",
-                  background: r.hasSchedule ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.015)",
-                  border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10, padding: "12px 16px",
+                  background: r.hasSchedule ? "#EEF3FB" : "#F4F7FC",
+                  border: "1px solid #D6E0F0", borderRadius: 10, padding: "12px 16px",
                   cursor: r.hasSchedule ? "pointer" : "default",
                   opacity: r.hasSchedule ? 1 : 0.5,
                 }}
               >
-                <span style={{ fontSize: 14, fontWeight: 600, color: "#f9fafb" }}>{r.name}</span>
+                <span style={{ fontSize: 14, fontWeight: 600, color: "#172B50" }}>{r.name}</span>
                 <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
                   {r.hasSchedule ? (
                     <>
-                      <span style={{ fontSize: 12, color: r.reviewed ? "#34d399" : "#6b7280" }}>
+                      <span style={{ fontSize: 12, color: r.reviewed ? "#059669" : "#64748b" }}>
                         {r.reviewed ? "振り返り済" : "未振り返り"}
                       </span>
                       {(streaks.get(r.user_id) || 0) > 0 && (
-                        <span style={{ fontSize: 12, color: "#fbbf24", fontWeight: 700 }}>
+                        <span style={{ fontSize: 12, color: "#b45309", fontWeight: 700 }}>
                           🔥{streaks.get(r.user_id)}日全丸
                         </span>
                       )}
-                      <span style={{ fontSize: 13, color: "#a5b4fc", fontWeight: 700 }}>
+                      <span style={{ fontSize: 13, color: "#1454B8", fontWeight: 700 }}>
                         {ok}/{r.slots.length}（{rate}%）
                       </span>
                     </>
                   ) : (
-                    <span style={{ fontSize: 12, color: "#6b7280" }}>未入力</span>
+                    <span style={{ fontSize: 12, color: "#64748b" }}>未入力</span>
                   )}
                 </div>
               </div>

@@ -10,10 +10,10 @@ function ScoreCard({ label, value, sub, color, icon }: ScoreCardProps) {
         <div style={{ padding: 20, borderRadius: 14, background: `linear-gradient(135deg, ${color}20, ${color}05)`, border: `1px solid ${color}40` }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                 <span style={{ fontSize: 20 }}>{icon}</span>
-                <span style={{ fontSize: 11, color: "#9ca3af", fontWeight: 700, letterSpacing: 1 }}>{label}</span>
+                <span style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 1 }}>{label}</span>
             </div>
             <div style={{ fontSize: 32, fontWeight: 900, color }}>{value}</div>
-            {sub && <div style={{ fontSize: 11, color: "#9ca3af", marginTop: 4 }}>{sub}</div>}
+            {sub && <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>{sub}</div>}
         </div>
     );
 }
@@ -147,14 +147,14 @@ export default function ReportAnalyticsTab() {
         load();
     }, []);
 
-    if (loading) return <div style={{ padding: 40, textAlign: "center", color: "#9ca3af" }}>Loading...</div>;
+    if (loading) return <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>Loading...</div>;
 
     const rateColor = (r: number) => r >= 80 ? "#34d399" : r >= 50 ? "#f59e0b" : "#f87171";
 
     return (
         <div style={{ padding: 24 }}>
-            <div style={{ fontSize: 11, color: "#6b7280", fontWeight: 700, letterSpacing: 2, marginBottom: 4 }}>KPI ANALYTICS</div>
-            <h2 style={{ fontSize: 24, fontWeight: 800, color: "#f9fafb", marginTop: 0, marginBottom: 24 }}>📈 日報提出率アナリティクス</h2>
+            <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 2, marginBottom: 4 }}>KPI ANALYTICS</div>
+            <h2 style={{ fontSize: 24, fontWeight: 800, color: "#172B50", marginTop: 0, marginBottom: 24 }}>📈 日報提出率アナリティクス</h2>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 32 }}>
                 <ScoreCard icon="📋" label="今日の提出率" value={`${todayRate}%`} sub={`全${totalUsers}人中`} color={rateColor(todayRate)} />
@@ -163,54 +163,54 @@ export default function ReportAnalyticsTab() {
                 <ScoreCard icon="🔥" label="7日連続提出者" value={streak7Count} sub="毎日出している人" color="#10b981" />
             </div>
 
-            <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 20, marginBottom: 20 }}>
-                <div style={{ fontSize: 11, color: "#6b7280", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>📈 日次提出率の推移（過去30日）</div>
+            <div style={{ background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 14, padding: 20, marginBottom: 20 }}>
+                <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>📈 日次提出率の推移（過去30日）</div>
                 <ResponsiveContainer width="100%" height={240}>
                     <LineChart data={dailyHistory}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                        <XAxis dataKey="date" tick={{ fill: "#9ca3af", fontSize: 11 }} />
-                        <YAxis tick={{ fill: "#9ca3af", fontSize: 11 }} domain={[0, 100]} />
-                        <Tooltip contentStyle={{ background: "#1f1f2e", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8 }} formatter={(v) => `${v}%`} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(20,84,184,.12)" />
+                        <XAxis dataKey="date" tick={{ fill: "#64748b", fontSize: 11 }} />
+                        <YAxis tick={{ fill: "#64748b", fontSize: 11 }} domain={[0, 100]} />
+                        <Tooltip contentStyle={{ background: "#fff", border: "1px solid #D6E0F0", borderRadius: 8 }} formatter={(v) => `${v}%`} />
                         <Line type="monotone" dataKey="rate" stroke="#f59e0b" strokeWidth={2} dot={{ fill: "#f59e0b", r: 3 }} />
                     </LineChart>
                 </ResponsiveContainer>
             </div>
 
-            <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 20, marginBottom: 20 }}>
-                <div style={{ fontSize: 11, color: "#6b7280", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>📊 週次提出率の推移（過去8週）</div>
+            <div style={{ background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 14, padding: 20, marginBottom: 20 }}>
+                <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>📊 週次提出率の推移（過去8週）</div>
                 <ResponsiveContainer width="100%" height={200}>
                     <BarChart data={weeklyHistory}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                        <XAxis dataKey="week" tick={{ fill: "#9ca3af", fontSize: 11 }} />
-                        <YAxis tick={{ fill: "#9ca3af", fontSize: 11 }} domain={[0, 100]} />
-                        <Tooltip contentStyle={{ background: "#1f1f2e", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8 }} formatter={(v) => `${v}%`} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(20,84,184,.12)" />
+                        <XAxis dataKey="week" tick={{ fill: "#64748b", fontSize: 11 }} />
+                        <YAxis tick={{ fill: "#64748b", fontSize: 11 }} domain={[0, 100]} />
+                        <Tooltip contentStyle={{ background: "#fff", border: "1px solid #D6E0F0", borderRadius: 8 }} formatter={(v) => `${v}%`} />
                         <Bar dataKey="rate" fill="#8b5cf6" radius={[8, 8, 0, 0]} />
                     </BarChart>
                 </ResponsiveContainer>
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
-                <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 20 }}>
-                    <div style={{ fontSize: 11, color: "#6b7280", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>🏆 提出ランキング（過去30日）</div>
-                    {topSubmitters.length === 0 ? <div style={{ color: "#6b7280", fontSize: 13 }}>データなし</div> : (
+                <div style={{ background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 14, padding: 20 }}>
+                    <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>🏆 提出ランキング（過去30日）</div>
+                    {topSubmitters.length === 0 ? <div style={{ color: "#64748b", fontSize: 13 }}>データなし</div> : (
                         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                             {topSubmitters.map((u, i) => (
-                                <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", borderRadius: 8, background: i < 3 ? `rgba(${i === 0 ? '251,191,36' : i === 1 ? '156,163,175' : '180,83,9'},0.1)` : "rgba(255,255,255,0.03)" }}>
-                                    <span style={{ color: "#f9fafb", fontSize: 13, fontWeight: 600 }}>{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`} {u.name}</span>
-                                    <span style={{ color: "#f59e0b", fontSize: 13, fontWeight: 700 }}>{u.days}日</span>
+                                <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", borderRadius: 8, background: i < 3 ? `rgba(${i === 0 ? '251,191,36' : i === 1 ? '156,163,175' : '180,83,9'},0.1)` : "#F4F7FC" }}>
+                                    <span style={{ color: "#172B50", fontSize: 13, fontWeight: 600 }}>{i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}.`} {u.name}</span>
+                                    <span style={{ color: "#b45309", fontSize: 13, fontWeight: 700 }}>{u.days}日</span>
                                 </div>
                             ))}
                         </div>
                     )}
                 </div>
-                <div style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 20 }}>
-                    <div style={{ fontSize: 11, color: "#6b7280", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>⚠️ 3日以上未提出</div>
-                    {notSubmitted.length === 0 ? <div style={{ color: "#10b981", fontSize: 13 }}>全員提出 ✅</div> : (
+                <div style={{ background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 14, padding: 20 }}>
+                    <div style={{ fontSize: 11, color: "#64748b", fontWeight: 700, letterSpacing: 2, marginBottom: 16 }}>⚠️ 3日以上未提出</div>
+                    {notSubmitted.length === 0 ? <div style={{ color: "#059669", fontSize: 13 }}>全員提出 ✅</div> : (
                         <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 350, overflowY: "auto" }}>
                             {notSubmitted.map((u, i) => (
                                 <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", borderRadius: 8, background: "rgba(239,68,68,0.05)" }}>
-                                    <span style={{ color: "#f9fafb", fontSize: 13 }}>{u.name}</span>
-                                    <span style={{ color: "#9ca3af", fontSize: 11 }}>{u.last ? new Date(u.last).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" }) : "未提出"}</span>
+                                    <span style={{ color: "#172B50", fontSize: 13 }}>{u.name}</span>
+                                    <span style={{ color: "#64748b", fontSize: 11 }}>{u.last ? new Date(u.last).toLocaleDateString("ja-JP", { month: "numeric", day: "numeric" }) : "未提出"}</span>
                                 </div>
                             ))}
                         </div>

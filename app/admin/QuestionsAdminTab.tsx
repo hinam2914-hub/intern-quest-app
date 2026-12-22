@@ -46,22 +46,22 @@ export default function QuestionsAdminTab() {
 
     return (
         <div>
-            <h2 style={{ fontSize: 20, fontWeight: 800, color: "#f9fafb", marginBottom: 8 }}>❓ 質問クエスト 回答</h2>
-            <div style={{ fontSize: 13, color: "#9ca3af", marginBottom: 20 }}>⏳ 承認待ち {pendingCount} 件 / 未回答 {unanswered} 件 / 全 {questions.length} 件</div>
+            <h2 style={{ fontSize: 20, fontWeight: 800, color: "#172B50", marginBottom: 8 }}>❓ 質問クエスト 回答</h2>
+            <div style={{ fontSize: 13, color: "#64748b", marginBottom: 20 }}>⏳ 承認待ち {pendingCount} 件 / 未回答 {unanswered} 件 / 全 {questions.length} 件</div>
             {questions.map(q => (
-                <div key={q.id} style={{ padding: "16px 18px", borderRadius: 12, background: "rgba(255,255,255,0.03)", border: `1px solid ${q.admin_answer ? "rgba(52,211,153,0.2)" : "rgba(251,191,36,0.3)"}`, marginBottom: 14 }}>
+                <div key={q.id} style={{ padding: "16px 18px", borderRadius: 12, background: "#F4F7FC", border: `1px solid ${q.admin_answer ? "rgba(52,211,153,0.2)" : "rgba(251,191,36,0.3)"}`, marginBottom: 14 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: "#818cf8" }}>{q.name}</span>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: q.status === "pending" ? "#fbbf24" : q.status === "rejected" ? "#f87171" : "#34d399" }}>{q.status === "pending" ? "⏳ 承認待ち" : q.status === "rejected" ? "🚫 却下" : (q.admin_answer ? "✅ 公開・回答済み" : "📢 公開・未回答")}</span>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: "#1454B8" }}>{q.name}</span>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: q.status === "pending" ? "#b45309" : q.status === "rejected" ? "#dc2626" : "#059669" }}>{q.status === "pending" ? "⏳ 承認待ち" : q.status === "rejected" ? "🚫 却下" : (q.admin_answer ? "✅ 公開・回答済み" : "📢 公開・未回答")}</span>
                     </div>
-                    <div style={{ fontSize: 14, color: "#f3f4f6", lineHeight: 1.7, whiteSpace: "pre-wrap", marginBottom: 12 }}>{q.content}</div>
+                    <div style={{ fontSize: 14, color: "#172B50", lineHeight: 1.7, whiteSpace: "pre-wrap", marginBottom: 12 }}>{q.content}</div>
                     {q.status === "pending" && (
                         <div style={{ display: "flex", gap: 8, marginBottom: 12 }}>
                             <button onClick={() => setStatus(q.id, "approved")} style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: "#10b981", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>✅ 承認して公開</button>
-                            <button onClick={() => setStatus(q.id, "rejected")} style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: "rgba(248,113,113,0.15)", color: "#f87171", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>🚫 却下</button>
+                            <button onClick={() => setStatus(q.id, "rejected")} style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: "rgba(248,113,113,0.15)", color: "#dc2626", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>🚫 却下</button>
                         </div>
                     )}
-                    <textarea value={drafts[q.id] ?? q.admin_answer ?? ""} onChange={e => setDrafts(p => ({ ...p, [q.id]: e.target.value }))} placeholder="回答を入力（公開されます）..." rows={2} style={{ width: "100%", padding: 12, borderRadius: 8, border: "1px solid rgba(52,211,153,0.3)", background: "rgba(0,0,0,0.2)", color: "#f9fafb", fontSize: 14, boxSizing: "border-box", fontFamily: "inherit", resize: "vertical" }} />
+                    <textarea value={drafts[q.id] ?? q.admin_answer ?? ""} onChange={e => setDrafts(p => ({ ...p, [q.id]: e.target.value }))} placeholder="回答を入力（公開されます）..." rows={2} style={{ width: "100%", padding: 12, borderRadius: 8, border: "1px solid rgba(52,211,153,0.3)", background: "#F4F7FC", color: "#172B50", fontSize: 14, boxSizing: "border-box", fontFamily: "inherit", resize: "vertical" }} />
                     <button onClick={() => saveAnswer(q)} disabled={saving === q.id} style={{ marginTop: 8, padding: "8px 20px", borderRadius: 8, border: "none", background: "#10b981", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>{saving === q.id ? "保存中..." : q.admin_answer ? "回答を更新" : "回答する"}</button>
                 </div>
             ))}

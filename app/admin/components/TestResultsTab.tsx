@@ -34,32 +34,32 @@ type ManagerTest = {
 };
 
 const TEST_LABELS: Record<string, { label: string; color: string; icon: string }> = {
-    quiz: { label: "確認ワーク", color: "#a78bfa", icon: "🧠" },
-    mentor: { label: "メンター", color: "#10b981", icon: "🧭" },
-    retention: { label: "Dot.A雇用テスト", color: "#ef4444", icon: "🔥" },
-    entrepreneur: { label: "起業適性", color: "#f59e0b", icon: "🚀" },
-    marketer: { label: "マーケター適性", color: "#06b6d4", icon: "📊" },
-    sales: { label: "営業デビュー", color: "#8b5cf6", icon: "💼" },
-    planner: { label: "企画職適性", color: "#ec4899", icon: "💡" },
-    manager: { label: "マネージャー", color: "#ec4899", icon: "🎖️" },
-    common_sense: { label: "常識・デリカシー", color: "#a78bfa", icon: "🧠" },
-    social_standard: { label: "社会人基準", color: "#ec4899", icon: "🎯" },
-    profit_thinking: { label: "利益思考", color: "#10b981", icon: "💰" },
+    quiz: { label: "確認ワーク", color: "#1454B8", icon: "🧠" },
+    mentor: { label: "メンター", color: "#059669", icon: "🧭" },
+    retention: { label: "Dot.A雇用テスト", color: "#dc2626", icon: "🔥" },
+    entrepreneur: { label: "起業適性", color: "#b45309", icon: "🚀" },
+    marketer: { label: "マーケター適性", color: "#0e7490", icon: "📊" },
+    sales: { label: "営業デビュー", color: "#1454B8", icon: "💼" },
+    planner: { label: "企画職適性", color: "#be185d", icon: "💡" },
+    manager: { label: "マネージャー", color: "#be185d", icon: "🎖️" },
+    common_sense: { label: "常識・デリカシー", color: "#1454B8", icon: "🧠" },
+    social_standard: { label: "社会人基準", color: "#be185d", icon: "🎯" },
+    profit_thinking: { label: "利益思考", color: "#059669", icon: "💰" },
     long_term_thinking: { label: "長期思考", color: "#3b82f6", icon: "📈" },
-    teiou: { label: "Dot.A 帝王学", color: "#fbbf24", icon: "👑" },
-    essence_thinking: { label: "本質思考", color: "#06b6d4", icon: "🔍" },
-    standard_keeping: { label: "基準維持", color: "#f97316", icon: "⚖️" },
+    teiou: { label: "Dot.A 帝王学", color: "#b45309", icon: "👑" },
+    essence_thinking: { label: "本質思考", color: "#0e7490", icon: "🔍" },
+    standard_keeping: { label: "基準維持", color: "#c2410c", icon: "⚖️" },
     standard_raising: { label: "基準上昇", color: "#f43f5e", icon: "🚀" },
-    management_collab: { label: "マネジメント協働", color: "#06b6d4", icon: "🤝" },
+    management_collab: { label: "マネジメント協働", color: "#0e7490", icon: "🤝" },
     cert_market_value: { label: "資格依存改善", color: "#14b8a6", icon: "💎" },
-    improvement_force: { label: "改善力", color: "#f97316", icon: "🔧" },
+    improvement_force: { label: "改善力", color: "#c2410c", icon: "🔧" },
     apology_escape: { label: "謝罪逃避防止", color: "#eab308", icon: "🪞" },
-    logical_thinking: { label: "論理思考", color: "#6366f1", icon: "🧮" },
+    logical_thinking: { label: "論理思考", color: "#1454B8", icon: "🧮" },
     progress_update: { label: "進捗更新", color: "#84cc16", icon: "📡" },
     life_improvement: { label: "生活改善", color: "#d946ef", icon: "⏰" },
-    market_eval: { label: "市場価値・評価認識", color: "#ef4444", icon: "📊" },
-    quick_response: { label: "即レス", color: "#facc15", icon: "⚡" },
-    self_protection: { label: "保身防止", color: "#a855f7", icon: "🛡️" },
+    market_eval: { label: "市場価値・評価認識", color: "#dc2626", icon: "📊" },
+    quick_response: { label: "即レス", color: "#a16207", icon: "⚡" },
+    self_protection: { label: "保身防止", color: "#1454B8", icon: "🛡️" },
 };
 
 const TEST_MAX_SCORES: Record<string, number> = {
@@ -513,31 +513,31 @@ export default function TestResultsTab() {
         }
     });
 
-    if (loading) return <div style={{ color: "#9ca3af", fontSize: 14, textAlign: "center", padding: 40 }}>読み込み中...</div>;
+    if (loading) return <div style={{ color: "#64748b", fontSize: 14, textAlign: "center", padding: 40 }}>読み込み中...</div>;
     const pendingManagerCount = managerTests.filter(t => t.written_status === "pending" && t.passed_choice).length;
 
     return (
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-            <div style={{ padding: "20px 24px", borderRadius: 14, background: "rgba(99,102,241,0.05)", border: "1px solid rgba(99,102,241,0.2)" }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#f9fafb", marginBottom: 4 }}>📝 テスト結果管理</div>
-                <div style={{ fontSize: 12, color: "#9ca3af" }}>全テストの受験履歴・合格者・記述式回答を確認できます。記述に評価を付けるとポイント付与されます。</div>
+            <div style={{ padding: "20px 24px", borderRadius: 14, background: "rgba(20,84,184,0.05)", border: "1px solid rgba(20,84,184,0.2)" }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#172B50", marginBottom: 4 }}>📝 テスト結果管理</div>
+                <div style={{ fontSize: 12, color: "#64748b" }}>全テストの受験履歴・合格者・記述式回答を確認できます。記述に評価を付けるとポイント付与されます。</div>
             </div>
 
             {/* 合格者サマリー */}
             <div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "#10b981", marginBottom: 12 }}>🏆 合格者サマリー</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#059669", marginBottom: 12 }}>🏆 合格者サマリー</div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 12 }}>
                     {Object.entries(TEST_LABELS).map(([key, info]) => {
                         const passers = passersByTest[key] || [];
                         return (
-                            <div key={key} style={{ padding: 16, borderRadius: 12, background: "rgba(255,255,255,0.03)", border: `1px solid ${info.color}30` }}>
+                            <div key={key} style={{ padding: 16, borderRadius: 12, background: "#F4F7FC", border: `1px solid ${info.color}30` }}>
                                 <div style={{ fontSize: 13, fontWeight: 700, color: info.color, marginBottom: 8 }}>{info.icon} {info.label}</div>
-                                <div style={{ fontSize: 20, fontWeight: 800, color: "#f9fafb", marginBottom: 6 }}>{passers.length}<span style={{ fontSize: 12, color: "#6b7280", fontWeight: 600 }}> 名合格</span></div>
+                                <div style={{ fontSize: 20, fontWeight: 800, color: "#172B50", marginBottom: 6 }}>{passers.length}<span style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}> 名合格</span></div>
                                 <div style={{ display: "flex", flexDirection: "column", gap: 2, maxHeight: 120, overflowY: "auto" }}>
                                     {passers.slice(0, 5).map((p, i) => (
-                                        <div key={i} style={{ fontSize: 11, color: "#d1d5db" }}>{p.name} <span style={{ color: "#6b7280" }}>({p.score}点・{p.date})</span></div>
+                                        <div key={i} style={{ fontSize: 11, color: "#475569" }}>{p.name} <span style={{ color: "#64748b" }}>({p.score}点・{p.date})</span></div>
                                     ))}
-                                    {passers.length > 5 && <div style={{ fontSize: 11, color: "#6b7280" }}>他{passers.length - 5}名...</div>}
+                                    {passers.length > 5 && <div style={{ fontSize: 11, color: "#64748b" }}>他{passers.length - 5}名...</div>}
                                 </div>
                             </div>
                         );
@@ -547,11 +547,11 @@ export default function TestResultsTab() {
 
             {/* フィルタ */}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                <div style={{ fontSize: 12, color: "#9ca3af", fontWeight: 700, marginRight: 4 }}>FILTER:</div>
-                <button onClick={() => setFilter("all")} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", background: filter === "all" ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "rgba(255,255,255,0.05)", color: filter === "all" ? "#fff" : "#9ca3af", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>すべて</button>
-                <button onClick={() => setFilter("passed")} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", background: filter === "passed" ? "linear-gradient(135deg, #10b981, #059669)" : "rgba(255,255,255,0.05)", color: filter === "passed" ? "#fff" : "#9ca3af", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>合格者のみ</button>
-                <button onClick={() => setFilter("needs_eval")} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", background: filter === "needs_eval" ? "linear-gradient(135deg, #f59e0b, #d97706)" : "rgba(255,255,255,0.05)", color: filter === "needs_eval" ? "#fff" : "#9ca3af", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>📝 未評価のみ</button>
-                <select value={selectedTest} onChange={(e) => setSelectedTest(e.target.value)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.05)", color: "#f9fafb", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
+                <div style={{ fontSize: 12, color: "#64748b", fontWeight: 700, marginRight: 4 }}>FILTER:</div>
+                <button onClick={() => setFilter("all")} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #D6E0F0", background: filter === "all" ? "linear-gradient(180deg,#2f6ad1,#1454B8)" : "#EEF3FB", color: filter === "all" ? "#fff" : "#64748b", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>すべて</button>
+                <button onClick={() => setFilter("passed")} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #D6E0F0", background: filter === "passed" ? "linear-gradient(135deg, #10b981, #059669)" : "#EEF3FB", color: filter === "passed" ? "#fff" : "#64748b", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>合格者のみ</button>
+                <button onClick={() => setFilter("needs_eval")} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #D6E0F0", background: filter === "needs_eval" ? "linear-gradient(135deg, #f59e0b, #d97706)" : "#EEF3FB", color: filter === "needs_eval" ? "#fff" : "#64748b", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>📝 未評価のみ</button>
+                <select value={selectedTest} onChange={(e) => setSelectedTest(e.target.value)} style={{ padding: "6px 12px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#EEF3FB", color: "#172B50", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>
                     <option value="all">全テスト</option>
                     {Object.entries(TEST_LABELS).filter(([k]) => k !== "manager").map(([key, info]) => <option key={key} value={key}>{info.icon} {info.label}</option>)}
                 </select>
@@ -559,11 +559,11 @@ export default function TestResultsTab() {
 
             {/* 受験履歴 */}
             <div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "#f9fafb", marginBottom: 12 }}>📜 受験履歴 ({filtered.length}件)</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#172B50", marginBottom: 12 }}>📜 受験履歴 ({filtered.length}件)</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    {filtered.length === 0 && <div style={{ color: "#6b7280", fontSize: 13, textAlign: "center", padding: 40 }}>該当するデータはありません</div>}
+                    {filtered.length === 0 && <div style={{ color: "#64748b", fontSize: 13, textAlign: "center", padding: 40 }}>該当するデータはありません</div>}
                     {filtered.map((a) => {
-                        const info = TEST_LABELS[a.test_key] || { label: a.test_key, color: "#6b7280", icon: "📄" };
+                        const info = TEST_LABELS[a.test_key] || { label: a.test_key, color: "#64748b", icon: "📄" };
                         const isExpanded = expandedId === a.id;
                         const questions = WRITTEN_QUESTIONS[a.test_key] || [];
                         const hasWritten = (a.written_answers && (Array.isArray(a.written_answers) ? a.written_answers.length > 0 : Object.keys(a.written_answers).length > 0)) || (a.written && a.written.length > 0);
@@ -572,40 +572,40 @@ export default function TestResultsTab() {
                         const evalColor = a.written_evaluation === "high" ? "#fbbf24" : a.written_evaluation === "mid" ? "#94a3b8" : a.written_evaluation === "none" ? "#6b7280" : null;
 
                         return (
-                            <div key={a.id} style={{ borderRadius: 10, background: "rgba(255,255,255,0.03)", border: `1px solid ${a.passed ? "rgba(16,185,129,0.3)" : "rgba(255,255,255,0.08)"}` }}>
+                            <div key={a.id} style={{ borderRadius: 10, background: "#F4F7FC", border: `1px solid ${a.passed ? "rgba(16,185,129,0.3)" : "#D6E0F0"}` }}>
                                 <div onClick={() => setExpandedId(isExpanded ? null : a.id)} style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer", flexWrap: "wrap" }}>
                                     <div style={{ fontSize: 18 }}>{info.icon}</div>
                                     <div style={{ flex: 1, minWidth: 180 }}>
-                                        <div style={{ fontSize: 13, fontWeight: 700, color: "#f9fafb" }}>{a.userName}</div>
-                                        <div style={{ fontSize: 11, color: "#9ca3af" }}>{info.label} / {new Date(a.created_at).toLocaleString("ja-JP")}</div>
+                                        <div style={{ fontSize: 13, fontWeight: 700, color: "#172B50" }}>{a.userName}</div>
+                                        <div style={{ fontSize: 11, color: "#64748b" }}>{info.label} / {new Date(a.created_at).toLocaleString("ja-JP")}</div>
                                     </div>
-                                    <div style={{ padding: "4px 10px", borderRadius: 6, background: a.passed ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.1)", color: a.passed ? "#10b981" : "#ef4444", fontSize: 11, fontWeight: 700 }}>{a.score}/{TEST_MAX_SCORES[a.test_key] || 100}</div>
-                                    <div style={{ padding: "4px 10px", borderRadius: 6, background: a.passed ? "rgba(16,185,129,0.2)" : "rgba(107,114,128,0.15)", color: a.passed ? "#10b981" : "#9ca3af", fontSize: 11, fontWeight: 700 }}>{a.passed ? "✓ 合格" : "不合格"}</div>
+                                    <div style={{ padding: "4px 10px", borderRadius: 6, background: a.passed ? "rgba(16,185,129,0.15)" : "rgba(239,68,68,0.1)", color: a.passed ? "#059669" : "#dc2626", fontSize: 11, fontWeight: 700 }}>{a.score}/{TEST_MAX_SCORES[a.test_key] || 100}</div>
+                                    <div style={{ padding: "4px 10px", borderRadius: 6, background: a.passed ? "rgba(16,185,129,0.2)" : "rgba(107,114,128,0.15)", color: a.passed ? "#059669" : "#64748b", fontSize: 11, fontWeight: 700 }}>{a.passed ? "✓ 合格" : "不合格"}</div>
                                     {evalLabel && evalColor && (
                                         <div style={{ padding: "4px 10px", borderRadius: 6, background: `${evalColor}20`, color: evalColor, fontSize: 11, fontWeight: 700 }}>{evalLabel} +{a.written_points_awarded || 0}pt</div>
                                     )}
-                                    {hasWritten && <div style={{ fontSize: 10, color: "#6366f1", fontWeight: 700 }}>{isExpanded ? "▲" : "▼"} 記述</div>}
+                                    {hasWritten && <div style={{ fontSize: 10, color: "#1454B8", fontWeight: 700 }}>{isExpanded ? "▲" : "▼"} 記述</div>}
                                 </div>
                                 {isExpanded && hasWritten && (
-                                    <div style={{ padding: "8px 16px 16px", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
-                                        <div style={{ fontSize: 11, color: "#6366f1", fontWeight: 700, marginBottom: 8, marginTop: 8 }}>📝 記述式回答</div>
+                                    <div style={{ padding: "8px 16px 16px", borderTop: "1px solid #D6E0F0" }}>
+                                        <div style={{ fontSize: 11, color: "#1454B8", fontWeight: 700, marginBottom: 8, marginTop: 8 }}>📝 記述式回答</div>
                                         {writtenArr.map((item, i) => (
-                                            <div key={i} style={{ marginBottom: 12, padding: 12, borderRadius: 8, background: "rgba(0,0,0,0.2)" }}>
-                                                <div style={{ fontSize: 11, color: "#9ca3af", fontWeight: 600, marginBottom: 4 }}>Q{i + 1}. {item.question || questions[i] || "（質問情報なし）"}</div>
-                                                <div style={{ fontSize: 13, color: "#d1d5db", whiteSpace: "pre-wrap" }}>{item.answer || <span style={{ color: "#6b7280", fontStyle: "italic" }}>（未記入）</span>}</div>
+                                            <div key={i} style={{ marginBottom: 12, padding: 12, borderRadius: 8, background: "#F4F7FC" }}>
+                                                <div style={{ fontSize: 11, color: "#64748b", fontWeight: 600, marginBottom: 4 }}>Q{i + 1}. {item.question || questions[i] || "（質問情報なし）"}</div>
+                                                <div style={{ fontSize: 13, color: "#475569", whiteSpace: "pre-wrap" }}>{item.answer || <span style={{ color: "#64748b", fontStyle: "italic" }}>（未記入）</span>}</div>
                                             </div>
                                         ))}
 
                                         {/* 評価ボタン */}
-                                        <div style={{ marginTop: 16, padding: 12, borderRadius: 8, background: "rgba(99,102,241,0.05)", border: "1px solid rgba(99,102,241,0.2)" }}>
-                                            <div style={{ fontSize: 11, color: "#818cf8", fontWeight: 700, marginBottom: 8, letterSpacing: 1 }}>━━━ 記述評価 ━━━</div>
+                                        <div style={{ marginTop: 16, padding: 12, borderRadius: 8, background: "rgba(20,84,184,0.05)", border: "1px solid rgba(20,84,184,0.2)" }}>
+                                            <div style={{ fontSize: 11, color: "#1454B8", fontWeight: 700, marginBottom: 8, letterSpacing: 1 }}>━━━ 記述評価 ━━━</div>
                                             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                                                <button onClick={() => handleEvaluate(a, "high")} disabled={evaluating === a.id} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(251,191,36,0.4)", background: a.written_evaluation === "high" ? "rgba(251,191,36,0.3)" : "rgba(251,191,36,0.1)", color: "#fbbf24", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🥇 高評価 +30pt</button>
-                                                <button onClick={() => handleEvaluate(a, "mid")} disabled={evaluating === a.id} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(148,163,184,0.4)", background: a.written_evaluation === "mid" ? "rgba(148,163,184,0.3)" : "rgba(148,163,184,0.1)", color: "#cbd5e1", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🥈 中評価 +10pt</button>
-                                                <button onClick={() => handleEvaluate(a, "none")} disabled={evaluating === a.id} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(107,114,128,0.4)", background: a.written_evaluation === "none" ? "rgba(107,114,128,0.3)" : "rgba(107,114,128,0.1)", color: "#9ca3af", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>⚪ 評価なし</button>
+                                                <button onClick={() => handleEvaluate(a, "high")} disabled={evaluating === a.id} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(251,191,36,0.4)", background: a.written_evaluation === "high" ? "rgba(251,191,36,0.3)" : "rgba(251,191,36,0.1)", color: "#b45309", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🥇 高評価 +30pt</button>
+                                                <button onClick={() => handleEvaluate(a, "mid")} disabled={evaluating === a.id} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(148,163,184,0.4)", background: a.written_evaluation === "mid" ? "rgba(148,163,184,0.3)" : "rgba(148,163,184,0.1)", color: "#475569", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🥈 中評価 +10pt</button>
+                                                <button onClick={() => handleEvaluate(a, "none")} disabled={evaluating === a.id} style={{ padding: "8px 16px", borderRadius: 8, border: "1px solid rgba(107,114,128,0.4)", background: a.written_evaluation === "none" ? "rgba(107,114,128,0.3)" : "rgba(107,114,128,0.1)", color: "#64748b", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>⚪ 評価なし</button>
                                             </div>
                                             {a.evaluated_at && (
-                                                <div style={{ fontSize: 10, color: "#6b7280", marginTop: 8 }}>評価日時: {new Date(a.evaluated_at).toLocaleString("ja-JP")}</div>
+                                                <div style={{ fontSize: 10, color: "#64748b", marginTop: 8 }}>評価日時: {new Date(a.evaluated_at).toLocaleString("ja-JP")}</div>
                                             )}
                                         </div>
                                     </div>

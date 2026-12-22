@@ -85,32 +85,32 @@ export default function SkillProgressTab() {
         return [...l].sort(cmp[sort]);
     }, [scoped, q, filter, sort]);
 
-    const box: React.CSSProperties = { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 14, marginBottom: 12 };
-    const btn = (on: boolean): React.CSSProperties => ({ padding: "6px 12px", borderRadius: 999, border: "1px solid " + (on ? "#818cf8" : "rgba(255,255,255,.15)"), background: on ? "rgba(129,140,248,.2)" : "transparent", color: on ? "#c7d2fe" : "rgba(255,255,255,.6)", fontSize: 12, fontWeight: 700, cursor: "pointer" });
-    const sel: React.CSSProperties = { padding: "7px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,.15)", background: "#1b1f3a", color: "#fff", fontSize: 12.5 };
+    const box: React.CSSProperties = { background: "#EEF3FB", border: "1px solid #D6E0F0", borderRadius: 14, padding: 14, marginBottom: 12 };
+    const btn = (on: boolean): React.CSSProperties => ({ padding: "6px 12px", borderRadius: 999, border: "1px solid " + (on ? "#2f6ad1" : "#D6E0F0"), background: on ? "rgba(20,84,184,.2)" : "transparent", color: on ? "#1454B8" : "#475569", fontSize: 12, fontWeight: 700, cursor: "pointer" });
+    const sel: React.CSSProperties = { padding: "7px 10px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#fff", color: "#172B50", fontSize: 12.5 };
     const th: React.CSSProperties = { padding: "10px 8px", whiteSpace: "nowrap" };
     const bar = (v: number, max: number, color: string) => (
-        <div style={{ height: 6, borderRadius: 999, background: "rgba(255,255,255,.1)", overflow: "hidden", minWidth: 48 }}>
+        <div style={{ height: 6, borderRadius: 999, background: "#E3EBF8", overflow: "hidden", minWidth: 48 }}>
             <div style={{ width: `${max ? Math.round((v / max) * 100) : 0}%`, height: "100%", background: color }} />
         </div>
     );
 
-    if (loading) return <div style={{ color: "rgba(255,255,255,.5)", padding: 20 }}>読み込み中…</div>;
-    if (failed) return <div style={{ ...box, color: "#fca5a5", fontSize: 13 }}>スキルの進捗を読み込めませんでした。時間をおいて開き直してください。</div>;
+    if (loading) return <div style={{ color: "#64748b", padding: 20 }}>読み込み中…</div>;
+    if (failed) return <div style={{ ...box, color: "#dc2626", fontSize: 13 }}>スキルの進捗を読み込めませんでした。時間をおいて開き直してください。</div>;
 
     const avg = scoped.length ? (scoped.reduce((s, p) => s + p.total, 0) / scoped.length) : 0;
     return (
         <div>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: "#fff", marginBottom: 4 }}>スキルの進捗（全員）</h2>
-            <div style={{ fontSize: 12, color: "rgba(255,255,255,.5)", marginBottom: 12, lineHeight: 1.7 }}>
+            <h2 style={{ fontSize: 18, fontWeight: 800, color: "#172B50", marginBottom: 4 }}>スキルの進捗（全員）</h2>
+            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 12, lineHeight: 1.7 }}>
                 在籍中の {people.length}人・{nodes.length}スキルが対象です。解除の記録は、本人がスキルワールドを開いたときに保存されます。最新にそろえたいときは、先に「スキル認定」の「全メンバーを再評価」を実行してください。
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 12 }}>
-                <div style={box}><div style={{ fontSize: 11, color: "rgba(255,255,255,.5)" }}>1人あたりの平均</div><div style={{ fontSize: 22, fontWeight: 800, color: "#fff" }}>{avg.toFixed(1)}<span style={{ fontSize: 12, color: "rgba(255,255,255,.5)" }}> / {nodes.length}</span></div></div>
-                <div style={box}><div style={{ fontSize: 11, color: "rgba(255,255,255,.5)" }}>まだ0個の人</div><div style={{ fontSize: 22, fontWeight: 800, color: "#f87171" }}>{scoped.filter((p) => p.total === 0).length}<span style={{ fontSize: 12, color: "rgba(255,255,255,.5)" }}> 人</span></div></div>
-                <div style={box}><div style={{ fontSize: 11, color: "rgba(255,255,255,.5)" }}>30日間解除なし</div><div style={{ fontSize: 22, fontWeight: 800, color: "#fbbf24" }}>{scoped.filter(isStalled).length}<span style={{ fontSize: 12, color: "rgba(255,255,255,.5)" }}> 人</span></div></div>
-                <div style={box}><div style={{ fontSize: 11, color: "rgba(255,255,255,.5)" }}>全部解除した人</div><div style={{ fontSize: 22, fontWeight: 800, color: "#34d399" }}>{nodes.length ? scoped.filter((p) => p.total === nodes.length).length : 0}<span style={{ fontSize: 12, color: "rgba(255,255,255,.5)" }}> 人</span></div></div>
+                <div style={box}><div style={{ fontSize: 11, color: "#64748b" }}>1人あたりの平均</div><div style={{ fontSize: 22, fontWeight: 800, color: "#172B50" }}>{avg.toFixed(1)}<span style={{ fontSize: 12, color: "#64748b" }}> / {nodes.length}</span></div></div>
+                <div style={box}><div style={{ fontSize: 11, color: "#64748b" }}>まだ0個の人</div><div style={{ fontSize: 22, fontWeight: 800, color: "#dc2626" }}>{scoped.filter((p) => p.total === 0).length}<span style={{ fontSize: 12, color: "#64748b" }}> 人</span></div></div>
+                <div style={box}><div style={{ fontSize: 11, color: "#64748b" }}>30日間解除なし</div><div style={{ fontSize: 22, fontWeight: 800, color: "#b45309" }}>{scoped.filter(isStalled).length}<span style={{ fontSize: 12, color: "#64748b" }}> 人</span></div></div>
+                <div style={box}><div style={{ fontSize: 11, color: "#64748b" }}>全部解除した人</div><div style={{ fontSize: 22, fontWeight: 800, color: "#059669" }}>{nodes.length ? scoped.filter((p) => p.total === nodes.length).length : 0}<span style={{ fontSize: 12, color: "#64748b" }}> 人</span></div></div>
             </div>
 
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
@@ -134,12 +134,12 @@ export default function SkillProgressTab() {
                             <option value="last">最近解除した順</option>
                             <option value="name">名前順</option>
                         </select>
-                        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="名前・事業部で検索" style={{ marginLeft: "auto", minWidth: 160, padding: "7px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,.15)", background: "rgba(255,255,255,.05)", color: "#fff", fontSize: 13 }} />
+                        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="名前・事業部で検索" style={{ marginLeft: "auto", minWidth: 160, padding: "7px 12px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#EEF3FB", color: "#172B50", fontSize: 13 }} />
                     </div>
                     <div style={{ ...box, padding: 0, maxHeight: "62vh", overflow: "auto", overscrollBehavior: "contain" }}>
-                        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, color: "rgba(255,255,255,.85)" }}>
+                        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, color: "#172B50" }}>
                             <thead>
-                                <tr style={{ position: "sticky", top: 0, background: "#1b1f3a", textAlign: "left", fontSize: 11, color: "rgba(255,255,255,.5)", zIndex: 1 }}>
+                                <tr style={{ position: "sticky", top: 0, background: "#fff", textAlign: "left", fontSize: 11, color: "#64748b", zIndex: 1 }}>
                                     <th style={{ ...th, paddingLeft: 12 }}>名前（{list.length}人）</th>
                                     <th style={th}>合計</th>
                                     {cats.map((c) => <th key={c.key} style={th}><span style={{ color: c.color }}>●</span> {c.label}</th>)}
@@ -147,18 +147,18 @@ export default function SkillProgressTab() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {list.length === 0 && <tr><td colSpan={cats.length + 3} style={{ padding: 20, textAlign: "center", color: "rgba(255,255,255,.4)" }}>該当する人はいません</td></tr>}
+                                {list.length === 0 && <tr><td colSpan={cats.length + 3} style={{ padding: 20, textAlign: "center", color: "#64748b" }}>該当する人はいません</td></tr>}
                                 {list.map((p) => (
                                     <Fragment key={p.id}>
-                                        <tr onClick={() => setOpenUser(openUser === p.id ? null : p.id)} style={{ borderTop: "1px solid rgba(255,255,255,.06)", cursor: "pointer", background: openUser === p.id ? "rgba(129,140,248,.08)" : undefined }}>
-                                            <td style={{ padding: "9px 12px" }}><div style={{ fontWeight: 700 }}>{p.name}</div><div style={{ fontSize: 10.5, color: "rgba(255,255,255,.4)" }}>{p.dept}</div></td>
-                                            <td style={{ padding: "9px 8px", minWidth: 90 }}><div style={{ fontWeight: 800, color: "#fff", marginBottom: 4 }}>{p.total}<span style={{ fontWeight: 400, color: "rgba(255,255,255,.4)" }}> / {nodes.length}</span></div>{bar(p.total, nodes.length, "#818cf8")}</td>
-                                            {cats.map((c) => <td key={c.key} style={{ padding: "9px 8px", whiteSpace: "nowrap", color: (p.byCat[c.key] || 0) === 0 ? "rgba(255,255,255,.3)" : undefined }}>{p.byCat[c.key] || 0}<span style={{ color: "rgba(255,255,255,.35)" }}> / {catTotal[c.key]}</span></td>)}
-                                            <td style={{ padding: "9px 8px", whiteSpace: "nowrap", color: isStalled(p) ? "#fbbf24" : undefined }}>{day(p.last)}</td>
+                                        <tr onClick={() => setOpenUser(openUser === p.id ? null : p.id)} style={{ borderTop: "1px solid #D6E0F0", cursor: "pointer", background: openUser === p.id ? "rgba(20,84,184,.08)" : undefined }}>
+                                            <td style={{ padding: "9px 12px" }}><div style={{ fontWeight: 700 }}>{p.name}</div><div style={{ fontSize: 10.5, color: "#64748b" }}>{p.dept}</div></td>
+                                            <td style={{ padding: "9px 8px", minWidth: 90 }}><div style={{ fontWeight: 800, color: "#172B50", marginBottom: 4 }}>{p.total}<span style={{ fontWeight: 400, color: "#64748b" }}> / {nodes.length}</span></div>{bar(p.total, nodes.length, "#818cf8")}</td>
+                                            {cats.map((c) => <td key={c.key} style={{ padding: "9px 8px", whiteSpace: "nowrap", color: (p.byCat[c.key] || 0) === 0 ? "#64748b" : undefined }}>{p.byCat[c.key] || 0}<span style={{ color: "#64748b" }}> / {catTotal[c.key]}</span></td>)}
+                                            <td style={{ padding: "9px 8px", whiteSpace: "nowrap", color: isStalled(p) ? "#b45309" : undefined }}>{day(p.last)}</td>
                                         </tr>
                                         {openUser === p.id && (
                                             <tr>
-                                                <td colSpan={cats.length + 3} style={{ padding: "4px 12px 14px", background: "rgba(129,140,248,.05)" }}>
+                                                <td colSpan={cats.length + 3} style={{ padding: "4px 12px 14px", background: "rgba(20,84,184,.05)" }}>
                                                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 10 }}>
                                                         {cats.map((c) => (
                                                             <div key={c.key}>
@@ -166,9 +166,9 @@ export default function SkillProgressTab() {
                                                                 {nodes.filter((n) => n.category === c.key).map((n) => {
                                                                     const at = p.got[n.id];
                                                                     return (
-                                                                        <div key={n.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, padding: "3px 0", color: at !== undefined ? "#fff" : "rgba(255,255,255,.35)" }}>
+                                                                        <div key={n.id} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, padding: "3px 0", color: at !== undefined ? "#172B50" : "#64748b" }}>
                                                                             <span>{at !== undefined ? "解除 " : "未解除 "}{n.name}</span>
-                                                                            {at !== undefined && <span style={{ fontSize: 10.5, color: "rgba(255,255,255,.45)", whiteSpace: "nowrap" }}>{day(at || null)}</span>}
+                                                                            {at !== undefined && <span style={{ fontSize: 10.5, color: "#64748b", whiteSpace: "nowrap" }}>{day(at || null)}</span>}
                                                                         </div>
                                                                     );
                                                                 })}
@@ -183,16 +183,16 @@ export default function SkillProgressTab() {
                             </tbody>
                         </table>
                     </div>
-                    <div style={{ fontSize: 11, color: "rgba(255,255,255,.4)" }}>行を押すと、その人のスキルを1つずつ確認できます。</div>
+                    <div style={{ fontSize: 11, color: "#64748b" }}>行を押すと、その人のスキルを1つずつ確認できます。</div>
                 </>
             )}
 
             {view === "skills" && (
                 <>
                     <div style={{ ...box, padding: 0, maxHeight: "62vh", overflow: "auto", overscrollBehavior: "contain" }}>
-                        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, color: "rgba(255,255,255,.85)" }}>
+                        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, color: "#172B50" }}>
                             <thead>
-                                <tr style={{ position: "sticky", top: 0, background: "#1b1f3a", textAlign: "left", fontSize: 11, color: "rgba(255,255,255,.5)", zIndex: 1 }}>
+                                <tr style={{ position: "sticky", top: 0, background: "#fff", textAlign: "left", fontSize: 11, color: "#64748b", zIndex: 1 }}>
                                     <th style={{ ...th, paddingLeft: 12 }}>スキル</th><th style={th}>部門</th><th style={th}>解除した人（{scoped.length}人中）</th>
                                 </tr>
                             </thead>
@@ -203,21 +203,21 @@ export default function SkillProgressTab() {
                                     const open = openNode === n.id;
                                     return (
                                         <Fragment key={n.id}>
-                                            <tr onClick={() => setOpenNode(open ? null : n.id)} style={{ borderTop: "1px solid rgba(255,255,255,.06)", cursor: "pointer", background: open ? "rgba(129,140,248,.08)" : undefined }}>
+                                            <tr onClick={() => setOpenNode(open ? null : n.id)} style={{ borderTop: "1px solid #D6E0F0", cursor: "pointer", background: open ? "rgba(20,84,184,.08)" : undefined }}>
                                                 <td style={{ padding: "9px 12px", fontWeight: 700 }}>{n.name}</td>
                                                 <td style={{ padding: "9px 8px", whiteSpace: "nowrap", color: c?.color }}>{c?.label || n.category}</td>
                                                 <td style={{ padding: "9px 8px", minWidth: 160 }}>
-                                                    <div style={{ marginBottom: 4 }}><b style={{ color: "#fff" }}>{have.length}</b><span style={{ color: "rgba(255,255,255,.4)" }}> 人（{scoped.length ? Math.round((have.length / scoped.length) * 100) : 0}%）</span></div>
+                                                    <div style={{ marginBottom: 4 }}><b style={{ color: "#172B50" }}>{have.length}</b><span style={{ color: "#64748b" }}> 人（{scoped.length ? Math.round((have.length / scoped.length) * 100) : 0}%）</span></div>
                                                     {bar(have.length, scoped.length, c?.color || "#818cf8")}
                                                 </td>
                                             </tr>
                                             {open && (
                                                 <tr>
-                                                    <td colSpan={3} style={{ padding: "8px 12px 14px", background: "rgba(129,140,248,.05)", fontSize: 12, lineHeight: 1.9 }}>
-                                                        <div style={{ color: "#34d399", fontWeight: 800 }}>解除した人（{have.length}）</div>
-                                                        <div style={{ color: "rgba(255,255,255,.8)", marginBottom: 8 }}>{have.length ? have.map((p) => p.name).join("、") : "まだいません"}</div>
-                                                        <div style={{ color: "#f87171", fontWeight: 800 }}>まだの人（{scoped.length - have.length}）</div>
-                                                        <div style={{ color: "rgba(255,255,255,.6)" }}>{scoped.length - have.length ? scoped.filter((p) => p.got[n.id] === undefined).map((p) => p.name).join("、") : "全員が解除しています"}</div>
+                                                    <td colSpan={3} style={{ padding: "8px 12px 14px", background: "rgba(20,84,184,.05)", fontSize: 12, lineHeight: 1.9 }}>
+                                                        <div style={{ color: "#059669", fontWeight: 800 }}>解除した人（{have.length}）</div>
+                                                        <div style={{ color: "#172B50", marginBottom: 8 }}>{have.length ? have.map((p) => p.name).join("、") : "まだいません"}</div>
+                                                        <div style={{ color: "#dc2626", fontWeight: 800 }}>まだの人（{scoped.length - have.length}）</div>
+                                                        <div style={{ color: "#475569" }}>{scoped.length - have.length ? scoped.filter((p) => p.got[n.id] === undefined).map((p) => p.name).join("、") : "全員が解除しています"}</div>
                                                     </td>
                                                 </tr>
                                             )}
@@ -227,7 +227,7 @@ export default function SkillProgressTab() {
                             </tbody>
                         </table>
                     </div>
-                    <div style={{ fontSize: 11, color: "rgba(255,255,255,.4)" }}>行を押すと、解除した人・まだの人の名前が出ます。</div>
+                    <div style={{ fontSize: 11, color: "#64748b" }}>行を押すと、解除した人・まだの人の名前が出ます。</div>
                 </>
             )}
         </div>

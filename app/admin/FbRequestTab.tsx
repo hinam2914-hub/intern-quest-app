@@ -77,35 +77,35 @@ export default function FbRequestTab() {
     const list = reqs.filter(r => (filter === "all" ? true : r.status === filter) && (!mineOnly || r.assignee_id === meId || (r.target === "any" && !r.assignee_id)) && (!q.trim() || (r.name || "").includes(q.trim()) || (r.assigneeName || "").includes(q.trim()) || (r.responderName || "").includes(q.trim())));
     const day = (iso: string) => new Date(iso).toLocaleDateString("ja-JP", { year: "numeric", month: "numeric", day: "numeric" });
     const pendingN = reqs.filter(r => r.status === "pending").length;
-    const box: React.CSSProperties = { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 14, marginBottom: 12 };
-    const btn = (active: boolean): React.CSSProperties => ({ padding: "6px 14px", borderRadius: 8, border: active ? "1.5px solid #a78bfa" : "1px solid rgba(255,255,255,0.1)", background: active ? "rgba(139,92,246,0.25)" : "rgba(255,255,255,0.05)", color: active ? "#c4b5fd" : "#9ca3af", fontWeight: 800, fontSize: 12, cursor: "pointer" });
+    const box: React.CSSProperties = { background: "#EEF3FB", border: "1px solid #D6E0F0", borderRadius: 14, padding: 14, marginBottom: 12 };
+    const btn = (active: boolean): React.CSSProperties => ({ padding: "6px 14px", borderRadius: 8, border: active ? "1.5px solid #2f6ad1" : "1px solid #D6E0F0", background: active ? "rgba(20,84,184,0.25)" : "#EEF3FB", color: active ? "#1454B8" : "#64748b", fontWeight: 800, fontSize: 12, cursor: "pointer" });
 
     return (
         <div>
-            <div style={{ fontSize: 18, fontWeight: 900, color: "#fff", marginBottom: 4 }}>💌 FBリクエスト</div>
-            <div style={{ fontSize: 12, color: "#8b8fa8", marginBottom: 14 }}>本人が「FBがほしい」と送ってきたものの履歴です。FBを書くのは指名されたメンターで、メンターには通知が届き「届いたFBリクエスト」から GOOD / THINK / NEXT QUEST を返します。ここでは状況と返したFBを確認できます</div>
+            <div style={{ fontSize: 18, fontWeight: 900, color: "#172B50", marginBottom: 4 }}>💌 FBリクエスト</div>
+            <div style={{ fontSize: 12, color: "#64748b", marginBottom: 14 }}>本人が「FBがほしい」と送ってきたものの履歴です。FBを書くのは指名されたメンターで、メンターには通知が届き「届いたFBリクエスト」から GOOD / THINK / NEXT QUEST を返します。ここでは状況と返したFBを確認できます</div>
             <div style={{ display: "flex", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
                 <button style={btn(filter === "pending")} onClick={() => setFilter("pending")}>未対応 {pendingN}</button>
                 <button style={btn(filter === "done")} onClick={() => setFilter("done")}>対応済み {reqs.length - pendingN}</button>
                 <button style={btn(filter === "all")} onClick={() => setFilter("all")}>すべて</button>
                 <button style={btn(mineOnly)} onClick={() => setMineOnly(!mineOnly)}>自分宛て</button>
-                <input value={q} onChange={e => setQ(e.target.value)} placeholder="名前で探す" aria-label="名前で探す" style={{ flex: "1 1 140px", minWidth: 0, padding: "6px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.12)", background: "rgba(0,0,0,0.3)", color: "#fff", fontSize: 12.5 }} />
+                <input value={q} onChange={e => setQ(e.target.value)} placeholder="名前で探す" aria-label="名前で探す" style={{ flex: "1 1 140px", minWidth: 0, padding: "6px 10px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#F4F7FC", color: "#172B50", fontSize: 12.5 }} />
                 <button style={btn(showAssign)} onClick={() => setShowAssign(!showAssign)}>👥 担当設定</button>
             </div>
             {showAssign && (
                 <div style={{ ...box, marginBottom: 16 }}>
-                    <div style={{ fontSize: 13, fontWeight: 900, color: "#fff", marginBottom: 6 }}>担当メンター／チームリーダーの設定</div>
-                    <div style={{ fontSize: 11.5, color: "#8b8fa8", marginBottom: 10 }}>本人が「担当メンター」「チームリーダー」を選んでFBを頼んだとき、ここで設定した人に届く。未設定なら「おまかせ」扱い</div>
-                    <input value={assignQ} onChange={e => setAssignQ(e.target.value)} placeholder="名前で絞り込み" style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.12)", background: "rgba(0,0,0,0.3)", color: "#fff", fontSize: 13, boxSizing: "border-box", marginBottom: 10 }} />
+                    <div style={{ fontSize: 13, fontWeight: 900, color: "#172B50", marginBottom: 6 }}>担当メンター／チームリーダーの設定</div>
+                    <div style={{ fontSize: 11.5, color: "#64748b", marginBottom: 10 }}>本人が「担当メンター」「チームリーダー」を選んでFBを頼んだとき、ここで設定した人に届く。未設定なら「おまかせ」扱い</div>
+                    <input value={assignQ} onChange={e => setAssignQ(e.target.value)} placeholder="名前で絞り込み" style={{ width: "100%", padding: "8px 10px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#F4F7FC", color: "#172B50", fontSize: 13, boxSizing: "border-box", marginBottom: 10 }} />
                     <div style={{ maxHeight: 360, overflowY: "auto" }}>
                         {people.filter(p => !assignQ || (p.name || "").includes(assignQ)).map(p => (
-                            <div key={p.id} style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", gap: 8, alignItems: "center", padding: "6px 0", borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                                <div style={{ fontSize: 13, color: "#e5e7eb", fontWeight: 700 }}>{p.name || "名前未設定"}</div>
-                                <select value={p.mentor_id || ""} onChange={e => setAssign(p.id, "mentor_id", e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "#141428", color: "#fff", border: "1px solid rgba(255,255,255,0.12)", fontSize: 12 }}>
+                            <div key={p.id} style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr 1fr", gap: 8, alignItems: "center", padding: "6px 0", borderBottom: "1px solid #D6E0F0" }}>
+                                <div style={{ fontSize: 13, color: "#172B50", fontWeight: 700 }}>{p.name || "名前未設定"}</div>
+                                <select value={p.mentor_id || ""} onChange={e => setAssign(p.id, "mentor_id", e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "#141428", color: "#fff", border: "1px solid #D6E0F0", fontSize: 12 }}>
                                     <option value="">メンター未設定</option>
                                     {people.filter(m => m.id !== p.id).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                                 </select>
-                                <select value={p.leader_id || ""} onChange={e => setAssign(p.id, "leader_id", e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "#141428", color: "#fff", border: "1px solid rgba(255,255,255,0.12)", fontSize: 12 }}>
+                                <select value={p.leader_id || ""} onChange={e => setAssign(p.id, "leader_id", e.target.value)} style={{ padding: "6px 8px", borderRadius: 8, background: "#141428", color: "#fff", border: "1px solid #D6E0F0", fontSize: 12 }}>
                                     <option value="">リーダー未設定</option>
                                     {people.filter(m => m.id !== p.id).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                                 </select>
@@ -114,36 +114,36 @@ export default function FbRequestTab() {
                     </div>
                 </div>
             )}
-            {list.length === 0 && <div style={{ color: "#6b7280", fontSize: 13, padding: 20, textAlign: "center" }}>リクエストはありません</div>}
+            {list.length === 0 && <div style={{ color: "#64748b", fontSize: 13, padding: 20, textAlign: "center" }}>リクエストはありません</div>}
             {list.map(r => (
                 <div key={r.id} style={box}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                         <div>
-                            <span style={{ fontSize: 15, fontWeight: 900, color: "#fff" }}>{r.name}</span>
-                            <span style={{ fontSize: 11, color: "#8b8fa8", marginLeft: 8 }}>{TARGET_LABEL[r.target] || r.target}{r.assigneeName ? `：${r.assigneeName}` : ""}</span>
-                            {r.thinking_session_id && <span style={{ fontSize: 10, marginLeft: 8, padding: "2px 6px", borderRadius: 6, background: "rgba(139,92,246,0.2)", color: "#c4b5fd" }}>AIで深掘り済み</span>}
+                            <span style={{ fontSize: 15, fontWeight: 900, color: "#172B50" }}>{r.name}</span>
+                            <span style={{ fontSize: 11, color: "#64748b", marginLeft: 8 }}>{TARGET_LABEL[r.target] || r.target}{r.assigneeName ? `：${r.assigneeName}` : ""}</span>
+                            {r.thinking_session_id && <span style={{ fontSize: 10, marginLeft: 8, padding: "2px 6px", borderRadius: 6, background: "rgba(20,84,184,0.2)", color: "#1454B8" }}>AIで深掘り済み</span>}
                         </div>
-                        <div style={{ fontSize: 11, color: r.status === "pending" ? "#f87171" : "#34d399", fontWeight: 800 }}>{r.status === "pending" ? "未対応" : r.quest_claimed_at ? "クエスト受領済み" : r.issue_quest ? "クエスト未受領" : "対応済"}　<span style={{ color: "#6b7280", fontWeight: 500 }}>{ago(r.created_at)}</span></div>
+                        <div style={{ fontSize: 11, color: r.status === "pending" ? "#dc2626" : "#059669", fontWeight: 800 }}>{r.status === "pending" ? "未対応" : r.quest_claimed_at ? "クエスト受領済み" : r.issue_quest ? "クエスト未受領" : "対応済"}　<span style={{ color: "#64748b", fontWeight: 500 }}>{ago(r.created_at)}</span></div>
                     </div>
-                    <div style={{ fontSize: 11.5, color: "#8b8fa8", marginTop: 4 }}>依頼日 {day(r.created_at)}{r.status !== "pending" && r.responded_at ? `　／　返信 ${day(r.responded_at)}${r.responderName ? "（" + r.responderName + "さん）" : ""}` : ""}</div>
-                    {r.focus && <div style={{ fontSize: 13, color: "#e5e7eb", marginTop: 8, padding: 10, borderRadius: 10, background: "rgba(139,92,246,0.1)" }}>「{r.focus}」</div>}
+                    <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 4 }}>依頼日 {day(r.created_at)}{r.status !== "pending" && r.responded_at ? `　／　返信 ${day(r.responded_at)}${r.responderName ? "（" + r.responderName + "さん）" : ""}` : ""}</div>
+                    {r.focus && <div style={{ fontSize: 13, color: "#172B50", marginTop: 8, padding: 10, borderRadius: 10, background: "rgba(20,84,184,0.1)" }}>「{r.focus}」</div>}
                     {r.status !== "pending" && (
-                        <div style={{ marginTop: 10, padding: 12, borderRadius: 10, background: "rgba(0,0,0,0.25)", border: "1px solid rgba(52,211,153,0.25)", display: "grid", gap: 8 }}>
-                            {r.fb_good && <div style={{ fontSize: 13, color: "#e5e7eb", lineHeight: 1.7, whiteSpace: "pre-wrap" }}><b style={{ color: "#34d399" }}>GOOD　</b>{r.fb_good}</div>}
-                            {r.fb_think && <div style={{ fontSize: 13, color: "#e5e7eb", lineHeight: 1.7, whiteSpace: "pre-wrap" }}><b style={{ color: "#fbbf24" }}>THINK　</b>{r.fb_think}</div>}
-                            {r.fb_next && <div style={{ fontSize: 13, color: "#e5e7eb", lineHeight: 1.7, whiteSpace: "pre-wrap" }}><b style={{ color: "#a78bfa" }}>NEXT QUEST　</b>{r.fb_next}</div>}
-                            {!r.fb_good && !r.fb_think && !r.fb_next && <div style={{ fontSize: 12.5, color: "#8b8fa8" }}>FBの本文は記録されていません</div>}
+                        <div style={{ marginTop: 10, padding: 12, borderRadius: 10, background: "#F4F7FC", border: "1px solid rgba(52,211,153,0.25)", display: "grid", gap: 8 }}>
+                            {r.fb_good && <div style={{ fontSize: 13, color: "#172B50", lineHeight: 1.7, whiteSpace: "pre-wrap" }}><b style={{ color: "#059669" }}>GOOD　</b>{r.fb_good}</div>}
+                            {r.fb_think && <div style={{ fontSize: 13, color: "#172B50", lineHeight: 1.7, whiteSpace: "pre-wrap" }}><b style={{ color: "#b45309" }}>THINK　</b>{r.fb_think}</div>}
+                            {r.fb_next && <div style={{ fontSize: 13, color: "#172B50", lineHeight: 1.7, whiteSpace: "pre-wrap" }}><b style={{ color: "#1454B8" }}>NEXT QUEST　</b>{r.fb_next}</div>}
+                            {!r.fb_good && !r.fb_think && !r.fb_next && <div style={{ fontSize: 12.5, color: "#64748b" }}>FBの本文は記録されていません</div>}
                         </div>
                     )}
                     <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                         {r.content && <button style={btn(showReport === r.id)} onClick={() => setShowReport(showReport === r.id ? null : r.id)}>日報を見る</button>}
                         {r.turns && <button style={btn(showAi === r.id)} onClick={() => setShowAi(showAi === r.id ? null : r.id)}>🤖 AIとの振り返りを見る</button>}
                         {r.status === "pending" && <button disabled={busy === r.id} style={{ ...btn(true), opacity: busy === r.id ? 0.6 : 1 }} onClick={() => remind(r)}>{busy === r.id ? "送信中..." : r.assignee_id ? "担当者に通知を送る" : "FBメンターに通知を送る"}</button>}
-                        {r.status === "pending" && r.assignee_id === meId && <a href={"/fb/inbox?r=" + r.id} style={{ ...btn(true), background: "linear-gradient(90deg,#8b5cf6,#a78bfa)", color: "#fff", border: "none", textDecoration: "none" }}>自分でFBを書く</a>}
+                        {r.status === "pending" && r.assignee_id === meId && <a href={"/fb/inbox?r=" + r.id} style={{ ...btn(true), background: "linear-gradient(180deg,#2f6ad1,#1454B8)", color: "#fff", border: "none", textDecoration: "none" }}>自分でFBを書く</a>}
                     </div>
-                    {note[r.id] && <div role="status" style={{ fontSize: 12, color: "#c4b5fd", marginTop: 8, fontWeight: 700 }}>{note[r.id]}</div>}
-                    {showReport === r.id && <pre style={{ whiteSpace: "pre-wrap", fontSize: 12.5, color: "#d1d5db", marginTop: 10, padding: 10, borderRadius: 10, background: "rgba(0,0,0,0.3)", fontFamily: "inherit" }}>{r.content}</pre>}
-                    {showAi === r.id && <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: "rgba(0,0,0,0.3)" }}>{(r.turns || []).map((t: any, i: number) => <div key={i} style={{ fontSize: 12.5, color: t.role === "ai" ? "#c4b5fd" : "#e5e7eb", marginBottom: 6 }}><b>{t.role === "ai" ? "AI" : "本人"}：</b>{t.text}</div>)}</div>}
+                    {note[r.id] && <div role="status" style={{ fontSize: 12, color: "#1454B8", marginTop: 8, fontWeight: 700 }}>{note[r.id]}</div>}
+                    {showReport === r.id && <pre style={{ whiteSpace: "pre-wrap", fontSize: 12.5, color: "#475569", marginTop: 10, padding: 10, borderRadius: 10, background: "#F4F7FC", fontFamily: "inherit" }}>{r.content}</pre>}
+                    {showAi === r.id && <div style={{ marginTop: 10, padding: 10, borderRadius: 10, background: "#F4F7FC" }}>{(r.turns || []).map((t: any, i: number) => <div key={i} style={{ fontSize: 12.5, color: t.role === "ai" ? "#1454B8" : "#172B50", marginBottom: 6 }}><b>{t.role === "ai" ? "AI" : "本人"}：</b>{t.text}</div>)}</div>}
                 </div>
             ))}
         </div>

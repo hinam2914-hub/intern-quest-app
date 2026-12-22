@@ -73,7 +73,7 @@ export default function DailyReportEvalTab() {
     };
 
     if (loading) {
-        return <div style={{ padding: 40, textAlign: "center", color: "#6b7280" }}>読み込み中...</div>;
+        return <div style={{ padding: 40, textAlign: "center", color: "#64748b" }}>読み込み中...</div>;
     }
 
     const unevaluated = submissions.filter(s => s.eval_points === 0);
@@ -83,30 +83,30 @@ export default function DailyReportEvalTab() {
     return (
         <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 8 }}>
-                <div style={{ fontSize: 13, color: "#9ca3af", fontWeight: 700 }}>
+                <div style={{ fontSize: 13, color: "#64748b", fontWeight: 700 }}>
                     📝 日報評価（内容が良ければ +10pt）
                 </div>
                 <div style={{ display: "flex", gap: 6 }}>
-                    <button onClick={() => setShowEvaluated(false)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", fontSize: 12, fontWeight: 700, cursor: "pointer", background: !showEvaluated ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "rgba(255,255,255,0.05)", color: !showEvaluated ? "#fff" : "#9ca3af" }}>未評価 ({unevaluated.length})</button>
-                    <button onClick={() => setShowEvaluated(true)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", fontSize: 12, fontWeight: 700, cursor: "pointer", background: showEvaluated ? "linear-gradient(135deg, #6366f1, #8b5cf6)" : "rgba(255,255,255,0.05)", color: showEvaluated ? "#fff" : "#9ca3af" }}>評価済み ({evaluated.length})</button>
+                    <button onClick={() => setShowEvaluated(false)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", fontSize: 12, fontWeight: 700, cursor: "pointer", background: !showEvaluated ? "linear-gradient(180deg,#2f6ad1,#1454B8)" : "#EEF3FB", color: !showEvaluated ? "#fff" : "#64748b" }}>未評価 ({unevaluated.length})</button>
+                    <button onClick={() => setShowEvaluated(true)} style={{ padding: "6px 12px", borderRadius: 8, border: "none", fontSize: 12, fontWeight: 700, cursor: "pointer", background: showEvaluated ? "linear-gradient(180deg,#2f6ad1,#1454B8)" : "#EEF3FB", color: showEvaluated ? "#fff" : "#64748b" }}>評価済み ({evaluated.length})</button>
                 </div>
             </div>
 
             {list.length === 0 ? (
-                <div style={{ padding: 40, textAlign: "center", color: "#6b7280", fontSize: 13 }}>
+                <div style={{ padding: 40, textAlign: "center", color: "#64748b", fontSize: 13 }}>
                     {showEvaluated ? "まだ評価した日報はありません" : "未評価の日報はありません"}
                 </div>
             ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                     {list.map(sub => (
-                        <div key={sub.id} style={{ padding: 16, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12 }}>
+                        <div key={sub.id} style={{ padding: 16, background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 12 }}>
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                                <div style={{ fontSize: 14, fontWeight: 700, color: "#f9fafb" }}>{sub.name}</div>
-                                <div style={{ fontSize: 11, color: "#6b7280" }}>{new Date(sub.created_at).toLocaleString("ja-JP")}</div>
+                                <div style={{ fontSize: 14, fontWeight: 700, color: "#172B50" }}>{sub.name}</div>
+                                <div style={{ fontSize: 11, color: "#64748b" }}>{new Date(sub.created_at).toLocaleString("ja-JP")}</div>
                             </div>
-                            <div style={{ fontSize: 13, color: "#d1d5db", lineHeight: 1.6, whiteSpace: "pre-wrap", marginBottom: 12 }}>{sub.content}</div>
+                            <div style={{ fontSize: 13, color: "#475569", lineHeight: 1.6, whiteSpace: "pre-wrap", marginBottom: 12 }}>{sub.content}</div>
                             {sub.eval_points > 0 ? (
-                                <div style={{ fontSize: 12, color: "#34d399", fontWeight: 700 }}>✓ +{sub.eval_points}pt 評価済み</div>
+                                <div style={{ fontSize: 12, color: "#059669", fontWeight: 700 }}>✓ +{sub.eval_points}pt 評価済み</div>
                             ) : (
                                 <button onClick={() => giveBonus(sub)} disabled={saving === sub.id} style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: "linear-gradient(135deg, #f59e0b, #f97316)", color: "#fff", fontWeight: 700, cursor: saving === sub.id ? "not-allowed" : "pointer", fontSize: 13 }}>
                                     {saving === sub.id ? "付与中..." : "⭐ +10pt 評価する"}

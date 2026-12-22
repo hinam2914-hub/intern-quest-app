@@ -125,7 +125,7 @@ export default function SkillCheckTab({ onChanged }: { onChanged?: () => void })
       </div>
       <div style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "center", flexWrap: "wrap" }}>
         {(["pending", "done"] as const).map((f) => (
-          <button key={f} onClick={() => setFilter(f)} style={{ padding: "6px 14px", borderRadius: 20, border: "1px solid #cbd5e1", background: filter === f ? "#1e293b" : "#fff", color: filter === f ? "#fff" : "#334155", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
+          <button key={f} onClick={() => setFilter(f)} style={{ padding: "6px 14px", borderRadius: 20, border: "1px solid #cbd5e1", background: filter === f ? "#fff" : "#fff", color: filter === f ? "#172B50" : "#334155", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>
             {f === "pending" ? `審査待ち (${pendingCount})` : "対応済み"}
           </button>
         ))}

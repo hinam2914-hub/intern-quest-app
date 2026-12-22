@@ -110,33 +110,33 @@ export default function BadgeManagementTab() {
 
     const holderCount = (badgeId: string) => userBadges.filter((ub) => ub.badge_id === badgeId).length;
 
-    if (loading) return <div style={{ color: "#9ca3af", padding: 20 }}>Loading...</div>;
+    if (loading) return <div style={{ color: "#64748b", padding: 20 }}>Loading...</div>;
 
-    const inputStyle = { width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", background: "rgba(0,0,0,0.3)", color: "#f9fafb", fontSize: 14, outline: "none", boxSizing: "border-box" as const };
-    const labelStyle = { fontSize: 11, color: "#9ca3af", marginBottom: 4, display: "block" };
-    const cardStyle = { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 12, padding: 20, marginBottom: 20 };
+    const inputStyle = { width: "100%", padding: "10px 12px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#F4F7FC", color: "#172B50", fontSize: 14, outline: "none", boxSizing: "border-box" as const };
+    const labelStyle = { fontSize: 11, color: "#64748b", marginBottom: 4, display: "block" };
+    const cardStyle = { background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 12, padding: 20, marginBottom: 20 };
 
     return (
-        <div style={{ color: "#f9fafb" }}>
-            {msg && <div style={{ padding: "10px 14px", borderRadius: 8, background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.3)", marginBottom: 16, fontSize: 13 }}>{msg}</div>}
+        <div style={{ color: "#172B50" }}>
+            {msg && <div style={{ padding: "10px 14px", borderRadius: 8, background: "rgba(20,84,184,0.15)", border: "1px solid rgba(20,84,184,0.3)", marginBottom: 16, fontSize: 13 }}>{msg}</div>}
 
             <div style={cardStyle}>
                 <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 6 }}>📂 カテゴリ管理</div>
-                <div style={{ fontSize: 11, color: "#9ca3af", marginBottom: 14 }}>↑↓で並び順を変更。表示順は自動で管理されます。</div>
+                <div style={{ fontSize: 11, color: "#64748b", marginBottom: 14 }}>↑↓で並び順を変更。表示順は自動で管理されます。</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 14 }}>
                     {categories.map((cat, i) => (
-                        <div key={cat.id} style={{ display: "flex", alignItems: "center", gap: 10, background: "rgba(255,255,255,0.02)", borderRadius: 8, padding: "8px 12px" }}>
+                        <div key={cat.id} style={{ display: "flex", alignItems: "center", gap: 10, background: "#F4F7FC", borderRadius: 8, padding: "8px 12px" }}>
                             <span style={{ fontSize: 13, fontWeight: 700, flex: 1 }}>{cat.name}</span>
-                            <span style={{ fontSize: 11, color: "#6b7280" }}>{badges.filter((b) => b.category === cat.name).length}個</span>
-                            <button onClick={() => moveCategory(cat, -1)} disabled={i === 0} style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: i === 0 ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.08)", color: i === 0 ? "#4b5563" : "#9ca3af", cursor: i === 0 ? "default" : "pointer", fontSize: 13 }}>↑</button>
-                            <button onClick={() => moveCategory(cat, 1)} disabled={i === categories.length - 1} style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: i === categories.length - 1 ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.08)", color: i === categories.length - 1 ? "#4b5563" : "#9ca3af", cursor: i === categories.length - 1 ? "default" : "pointer", fontSize: 13 }}>↓</button>
-                            <button onClick={() => handleDeleteCategory(cat)} style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: "rgba(239,68,68,0.15)", color: "#f87171", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>削除</button>
+                            <span style={{ fontSize: 11, color: "#64748b" }}>{badges.filter((b) => b.category === cat.name).length}個</span>
+                            <button onClick={() => moveCategory(cat, -1)} disabled={i === 0} style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: i === 0 ? "#F4F7FC" : "#E3EBF8", color: i === 0 ? "#4b5563" : "#64748b", cursor: i === 0 ? "default" : "pointer", fontSize: 13 }}>↑</button>
+                            <button onClick={() => moveCategory(cat, 1)} disabled={i === categories.length - 1} style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: i === categories.length - 1 ? "#F4F7FC" : "#E3EBF8", color: i === categories.length - 1 ? "#4b5563" : "#64748b", cursor: i === categories.length - 1 ? "default" : "pointer", fontSize: 13 }}>↓</button>
+                            <button onClick={() => handleDeleteCategory(cat)} style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: "rgba(239,68,68,0.15)", color: "#dc2626", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>削除</button>
                         </div>
                     ))}
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
                     <input style={{ ...inputStyle, flex: 1 }} value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="新しいカテゴリ名" />
-                    <button onClick={handleAddCategory} style={{ padding: "10px 18px", borderRadius: 8, border: "none", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 13, whiteSpace: "nowrap" }}>＋ 追加</button>
+                    <button onClick={handleAddCategory} style={{ padding: "10px 18px", borderRadius: 8, border: "none", background: "linear-gradient(180deg,#2f6ad1,#1454B8)", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 13, whiteSpace: "nowrap" }}>＋ 追加</button>
                 </div>
             </div>
 
@@ -156,7 +156,7 @@ export default function BadgeManagementTab() {
                         </select>
                     </div>
                 </div>
-                <button onClick={handleCreate} style={{ padding: "10px 20px", borderRadius: 8, border: "none", background: "linear-gradient(135deg, #6366f1, #8b5cf6)", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>＋ バッジを作成</button>
+                <button onClick={handleCreate} style={{ padding: "10px 20px", borderRadius: 8, border: "none", background: "linear-gradient(180deg,#2f6ad1,#1454B8)", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 13 }}>＋ バッジを作成</button>
             </div>
 
             <div style={cardStyle}>
@@ -181,24 +181,24 @@ export default function BadgeManagementTab() {
             <div style={{ fontSize: 15, fontWeight: 800, marginBottom: 12 }}>📋 バッジ一覧（{badges.length}個）</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {badges.map((b) => (
-                    <div key={b.id} style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 10, padding: "12px 16px" }}>
+                    <div key={b.id} style={{ background: "#F4F7FC", border: "1px solid #D6E0F0", borderRadius: 10, padding: "12px 16px" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                             <div style={{ fontSize: 26 }}>{b.icon || "🏅"}</div>
                             <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: 14, fontWeight: 700 }}>{b.name} <span style={{ fontSize: 10, color: "#818cf8", marginLeft: 6 }}>{b.category}</span></div>
-                                <div style={{ fontSize: 11, color: "#9ca3af" }}>{b.description}</div>
+                                <div style={{ fontSize: 14, fontWeight: 700 }}>{b.name} <span style={{ fontSize: 10, color: "#1454B8", marginLeft: 6 }}>{b.category}</span></div>
+                                <div style={{ fontSize: 11, color: "#64748b" }}>{b.description}</div>
                             </div>
-                            <div style={{ fontSize: 11, color: "#34d399", fontWeight: 700, whiteSpace: "nowrap" }}>{holderCount(b.id)}人が保有</div>
-                            <button onClick={() => handleDelete(b.id, b.name)} style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: "rgba(239,68,68,0.15)", color: "#f87171", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>削除</button>
+                            <div style={{ fontSize: 11, color: "#059669", fontWeight: 700, whiteSpace: "nowrap" }}>{holderCount(b.id)}人が保有</div>
+                            <button onClick={() => handleDelete(b.id, b.name)} style={{ padding: "4px 10px", borderRadius: 6, border: "none", background: "rgba(239,68,68,0.15)", color: "#dc2626", fontSize: 11, fontWeight: 700, cursor: "pointer" }}>削除</button>
                         </div>
                         {holderCount(b.id) > 0 && (
-                            <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid rgba(255,255,255,0.06)", display: "flex", flexWrap: "wrap", gap: 6 }}>
+                            <div style={{ marginTop: 8, paddingTop: 8, borderTop: "1px solid #D6E0F0", display: "flex", flexWrap: "wrap", gap: 6 }}>
                                 {userBadges.filter((ub) => ub.badge_id === b.id).map((ub) => {
                                     const pname = profiles.find((p) => p.id === ub.user_id)?.name;
                                     if (!pname) return null;
                                     return (
-                                        <span key={ub.id} style={{ fontSize: 11, padding: "3px 8px", borderRadius: 6, background: "rgba(99,102,241,0.15)", color: "#c7d2fe", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                                            {pname}<span onClick={() => handleRevoke(ub.user_id, b.id)} style={{ cursor: "pointer", color: "#f87171", fontWeight: 700 }}>×</span>
+                                        <span key={ub.id} style={{ fontSize: 11, padding: "3px 8px", borderRadius: 6, background: "rgba(20,84,184,0.15)", color: "#1454B8", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                                            {pname}<span onClick={() => handleRevoke(ub.user_id, b.id)} style={{ cursor: "pointer", color: "#dc2626", fontWeight: 700 }}>×</span>
                                         </span>
                                     );
                                 })}

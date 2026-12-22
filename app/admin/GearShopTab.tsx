@@ -79,33 +79,33 @@ export default function GearShopTab() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ fontSize: 20, fontWeight: 800, color: "#fff", margin: 0 }}>⚔️ 装備ショップ管理</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 800, color: "#172B50", margin: 0 }}>⚔️ 装備ショップ管理</h2>
       <div style={{ display: "flex", gap: 8 }}>
         {[{ k: "pending", l: `承認待ち${pending.length > 0 ? ` (${pending.length})` : ""}` }, { k: "items", l: "アイテム管理" }, { k: "history", l: "履歴" }].map(t => (
-        <button key={t.k} onClick={() => setTab(t.k as any)} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === t.k ? "linear-gradient(135deg, #f59e0b, #d97706)" : "rgba(255,255,255,0.06)", color: tab === t.k ? "#fff" : "#9ca3af" }}>{t.l}</button>
+        <button key={t.k} onClick={() => setTab(t.k as any)} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === t.k ? "linear-gradient(135deg, #f59e0b, #d97706)" : "#EEF3FB", color: tab === t.k ? "#fff" : "#64748b" }}>{t.l}</button>
         ))}
       </div>
-      {msg && <div style={{ fontSize: 13, fontWeight: 700, color: "#f87171" }}>{msg}</div>}
+      {msg && <div style={{ fontSize: 13, fontWeight: 700, color: "#dc2626" }}>{msg}</div>}
 
-      {loading ? <p style={{ color: "#9ca3af", fontSize: 13 }}>読み込み中...</p> : tab === "items" ? (
+      {loading ? <p style={{ color: "#64748b", fontSize: 13 }}>読み込み中...</p> : tab === "items" ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ fontSize: 11.5, color: "#8b8fa8", padding: "10px 14px", borderRadius: 10, background: "rgba(245,158,11,0.06)", border: "1px solid rgba(245,158,11,0.2)" }}>
+          <div style={{ fontSize: 11.5, color: "#64748b", padding: "10px 14px", borderRadius: 10, background: "rgba(245,158,11,0.06)", border: "1px solid rgba(245,158,11,0.2)" }}>
             「価格」をタップで変更できます。非公開にすると編集画面に価格が表示されず購入できません（画像素材が届いた装備から公開する運用がおすすめ）。購入済みユーザーの装備は非公開にしても外れません。
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             {[["all", "すべて"], ...Object.entries(JOB_LABEL)].map(([k, l]) => (
-              <button key={k} onClick={() => setJobFilter(k)} style={{ padding: "5px 12px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: jobFilter === k ? "rgba(245,158,11,0.35)" : "rgba(255,255,255,0.06)", color: jobFilter === k ? "#fde68a" : "#9ca3af" }}>{l}</button>
+              <button key={k} onClick={() => setJobFilter(k)} style={{ padding: "5px 12px", borderRadius: 999, border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, background: jobFilter === k ? "rgba(245,158,11,0.35)" : "#EEF3FB", color: jobFilter === k ? "#92400e" : "#64748b" }}>{l}</button>
             ))}
           </div>
           {shownItems.map(it => (
-            <div key={it.id} style={{ padding: "12px 16px", borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", opacity: it.is_active ? 1 : 0.5 }}>
+            <div key={it.id} style={{ padding: "12px 16px", borderRadius: 12, background: "#F4F7FC", border: "1px solid #D6E0F0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", opacity: it.is_active ? 1 : 0.5 }}>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{it.name}</div>
-                <div style={{ fontSize: 11, color: "#8b8fa8" }}>{JOB_LABEL[it.job] || it.job} ／ {SLOT_LABEL[it.slot] || it.slot} ／ {it.gear_key}</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#172B50" }}>{it.name}</div>
+                <div style={{ fontSize: 11, color: "#64748b" }}>{JOB_LABEL[it.job] || it.job} ／ {SLOT_LABEL[it.slot] || it.slot} ／ {it.gear_key}</div>
               </div>
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <button onClick={() => editPrice(it)} style={{ padding: "6px 14px", borderRadius: 8, border: "1px solid rgba(251,191,36,0.4)", cursor: "pointer", fontSize: 12.5, fontWeight: 800, background: "rgba(251,191,36,0.12)", color: "#fbbf24" }}>{it.price.toLocaleString()}pt ✏️</button>
-                <button onClick={() => toggleActive(it)} style={{ padding: "6px 14px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11.5, fontWeight: 800, background: it.is_active ? "rgba(248,113,113,0.15)" : "rgba(52,211,153,0.15)", color: it.is_active ? "#f87171" : "#34d399" }}>{it.is_active ? "非公開" : "公開"}</button>
+                <button onClick={() => editPrice(it)} style={{ padding: "6px 14px", borderRadius: 8, border: "1px solid rgba(251,191,36,0.4)", cursor: "pointer", fontSize: 12.5, fontWeight: 800, background: "rgba(251,191,36,0.12)", color: "#b45309" }}>{it.price.toLocaleString()}pt ✏️</button>
+                <button onClick={() => toggleActive(it)} style={{ padding: "6px 14px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11.5, fontWeight: 800, background: it.is_active ? "rgba(248,113,113,0.15)" : "rgba(52,211,153,0.15)", color: it.is_active ? "#dc2626" : "#059669" }}>{it.is_active ? "非公開" : "公開"}</button>
               </div>
             </div>
           ))}
@@ -113,20 +113,20 @@ export default function GearShopTab() {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {(tab === "pending" ? pending : history).length === 0 ? (
-            <p style={{ color: "#6b7280", fontSize: 13 }}>{tab === "pending" ? "承認待ちの申請はありません" : "履歴はありません"}</p>
+            <p style={{ color: "#64748b", fontSize: 13 }}>{tab === "pending" ? "承認待ちの申請はありません" : "履歴はありません"}</p>
           ) : (tab === "pending" ? pending : history).map(p => (
-            <div key={p.id} style={{ padding: "12px 16px", borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div key={p.id} style={{ padding: "12px 16px", borderRadius: 12, background: "#F4F7FC", border: "1px solid #D6E0F0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{p.userName} <span style={{ color: "#fbbf24" }}>／ {p.itemName}</span> <span style={{ color: "#fde68a" }}>{(p.price || 0).toLocaleString()}pt</span></div>
-                <div style={{ fontSize: 11, color: "#6b7280" }}>{p.jobName}　{new Date(p.created_at).toLocaleString("ja-JP")}</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#172B50" }}>{p.userName} <span style={{ color: "#b45309" }}>／ {p.itemName}</span> <span style={{ color: "#92400e" }}>{(p.price || 0).toLocaleString()}pt</span></div>
+                <div style={{ fontSize: 11, color: "#64748b" }}>{p.jobName}　{new Date(p.created_at).toLocaleString("ja-JP")}</div>
               </div>
               {tab === "pending" ? (
                 <div style={{ display: "flex", gap: 8 }}>
                   <button onClick={() => approve(p)} disabled={busy === p.id} style={{ padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === p.id ? 0.5 : 1 }}>✅ 承認（pt減算）</button>
-                  <button onClick={() => reject(p)} disabled={busy === p.id} style={{ padding: "9px 16px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "rgba(255,255,255,0.05)", color: "#f87171", opacity: busy === p.id ? 0.5 : 1 }}>却下</button>
+                  <button onClick={() => reject(p)} disabled={busy === p.id} style={{ padding: "9px 16px", borderRadius: 10, border: "1px solid #D6E0F0", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "#EEF3FB", color: "#dc2626", opacity: busy === p.id ? 0.5 : 1 }}>却下</button>
                 </div>
               ) : (
-                <span style={{ fontSize: 12, fontWeight: 800, color: p.status === "approved" ? "#34d399" : "#f87171" }}>{p.status === "approved" ? "承認済み" : "却下"}</span>
+                <span style={{ fontSize: 12, fontWeight: 800, color: p.status === "approved" ? "#059669" : "#dc2626" }}>{p.status === "approved" ? "承認済み" : "却下"}</span>
               )}
             </div>
           ))}

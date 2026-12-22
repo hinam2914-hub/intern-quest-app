@@ -25,16 +25,16 @@ type Completion = { content_id: string; user_id: string; status: string | null }
 type Target = { content_id: string; user_id: string };
 
 const CLR = {
-    bg: "rgba(255,255,255,0.03)",
-    line: "rgba(148,163,184,0.16)",
-    indigo: "#6366f1",
-    indigoLt: "#a5b4fc",
-    green: "#34d399",
-    amber: "#fbbf24",
-    red: "#f87171",
-    text: "#e5e7eb",
-    sub: "#9ca3af",
-    dim: "#6b7280",
+    bg: "#F4F7FC",
+    line: "#D6E0F0",
+    indigo: "#1454B8",
+    indigoLt: "#1454B8",
+    green: "#059669",
+    amber: "#b45309",
+    red: "#dc2626",
+    text: "#172B50",
+    sub: "#64748b",
+    dim: "#64748b",
 };
 
 function daysUntil(deadline?: string | null): number | null {
@@ -181,8 +181,8 @@ export default function RequiredCheckTab() {
                 style={{
                     display: "flex", alignItems: "center", justifyContent: "space-between",
                     flexWrap: "wrap", gap: 12, padding: 16, borderRadius: 14,
-                    background: "linear-gradient(135deg, rgba(99,102,241,0.14), rgba(139,92,246,0.10))",
-                    border: "1px solid rgba(99,102,241,0.3)", marginBottom: 16,
+                    background: "linear-gradient(135deg, rgba(20,84,184,0.14), rgba(20,84,184,0.10))",
+                    border: "1px solid rgba(20,84,184,0.3)", marginBottom: 16,
                 }}
             >
                 <div>
@@ -198,8 +198,8 @@ export default function RequiredCheckTab() {
                     onClick={() => setOnlyOverdue((v) => !v)}
                     style={{
                         padding: "9px 16px", borderRadius: 10, cursor: "pointer", fontSize: 12.5, fontWeight: 700,
-                        color: onlyOverdue ? "#fff" : CLR.sub,
-                        background: onlyOverdue ? CLR.red : "rgba(255,255,255,0.05)",
+                        color: onlyOverdue ? "#172B50" : CLR.sub,
+                        background: onlyOverdue ? CLR.red : "#EEF3FB",
                         border: `1px solid ${onlyOverdue ? CLR.red : CLR.line}`,
                     }}
                 >
@@ -236,7 +236,7 @@ export default function RequiredCheckTab() {
                                     {r.c.category && (
                                         <span style={{
                                             fontSize: 10, fontWeight: 800, color: CLR.indigoLt,
-                                            background: "rgba(99,102,241,0.15)", border: "1px solid rgba(99,102,241,0.3)",
+                                            background: "rgba(20,84,184,0.15)", border: "1px solid rgba(20,84,184,0.3)",
                                             borderRadius: 5, padding: "2px 7px",
                                         }}>{r.c.category}</span>
                                     )}
@@ -252,7 +252,7 @@ export default function RequiredCheckTab() {
                                     <span style={{
                                         fontSize: 11, fontWeight: 800, padding: "3px 9px", borderRadius: 6,
                                         color: all ? CLR.sub : CLR.green,
-                                        background: all ? "rgba(255,255,255,0.05)" : "rgba(52,211,153,0.12)",
+                                        background: all ? "#EEF3FB" : "rgba(52,211,153,0.12)",
                                         border: `1px solid ${all ? CLR.line : "rgba(52,211,153,0.35)"}`,
                                     }}>
                                         {all ? `👥 対象：全員（${r.people.length}名）` : `🎯 対象：${r.people.length}名を指定`}
@@ -262,7 +262,7 @@ export default function RequiredCheckTab() {
                                         style={{
                                             padding: "5px 12px", borderRadius: 8, cursor: "pointer",
                                             fontSize: 11.5, fontWeight: 700, color: CLR.indigoLt,
-                                            background: "rgba(99,102,241,0.12)", border: "1px solid rgba(99,102,241,0.35)",
+                                            background: "rgba(20,84,184,0.12)", border: "1px solid rgba(20,84,184,0.35)",
                                         }}
                                     >
                                         ✏️ 対象を指定
@@ -285,7 +285,7 @@ export default function RequiredCheckTab() {
                                     <span style={{ color: overdue ? CLR.red : CLR.sub }}>❌ 未提出 {r.notYet.length}</span>
                                 </div>
 
-                                <div style={{ height: 7, borderRadius: 99, background: "rgba(255,255,255,0.07)", overflow: "hidden" }}>
+                                <div style={{ height: 7, borderRadius: 99, background: "#EEF3FB", overflow: "hidden" }}>
                                     <div style={{
                                         width: `${rate}%`, height: "100%", borderRadius: 99,
                                         background: rate === 100 ? CLR.green : CLR.indigo, transition: "width .6s",
@@ -295,13 +295,13 @@ export default function RequiredCheckTab() {
                             </div>
 
                             {open && (
-                                <div style={{ padding: 16, borderTop: `1px solid ${CLR.line}`, background: "rgba(0,0,0,0.2)" }}>
+                                <div style={{ padding: 16, borderTop: `1px solid ${CLR.line}`, background: "#F4F7FC" }}>
                                     <button
                                         onClick={() => downloadCsv(r.c, r.notYet, r.pending)}
                                         style={{
                                             padding: "8px 14px", borderRadius: 9, cursor: "pointer", fontSize: 12, fontWeight: 700,
-                                            color: CLR.indigoLt, background: "rgba(99,102,241,0.12)",
-                                            border: "1px solid rgba(99,102,241,0.35)", marginBottom: 14,
+                                            color: CLR.indigoLt, background: "rgba(20,84,184,0.12)",
+                                            border: "1px solid rgba(20,84,184,0.35)", marginBottom: 14,
                                         }}
                                     >
                                         📥 未完了者をCSV出力
@@ -321,7 +321,7 @@ export default function RequiredCheckTab() {
                 <div
                     onClick={() => setEditing(null)}
                     style={{
-                        position: "fixed", inset: 0, background: "rgba(0,0,0,0.72)", zIndex: 1000,
+                        position: "fixed", inset: 0, background: "rgba(16,47,112,.45)", zIndex: 1000,
                         display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
                     }}
                 >
@@ -329,7 +329,7 @@ export default function RequiredCheckTab() {
                         onClick={(e) => e.stopPropagation()}
                         style={{
                             width: "100%", maxWidth: 560, maxHeight: "86vh", display: "flex", flexDirection: "column",
-                            background: "#141726", borderRadius: 16, border: "1px solid rgba(99,102,241,0.35)",
+                            background: "#141726", borderRadius: 16, border: "1px solid rgba(20,84,184,0.35)",
                             boxShadow: "0 24px 60px rgba(0,0,0,0.6)",
                         }}
                     >
@@ -348,7 +348,7 @@ export default function RequiredCheckTab() {
                                 placeholder="名前で検索"
                                 style={{
                                     width: "100%", padding: "9px 12px", borderRadius: 9, fontSize: 13,
-                                    color: CLR.text, background: "rgba(255,255,255,0.05)",
+                                    color: CLR.text, background: "#EEF3FB",
                                     border: `1px solid ${CLR.line}`, outline: "none", boxSizing: "border-box",
                                 }}
                             />
@@ -382,14 +382,14 @@ export default function RequiredCheckTab() {
                                         style={{
                                             display: "flex", alignItems: "center", gap: 10, padding: "9px 12px",
                                             borderRadius: 9, cursor: "pointer", marginBottom: 4,
-                                            background: on ? "rgba(99,102,241,0.16)" : "transparent",
-                                            border: `1px solid ${on ? "rgba(99,102,241,0.4)" : "transparent"}`,
+                                            background: on ? "rgba(20,84,184,0.16)" : "transparent",
+                                            border: `1px solid ${on ? "rgba(20,84,184,0.4)" : "transparent"}`,
                                         }}
                                     >
                                         <span style={{
                                             width: 18, height: 18, borderRadius: 5, flexShrink: 0,
                                             display: "flex", alignItems: "center", justifyContent: "center",
-                                            fontSize: 11, color: on ? "#fff" : "transparent",
+                                            fontSize: 11, color: on ? "#172B50" : "transparent",
                                             background: on ? CLR.indigo : "transparent",
                                             border: `1px solid ${on ? CLR.indigo : CLR.line}`,
                                         }}>✓</span>
@@ -421,8 +421,8 @@ export default function RequiredCheckTab() {
                                 disabled={saving}
                                 style={{
                                     flex: 2, padding: "11px 0", borderRadius: 10, cursor: saving ? "default" : "pointer",
-                                    fontSize: 13, fontWeight: 800, color: "#fff",
-                                    background: saving ? "rgba(99,102,241,0.4)" : CLR.indigo,
+                                    fontSize: 13, fontWeight: 800, color: "#172B50",
+                                    background: saving ? "rgba(20,84,184,0.4)" : CLR.indigo,
                                     border: "none",
                                 }}
                             >
@@ -455,7 +455,7 @@ function NameList({
                     {people.map((p) => (
                         <span key={p.id} style={{
                             fontSize: 11.5, padding: "4px 9px", borderRadius: 7,
-                            background: "rgba(255,255,255,0.05)", border: `1px solid ${CLR.line}`,
+                            background: "#EEF3FB", border: `1px solid ${CLR.line}`,
                         }}>
                             {p.name}
                             {p.department_id && deptMap[p.department_id] && (
@@ -478,6 +478,6 @@ const smallBtn: React.CSSProperties = {
     fontSize: 11.5,
     fontWeight: 700,
     color: CLR.sub,
-    background: "rgba(255,255,255,0.05)",
+    background: "#EEF3FB",
     border: `1px solid ${CLR.line}`,
 };

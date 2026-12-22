@@ -70,64 +70,64 @@ export default function CourseManageTab() {
 
   const pending = stamps.filter(s => s.status === "pending");
   const history = stamps.filter(s => s.status !== "pending");
-  const inp: React.CSSProperties = { width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)", background: "rgba(255,255,255,0.05)", color: "#f9fafb", fontSize: 13, outline: "none", boxSizing: "border-box" };
+  const inp: React.CSSProperties = { width: "100%", padding: "9px 12px", borderRadius: 8, border: "1px solid #D6E0F0", background: "#EEF3FB", color: "#172B50", fontSize: 13, outline: "none", boxSizing: "border-box" };
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <h2 style={{ fontSize: 20, fontWeight: 800, color: "#fff", margin: 0 }}>🎓 講座スタンプ管理</h2>
+      <h2 style={{ fontSize: 20, fontWeight: 800, color: "#172B50", margin: 0 }}>🎓 講座スタンプ管理</h2>
       <div style={{ display: "flex", gap: 8 }}>
         {[{ k: "pending", l: `承認待ち${pending.length > 0 ? ` (${pending.length})` : ""}` }, { k: "courses", l: "講座マスタ" }, { k: "history", l: "履歴" }].map(t => (
-          <button key={t.k} onClick={() => setTab(t.k as any)} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === t.k ? "linear-gradient(135deg, #8b5cf6, #6366f1)" : "rgba(255,255,255,0.06)", color: tab === t.k ? "#fff" : "#9ca3af" }}>{t.l}</button>
+          <button key={t.k} onClick={() => setTab(t.k as any)} style={{ padding: "9px 18px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: tab === t.k ? "linear-gradient(180deg,#2f6ad1,#1454B8)" : "#EEF3FB", color: tab === t.k ? "#fff" : "#64748b" }}>{t.l}</button>
         ))}
       </div>
-      {msg && <div style={{ fontSize: 13, fontWeight: 700, color: "#34d399" }}>{msg}</div>}
+      {msg && <div style={{ fontSize: 13, fontWeight: 700, color: "#059669" }}>{msg}</div>}
 
-      {loading ? <p style={{ color: "#9ca3af", fontSize: 13 }}>読み込み中...</p> : tab === "courses" ? (
+      {loading ? <p style={{ color: "#64748b", fontSize: 13 }}>読み込み中...</p> : tab === "courses" ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div style={{ padding: 20, borderRadius: 14, background: "rgba(139,92,246,0.06)", border: "1px solid rgba(139,92,246,0.25)" }}>
-            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2, color: "#a78bfa", marginBottom: 14 }}>NEW COURSE</div>
+          <div style={{ padding: 20, borderRadius: 14, background: "rgba(20,84,184,0.06)", border: "1px solid rgba(20,84,184,0.25)" }}>
+            <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: 2, color: "#1454B8", marginBottom: 14 }}>NEW COURSE</div>
             <div style={{ display: "grid", gridTemplateColumns: "80px 1fr", gap: 10, marginBottom: 10 }}>
               <input value={nIcon} onChange={e => setNIcon(e.target.value)} placeholder="🎓" style={{ ...inp, textAlign: "center", fontSize: 20 }} />
               <input value={nName} onChange={e => setNName(e.target.value)} placeholder="講座名（例：AI授業 / 営業講座）" style={inp} />
             </div>
             <input value={nDesc} onChange={e => setNDesc(e.target.value)} placeholder="説明" style={{ ...inp, marginBottom: 10 }} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 12 }}>
-              <div><div style={{ fontSize: 11, color: "#9ca3af", marginBottom: 4 }}>レベル数</div><input type="number" min={1} max={10} value={nLevel} onChange={e => setNLevel(parseInt(e.target.value) || 1)} style={inp} /></div>
-              <div><div style={{ fontSize: 11, color: "#9ca3af", marginBottom: 4 }}>受講pt</div><input type="number" value={nAttend} onChange={e => setNAttend(parseInt(e.target.value) || 0)} style={inp} /></div>
-              <div><div style={{ fontSize: 11, color: "#9ca3af", marginBottom: 4 }}>講師pt</div><input type="number" value={nTeach} onChange={e => setNTeach(parseInt(e.target.value) || 0)} style={inp} /></div>
+              <div><div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>レベル数</div><input type="number" min={1} max={10} value={nLevel} onChange={e => setNLevel(parseInt(e.target.value) || 1)} style={inp} /></div>
+              <div><div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>受講pt</div><input type="number" value={nAttend} onChange={e => setNAttend(parseInt(e.target.value) || 0)} style={inp} /></div>
+              <div><div style={{ fontSize: 11, color: "#64748b", marginBottom: 4 }}>講師pt</div><input type="number" value={nTeach} onChange={e => setNTeach(parseInt(e.target.value) || 0)} style={inp} /></div>
             </div>
-            <button onClick={addCourse} style={{ padding: "10px 24px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, color: "#fff", background: "linear-gradient(135deg, #6366f1, #8b5cf6)" }}>講座を追加</button>
+            <button onClick={addCourse} style={{ padding: "10px 24px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, color: "#fff", background: "linear-gradient(180deg,#2f6ad1,#1454B8)" }}>講座を追加</button>
           </div>
           {courses.map(c => (
-            <div key={c.id} style={{ padding: "14px 18px", borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", opacity: c.is_active ? 1 : 0.5 }}>
+            <div key={c.id} style={{ padding: "14px 18px", borderRadius: 12, background: "#F4F7FC", border: "1px solid #D6E0F0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", opacity: c.is_active ? 1 : 0.5 }}>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>{c.icon} {c.name}</div>
-                <div style={{ fontSize: 11, color: "#8b8fa8", marginTop: 3 }}>Lv.1〜{c.max_level} ／ 受講+{c.attend_points}pt ／ 講師+{c.teach_points}pt</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#172B50" }}>{c.icon} {c.name}</div>
+                <div style={{ fontSize: 11, color: "#64748b", marginTop: 3 }}>Lv.1〜{c.max_level} ／ 受講+{c.attend_points}pt ／ 講師+{c.teach_points}pt</div>
               </div>
-              <button onClick={() => toggleActive(c)} style={{ padding: "6px 14px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11.5, fontWeight: 800, background: c.is_active ? "rgba(248,113,113,0.15)" : "rgba(52,211,153,0.15)", color: c.is_active ? "#f87171" : "#34d399" }}>{c.is_active ? "非公開にする" : "公開する"}</button>
+              <button onClick={() => toggleActive(c)} style={{ padding: "6px 14px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 11.5, fontWeight: 800, background: c.is_active ? "rgba(248,113,113,0.15)" : "rgba(52,211,153,0.15)", color: c.is_active ? "#dc2626" : "#059669" }}>{c.is_active ? "非公開にする" : "公開する"}</button>
             </div>
           ))}
         </div>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {(tab === "pending" ? pending : history).length === 0 ? (
-            <p style={{ color: "#6b7280", fontSize: 13 }}>{tab === "pending" ? "承認待ちの申請はありません" : "履歴はありません"}</p>
+            <p style={{ color: "#64748b", fontSize: 13 }}>{tab === "pending" ? "承認待ちの申請はありません" : "履歴はありません"}</p>
           ) : (tab === "pending" ? pending : history).map(s => (
-            <div key={s.id} style={{ padding: "14px 18px", borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div key={s.id} style={{ padding: "14px 18px", borderRadius: 12, background: "#F4F7FC", border: "1px solid #D6E0F0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 800, color: "#fff" }}>
-                  {s.userName} <span style={{ color: "#a78bfa" }}>／ {s.courseName} Lv.{s.level}「{s.stamp_type}」</span> <span style={{ color: "#fbbf24" }}>+{s.points}pt</span>
+                <div style={{ fontSize: 14, fontWeight: 800, color: "#172B50" }}>
+                  {s.userName} <span style={{ color: "#1454B8" }}>／ {s.courseName} Lv.{s.level}「{s.stamp_type}」</span> <span style={{ color: "#b45309" }}>+{s.points}pt</span>
                 </div>
-                {s.note && <div style={{ fontSize: 12, color: "#9ca3af", marginTop: 4 }}>📝 {s.note}</div>}
-                <div style={{ fontSize: 11, color: "#6b7280", marginTop: 4 }}>{new Date(s.created_at).toLocaleString("ja-JP")}</div>
+                {s.note && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>📝 {s.note}</div>}
+                <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>{new Date(s.created_at).toLocaleString("ja-JP")}</div>
               </div>
               {tab === "pending" ? (
                 <div style={{ display: "flex", gap: 8 }}>
                   <button onClick={() => approve(s)} disabled={busy === s.id} style={{ padding: "9px 16px", borderRadius: 10, border: "none", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "linear-gradient(135deg, #10b981, #059669)", color: "#fff", opacity: busy === s.id ? 0.5 : 1 }}>✅ 承認</button>
-                  <button onClick={() => reject(s)} disabled={busy === s.id} style={{ padding: "9px 16px", borderRadius: 10, border: "1px solid rgba(255,255,255,0.15)", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "rgba(255,255,255,0.05)", color: "#f87171", opacity: busy === s.id ? 0.5 : 1 }}>却下</button>
+                  <button onClick={() => reject(s)} disabled={busy === s.id} style={{ padding: "9px 16px", borderRadius: 10, border: "1px solid #D6E0F0", cursor: "pointer", fontSize: 13, fontWeight: 800, background: "#EEF3FB", color: "#dc2626", opacity: busy === s.id ? 0.5 : 1 }}>却下</button>
                 </div>
               ) : (
-                <span style={{ fontSize: 12, fontWeight: 800, color: s.status === "approved" ? "#34d399" : "#f87171" }}>{s.status === "approved" ? "承認済み" : "却下"}</span>
+                <span style={{ fontSize: 12, fontWeight: 800, color: s.status === "approved" ? "#059669" : "#dc2626" }}>{s.status === "approved" ? "承認済み" : "却下"}</span>
               )}
             </div>
           ))}
