@@ -609,11 +609,14 @@ export default function RankingPage() {
                         subLabel: `触れる ${r.touch}・学ぶ ${r.learn}・つなぐ ${r.connect}${r.skill_gain > 0 ? `｜認定 +${r.skill_gain}` : ""}`,
                     })).sort((a, b) => b.points - a.points));
                     const tot: Record<string, number> = {}; rows.forEach((r) => { tot[r.user_id] = r.total; });
+                    // 期間中に1つ以上クリアした人の数（cup_items。SQLがまだなら出さない）。だれが、は出さない
+                    const { data: its, error: itErr } = await supabase.rpc("cup_items", { p_event: "newyear2027" });
+                    const moved = new Set<string>(((its as any[]) || []).filter((r) => Number(r.items) > 0).map((r) => r.user_id));
                     // チームは1人あたりの平均（人数の差で有利・不利が出ないように）。小数1けた
                     setCupTeams(groups.map((g) => {
                         const ids = members.filter((m: any) => g.teamIds.includes(m.team_id)).map((m: any) => m.id as string);
                         const sum = ids.reduce((n, id) => n + (tot[id] || 0), 0);
-                        return { id: g.id, name: g.name, points: ids.length ? Math.round((sum / ids.length) * 10) / 10 : 0, avatar_url: null, color: g.color, subLabel: `合計 ${sum}点 (${ids.length}名)`, isTeam: true };
+                        return { id: g.id, name: g.name, points: ids.length ? Math.round((sum / ids.length) * 10) / 10 : 0, avatar_url: null, color: g.color, subLabel: `合計 ${sum}点 (${ids.length}名)${itErr ? "" : `｜1つ以上クリア ${ids.filter((id) => moved.has(id)).length}/${ids.length}人`}`, isTeam: true };
                     }).sort((a, b) => b.points - a.points));
                 }
                 // 個人別も、管理者が入力した数字（mentsuna_member_counts）を出す
@@ -915,7 +918,7 @@ export default function RankingPage() {
                     {(activeTab === "cup" || activeTab === "cup_team") && (
                         <div className="rk-note" style={{ marginTop: 10 }}>
                             <div className="a">🏆 ニューイヤー杯 アプリ部門（1/1〜1/31）{cupState === "before" ? "　1/1スタート！" : cupState === "after" ? "　結果" : cupState === "none" ? "　準備中" : ""}</div>
-                            <div className="b">{activeTab === "cup_team" ? "チームは、1人あたりの平均スコアで競います。" : "アプリに触れる・学ぶ・つなぐ、の3つのスコアの合計で競います。"}学ぶほど高得点。普段のポイントとは別の数字です。</div>
+                            <div className="b">{activeTab === "cup_team" ? "チームは、1人あたりの平均スコアで競います。全員が1つクリアするのが近道です。" : "アプリに触れる・学ぶ・つなぐ、の3つのスコアの合計で競います。"}学ぶほど高得点。普段のポイントとは別の数字です。</div>
                         </div>
                     )}
                     {activeTab === "mentsuna" && (

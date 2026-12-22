@@ -8,6 +8,7 @@ import TutorialMark from "../components/TutorialMark";
 import { evaluateUser, syncUnlocks, requestCheck, getFocus, focusOp, nextQuestCandidates, questMission, ruleRecommendations, getMentorRecommendations, type EvalResult, type NodeState, type Focus, type Reco } from "../lib/skills";
 import SkillWorld, { type Walk } from "./SkillWorld";
 import { GROWTH_SKILLS, loadGrowth } from "../lib/growthSkills";
+import EventBar, { type BarEvent } from "./EventBar";
 import { EXTRA_DEFS, CA_LEVELS, CA_GATE, CA_CENTER, loadExtras, loadMapExtra, type ExtrasResult, type MapExtra, type LifeKey } from "./extras";
 import { SpotPanel, CaPanel, LifePanel, LifeOverview, AcademyPanel } from "./ExtraPanel";
 import DetailPanel from "./DetailPanel";
@@ -56,6 +57,7 @@ export default function SkillBoardPage() {
   const [spotSel, setSpotSel] = useState<string | null>(null);
   const [caOpen, setCaOpen] = useState(false);
   const [mapEx, setMapEx] = useState<MapExtra | null>(null);
+  const [barEv, setBarEv] = useState<BarEvent>({ state: "none", items: 0 });   // 1月のイベントで進んだ数（サーバー側で数える）
   const [trainN, setTrainN] = useState<{ done: number; total: number } | null>(null);
   const [lifeSel, setLifeSel] = useState<LifeKey | null>(null);
   const [acOpen, setAcOpen] = useState(false);
@@ -105,6 +107,15 @@ export default function SkillBoardPage() {
       const st = await evaluateStages(supabase, user.id); setStageRes(st);
       loadExtras(supabase, user.id).then(setExtras).catch(() => {});
       loadMapExtra(supabase, user.id).then(setMapEx).catch(() => {});
+      // 1月のイベント：期間と、自分が期間中にクリアした数（読むだけ。SQLがまだなら何も出さない）
+      (async () => {
+        const { data: cev } = await supabase.from("cup_events").select("starts_at, ends_at").eq("event_key", "newyear2027").maybeSingle();
+        if (!cev) return;
+        const now = Date.now(); const state = now < new Date((cev as any).starts_at).getTime() ? "before" : now < new Date((cev as any).ends_at).getTime() ? "on" : "after";
+        const { data: it, error } = await supabase.rpc("cup_items", { p_event: "newyear2027" });
+        if (error) return;
+        setBarEv({ state, items: Number(((it as any[]) || []).find((r) => r.user_id === user.id)?.items) || 0 });
+      })().catch(() => {});
       // トレーニング：実践者に認定されたスキルの数（読むだけ。SQLがまだなら数は出さない）
       loadGrowth(supabase, user.id).then((g) => setTrainN(g.ready ? { done: GROWTH_SKILLS.filter((k) => g.by[k.key].rank === 2).length, total: GROWTH_SKILLS.length } : null)).catch(() => {});
       if (st.newCleared.length && !initial) setCelebrate((q) => [...q, ...st.newCleared.map((x) => ({ title: x.name, sub: "STAGE CLEAR", icon: x.icon, key: true }))]);
@@ -223,6 +234,26 @@ export default function SkillBoardPage() {
       <SkillWorld extras={extras ? { st: extras.spots, ca: extras.ca, onSpot: (id) => { closeExtra(); setSpotSel(id); }, onCa: () => { closeExtra(); setCaOpen(true); }, map: mapEx, onLife: (k) => { closeExtra(); setLifeSel(k); }, onLifeAll: () => { closeExtra(); setLifeAll(true); }, onAcademy: () => { closeExtra(); setAcOpen(true); }, onLibrary: () => router.push("/learn"), onTraining: (k?: string) => router.push(k ? `/training?skill=${k}` : "/training"), training: trainN } : undefined} res={res} avatarId={avatarId} layered={layered} selectedId={sel?.id ?? null} onSelect={(n) => { if (n) setJrSel(null); setSel(n); }} focusTo={focusTo} focus={focus} locNodeId={locId} walk={walk} onWalkEnd={onWalkEnd} recos={recos} title={title} camCmd={camCmd} stages={stageRes?.stages} onStageTap={() => setStageOpen(true)} onAreaTap={(k) => setNavArea(k)} onCamMode={(m, a) => { if (m === "area" && a) setNavArea(a); }} journey={jr.loading ? undefined : jr.steps.map((s) => ({ no: s.no, displayNo: s.displayNo ?? s.no, img: s.img, title: s.title, state: jr.stateOf(s.no) }))} journeySel={jrSel} onJourneyTap={(no) => { setSel(null); setStageOpen(false); setJrSel(no); }}
         stagePoints={stageRes?.dept === "IP" ? IP_POINTS.map((q) => { const ss = stageRes.stages.filter((x) => x.point === q.key); return { ...q, done: ss.filter((x) => x.cleared).length, total: ss.length, cur: ss.some((x) => x.id === stageRes.current?.id || x.id === stageRes.currentRef?.id) }; }) : undefined}
         onStagePointTap={(k) => { setSel(null); setJrSel(null); setStageFocus(k); setStageOpen(true); }} />
+
+      {(() => {
+        // 進捗の帯：エリアごとの数（CAへの道は内定者だけが入れるので、全体には入れない）
+        const sp = extras ? EXTRA_DEFS.map((d) => extras.spots[d.id]) : [];
+        const life = mapEx ? Object.values(mapEx.life) : [];
+        const main = stageRes ? stageRes.stages.filter((x) => !x.track) : [];
+        const areas = [
+          { label: "スキルの成長", done: res.nodes.filter((n) => n.status === "unlocked").length, total: res.nodes.length },
+          { label: "仕事の成長", done: main.filter((x) => x.cleared).length, total: main.length },
+          { label: "学びの広場", done: sp.filter((x) => x?.state === "done").length, total: extras ? EXTRA_DEFS.length : 0 },
+          { label: "王立アカデミー", done: mapEx ? mapEx.academy.filter((c) => c.attended > 0).length : 0, total: mapEx ? mapEx.academy.length : 0 },
+          { label: "未知への冒険", done: life.reduce((n, x) => n + x.done, 0), total: life.reduce((n, x) => n + x.items.length, 0) },
+          { label: "思考力・計画力", done: trainN?.done ?? 0, total: trainN?.total ?? 0 },
+        ];
+        // 次にやること：学習コースの続き → チャレンジ → テスト の順で、最初に見つかった1つ
+        const pick = (kind: string) => EXTRA_DEFS.find((d) => d.kind === kind && !d.link && (extras?.spots[d.id]?.state === "doing" || extras?.spots[d.id]?.state === "todo") && extras?.spots[d.id]?.href);
+        const c = pick("course"), ch = pick("challenge"); const t = extras?.spots["x_test"];
+        const next = c ? { text: `「${c.title}」の教材を見る`, href: extras!.spots[c.id].href! } : ch ? { text: `チャレンジ「${ch.title}」を出す`, href: "/challenge" } : t && t.state !== "done" ? { text: "テストを1つ受ける", href: "/tests" } : null;
+        return <EventBar areas={areas} ev={barEv} next={next} isMobile={isMobile} onGo={(h) => router.push(h)} />;
+      })()}
 
       {/* HUD 上 */}
       {isMobile ? (

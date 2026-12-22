@@ -113,10 +113,10 @@ export async function loadExtras(sb: SupabaseClient, uid: string): Promise<Extra
             const id = d.challenge ? chId[d.challenge] : undefined;
             spots[d.id] = !id ? { state: "soon" } : { state: chSt[id] === "approved" ? "done" : chSt[id] === "pending" ? "doing" : "todo", href: "/challenge" };
         } else if (d.link === "test") {
-            // テスト：合格した種類の数を出す（受験と採点は今までどおり試練の間で行う）
+            // テスト：1つ合格でクリア。合格した種類の数も出す（受験と採点は今までどおり試練の間で行う）
             if (tests.error) { spots[d.id] = { state: "soon" }; return; }
             const n = new Set((tests.data ?? []).map((t: any) => t.test_key)).size;
-            spots[d.id] = { state: n > 0 ? "doing" : "todo", done: n, href: "/tests" };
+            spots[d.id] = { state: n > 0 ? "done" : "todo", done: n, href: "/tests" };   // 1つでも合格していればクリア
         } else if (d.link === "es") {
             // 総合ES：はじめて完成させた記録があればクリア（記入と保存は今までどおりESのページで行う）
             if (es.error) { spots[d.id] = { state: "soon" }; return; }
