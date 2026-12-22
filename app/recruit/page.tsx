@@ -151,8 +151,7 @@ export default function RecruitPage() {
     const STATUS: Record<string, string> = { pending: "承認待ち", approved: "承認ずみ", rejected: "見送り" };
     const apply = async (key: string, pt: number, note: string) => { setSheet(null); await requestApproval(key, 1, pt, note); };
     const OTHERS = [
-        { key: "interview" as const, img: "/world/sw2/token_practice.webp", label: "面談を報告", long: "面談を実施した", pt: PT.interview },
-        { key: "saiyo_interview" as const, img: "/world/sw2/token_es.webp", label: "採用面談を報告", long: "採用面談を行った", pt: PT.saiyo_interview },
+        { key: "interview" as const, img: "/world/sw2/token_practice.webp", label: "面談成立を報告", long: "面談が成立した", pt: PT.interview },
         { key: "hire" as const, img: "/world/sw2/fx_flag_blue.webp", label: "入社を報告", long: "入社が決まった", pt: PT.hire },
     ];
     const cur = OTHERS.find((o) => o.key === sheet);
@@ -366,7 +365,7 @@ const CSS = `
 .hr-road .s span{font-size:19px;font-weight:900;color:#2455B8;line-height:1.1}
 .hr-road .s i{font-style:normal;font-size:11px;margin-left:1px}
 .hr-road .s small{font-size:9.5px;font-weight:800;color:#66728e}
-.hr-others{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hr-others{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .hr-o{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;cursor:pointer;text-align:center}
 .hr-o img{width:42px;height:42px;object-fit:contain}
 .hr-o b{font-size:clamp(11.5px,3.2vw,15px);font-weight:900;white-space:nowrap}
