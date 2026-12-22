@@ -1,6 +1,6 @@
 // SKILL WORLD に足す「やることのマス」と「CAへの道」。
 // ・学習コース／チャレンジ：すでにある記録（視聴の承認・チャレンジの承認）を読むだけで、何も書き換えない
-// ・練習（ロープレ・録音FB）：記録の仕組みがまだ無いので「準備中」。達成扱いにはしない
+// ・練習（ロープレ・録音FB）のマスは外した（1月のイベントで扱う予定。下の段の左2つの土台は空き）
 // ・CAへの道：本人が申告 → 管理画面の「スキル・STAGE認定」で承認（STAGE申告と同じ仕組みを使う）
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Pt } from "./world";
@@ -39,8 +39,6 @@ export const EXTRA_DEFS: ExtraDef[] = [
     chal(0, 5, "未来の理想年収を書き出す", "お金の基本"),
     chal(0, 6, "1年後の理想の自分を書く", "先を決める"),
     chal(0, 7, "将来やりたいことを10個書く", "先を決める"),
-    { id: "x_pr_roleplay", kind: "practice", title: "ロープレ", note: "相手を決めてロープレをする", ...PADS[2][0] },
-    { id: "x_pr_recfb", kind: "practice", title: "録音FB", note: "録音を聞いてもらい、FBをもらう", ...PADS[2][1] },
     chal(1, 2, "20年後の理想の自分を書く", "長い目で考える"),
     chal(1, 3, "自分の美学を言語化する", "自分の軸"),
     { id: "x_test", kind: "practice", link: "test", title: "テスト", note: "試練の間でテストを受けて、合格する", ...PADS[2][4] },
