@@ -25,7 +25,9 @@ function Meter({ kind, pct, h }: { kind: "blue" | "gold"; pct: number; h: number
 const FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
 
 export default function EventBar({ areas, ev, next, isMobile, onGo }: { areas: BarArea[]; ev: BarEvent; next: BarNext; isMobile: boolean; onGo: (href: string) => void }) {
-  const [open, setOpen] = useState(false);
+  // PCは最初から開いておく。スマホは地図が隠れるので閉じておく。本人が押したら、その状態を優先
+  const [openBy, setOpen] = useState<boolean | null>(null);
+  const open = openBy ?? !isMobile;
   const done = areas.reduce((n, a) => n + a.done, 0);
   const total = areas.reduce((n, a) => n + a.total, 0);
   if (total === 0) return null;
@@ -37,7 +39,7 @@ export default function EventBar({ areas, ev, next, isMobile, onGo }: { areas: B
   const W = isMobile ? "calc(100% - 20px)" : 380;
   return (
     <div style={{ position: "absolute", top: isMobile ? 56 : 62, left: isMobile ? 10 : 12, width: W, zIndex: 39, fontFamily: FONT, pointerEvents: "none", filter: "drop-shadow(0 4px 8px rgba(16,47,112,.2))" }}>
-      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} style={{ pointerEvents: "auto", display: "block", width: "100%", background: "transparent", padding: 0, cursor: "pointer", textAlign: "left", fontFamily: FONT, position: "relative", zIndex: 2, ...slice3("band", 110, 144, 52) }}>
+      <button onClick={() => setOpen(!open)} aria-expanded={open} style={{ pointerEvents: "auto", display: "block", width: "100%", background: "transparent", padding: 0, cursor: "pointer", textAlign: "left", fontFamily: FONT, position: "relative", zIndex: 2, ...slice3("band", 110, 144, 52) }}>
         <div style={{ margin: "0 -10px", paddingTop: 7 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 7, color: "#172B50", height: 24 }}>
             <span style={{ fontSize: 11, fontWeight: 800, color: "#5b6b8c" }}>全体</span>
