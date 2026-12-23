@@ -21,6 +21,9 @@ const fmtDay = (d: string | null) => d ? `${Number(d.slice(5, 7))}/${Number(d.sl
 type Person = { id: string; name: string };
 const KIND = { join: { yes: "参加", no: "未参加" }, do: { yes: "実施", no: "未実施" } } as const;
 
+/** 月ごとのイメージ画像（ChatGPTの素材。縮小と圧縮だけ）。文字も画像に入っているので、そのまま出す。無い月は今までどおりの帯 */
+const MONTH_IMG: Record<string, string> = { "2027-1": "/hrquest/m_2027_01.webp" };
+
 export default function HrQuestPage() {
     const router = useRouter();
     const now = useMemo(() => new Date(Date.now() + 9 * 3600 * 1000), []);
@@ -159,7 +162,8 @@ export default function HrQuestPage() {
                 {ready && open !== null && <section className="hq-panel">
                     <div className="hq-ph"><h2>{open}月{curState === "now" && <em>今月</em>}{curState === "past" && <em className="g">終了</em>}</h2>
                         {isAdmin && <button className="hq-edit" onClick={() => { setEdit(!edit); setErr(""); }}>{edit ? "編集を終わる" : "編集する（管理者）"}</button>}</div>
-                    {!edit && cur?.theme && <div className="hq-theme">{cur.theme}</div>}
+                    {!edit && MONTH_IMG[`${year}-${open}`] && <div className="hq-hero"><img src={MONTH_IMG[`${year}-${open}`]} alt={`${open}月の人事クエスト ${cur?.theme ?? ""}`} /></div>}
+                    {!edit && !MONTH_IMG[`${year}-${open}`] && cur?.theme && <div className="hq-theme">{cur.theme}</div>}
                     {!edit && curItems.length > 0 && curState !== "future" && <div className="hq-bar"><span>達成状況</span><i><u style={{ width: `${Math.round(curDone / curItems.length * 100)}%` }} /></i><b>{curDone}/{curItems.length}</b></div>}
                     {err && <div className="hq-err">{err}</div>}
 
@@ -296,6 +300,8 @@ const CSS = `
 .hq-list li.pend .st{background:#2455B8;color:#fff}
 .hq-list li.ng{border-color:#d92d20;border-width:3px;background:#fff1f0}
 .hq-list li.ng .st{background:#d92d20;color:#fff;font-size:15px;padding:6px 16px;box-shadow:0 0 0 3px rgba(217,45,32,.22)}
+.hq-hero{position:relative;margin-top:8px;border-radius:14px;overflow:hidden;border:2px solid #D4A63C;box-shadow:0 3px 10px rgba(30,60,130,.16)}
+.hq-hero img{display:block;width:100%;height:auto}
 .hq-theme{margin-top:8px;text-align:center;font-size:17px;font-weight:900;letter-spacing:.08em;color:#6e4a00;background:linear-gradient(180deg,#fff6d8,#f3dc95);border:2px solid #D4A63C;border-radius:12px;padding:6px 10px}
 .hq-bar{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;font-weight:900;color:#44506e}
 .hq-bar i{flex:1;height:12px;border-radius:999px;background:#e3e9f5;overflow:hidden;border:1.5px solid #c9d5ee}
