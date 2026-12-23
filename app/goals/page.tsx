@@ -1,16 +1,34 @@
 "use client";
-// 年間目標（1月の人事クエスト）。仕事面とプライベート面の目標を書き、名前を出さずに掲示して、全員で投票する画面。
-// ・書く・一覧・投票は、サーバー側の関数（hr_goal_save / hr_goal_list / hr_goal_vote）だけを通す。期間・1人1票・自分には入れられない、はサーバー側で確認する。
-// ・ほかの人には「だれの目標か」「何票入ったか」は見えない。結果（名前と票数）は管理者だけが見られる（hr_goal_result）。
-// ・期間は管理者がこの画面で切りかえる。ポイントは付けない。表：hr_quest_all_20261215.sql。
+// 年間目標（1月の人事クエスト）。決まった形（年末になっていたい状態・その理由・数の目標・受けたいテスト・具体的な達成目標・意気込み）で目標を書き、名前を出さずに掲示して、全員で投票する画面。
+// ・書く・一覧・投票は、サーバー側の関数（hr_goal_save2 / hr_goal_list2 / hr_goal_vote）だけを通す。期間・1人1票・自分には入れられない、はサーバー側で確認する。
+// ・ほかの人には「だれの目標か」「何票入ったか」は見えない。結果（名前と票数）は管理者だけが見られる（hr_goal_result2）。
+// ・期間は管理者がこの画面で切りかえる。ポイントは付けない。表：hr_quest_all_20261215.sql ＋ hr_goal_plan_20261223.sql。
 // ・背景・題字・ナビは、ホームや年間大会スケジュールと同じ今ある素材。
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
+import { TESTS } from "../tests/meta";
 
 type Phase = "ready" | "write" | "vote" | "closed";
-type Post = { id: string; work: string; private: string; mine: boolean; voted: boolean };
-type Result = { name: string | null; work: string; private: string; votes: number };
+/** 目標の中身。want＝年末になっていたい状態、why＝その理由、learn／test／life＝学習コンテンツ・テスト合格・ライフチャレンジの数、tests＝受けたいテスト、result＝具体的な達成目標、cheer＝意気込み */
+type Plan = { want: string; why: string; tests: string[]; life: number; learn: number; test: number; result: string; cheer: string };
+type Post = { id: string; plan: Partial<Plan>; mine: boolean; voted: boolean };
+type Result = { name: string | null; plan: Partial<Plan>; votes: number };
+const EMPTY: Plan = { want: "", why: "", tests: [], life: 0, learn: 0, test: 0, result: "", cheer: "" };
+const TEST_NAMES = TESTS.map((t) => t.label);
+/** 「このテストを受けたいと思います」の一文（選んだときだけ） */
+const sentence = (p: Partial<Plan>) => { const t = (p.tests || []).filter(Boolean); return t.length ? `そのために、${t.map((x) => `「${x}」`).join("・")}のテストを受けたいと思います。` : ""; };
+function PlanView({ p }: { p: Partial<Plan> }) {
+    const s = sentence(p);
+    return (<>
+        {p.want && <div><span>年末になっていたい状態</span><p>{p.want}</p></div>}
+        {p.why && <div><span>その理由</span><p>{p.why}</p></div>}
+        {(p.life != null || p.learn != null || p.test != null) && <div><span>数の目標</span><p className="num"><i>学習コンテンツ <b>{p.learn ?? 0}</b>本</i><i>テスト合格 <b>{p.test ?? 0}</b>個</i><i>ライフチャレンジ <b>{p.life ?? 0}</b>個</i></p>{s && <p className="sub">{s}</p>}</div>}
+        {p.result && <div><span>具体的な達成目標</span><p>{p.result}</p></div>}
+        {p.cheer && <div><span>意気込み</span><p>{p.cheer}</p></div>}
+    </>);
+}
+
 const PHASES: { key: Phase; label: string }[] = [{ key: "ready", label: "準備中" }, { key: "write", label: "目標を書く期間" }, { key: "vote", label: "投票の期間" }, { key: "closed", label: "終了" }];
 
 export default function GoalsPage() {
@@ -20,7 +38,8 @@ export default function GoalsPage() {
     const [isAdmin, setIsAdmin] = useState(false);
     const [phase, setPhase] = useState<Phase | null>(null);
     const [ok, setOk] = useState(true);
-    const [work, setWork] = useState(""); const [priv, setPriv] = useState("");
+    const [plan, setPlan] = useState<Plan>(EMPTY);
+    const set = (k: Partial<Plan>) => { setPlan((v) => ({ ...v, ...k })); setMsg(""); };
     const [saved, setSaved] = useState(false);
     const [posts, setPosts] = useState<Post[]>([]);
     const [result, setResult] = useState<Result[] | null>(null);
@@ -29,13 +48,13 @@ export default function GoalsPage() {
     const load = useCallback(async (me: string) => {
         const [s, mine] = await Promise.all([
             supabase.from("hr_goal_settings").select("phase").eq("year", year).maybeSingle(),
-            supabase.from("hr_goal_posts").select("work, private").eq("year", year).eq("user_id", me).maybeSingle(),
+            supabase.from("hr_goal_posts").select("work, private, plan").eq("year", year).eq("user_id", me).maybeSingle(),
         ]);
         if (s.error || mine.error) { setOk(false); setPhase("ready"); return; }
         const ph = ((s.data as any)?.phase ?? "ready") as Phase;
         setPhase(ph);
-        if (mine.data) { setWork((mine.data as any).work); setPriv((mine.data as any).private); setSaved(true); }
-        if (ph === "vote" || ph === "closed") { const l = await supabase.rpc("hr_goal_list", { p_year: year }); setPosts(((l.data ?? []) as Post[])); } else setPosts([]);
+        if (mine.data) { const d = mine.data as any; setPlan({ ...EMPTY, want: d.work || "", result: d.private || "", ...(d.plan || {}) }); setSaved(true); }
+        if (ph === "vote" || ph === "closed") { const l = await supabase.rpc("hr_goal_list2", { p_year: year }); setPosts(((l.data ?? []) as Post[])); } else setPosts([]);
     }, [year]);
 
     useEffect(() => { (async () => {
@@ -46,9 +65,10 @@ export default function GoalsPage() {
         load(user.id);
     })(); }, [router, load]);
 
+    const canSave = !!plan.want.trim() && !!plan.why.trim() && !!plan.result.trim() && !!plan.cheer.trim();
     const save = async () => {
-        if (busy || !work.trim() || !priv.trim()) return; setBusy(true); setErr(""); setMsg("");
-        const { error } = await supabase.rpc("hr_goal_save", { p_year: year, p_work: work.trim(), p_private: priv.trim() });
+        if (busy || !canSave) return; setBusy(true); setErr(""); setMsg("");
+        const { error } = await supabase.rpc("hr_goal_save2", { p_year: year, p_plan: { ...plan, want: plan.want.trim(), why: plan.why.trim(), result: plan.result.trim(), cheer: plan.cheer.trim() } });
         setBusy(false);
         if (error) { setErr("保存できませんでした：" + error.message); return; }
         setSaved(true); setMsg("保存しました。書く期間のあいだは、何度でも書き直せます。");
@@ -70,7 +90,7 @@ export default function GoalsPage() {
         setResult(null); await load(uid);
     };
     const showResult = async () => {
-        setErr(""); const { data, error } = await supabase.rpc("hr_goal_result", { p_year: year });
+        setErr(""); const { data, error } = await supabase.rpc("hr_goal_result2", { p_year: year });
         if (error) { setErr("結果を読めませんでした：" + error.message); return; }
         setResult((data ?? []) as Result[]);
     };
@@ -82,7 +102,7 @@ export default function GoalsPage() {
             <div className="gl-col">
                 <button className="gl-back" onClick={() => router.push("/hr-quest")}>← 年間人事クエスト</button>
                 <header className="gl-title"><img src="/home/title_plate.webp" alt="" /><div><small>INTERN QUEST {year}</small><h1>年間目標</h1></div></header>
-                <p className="gl-lead">仕事面とプライベート面の、今年の目標を書きます。名前を出さずに掲示して、全員で投票します。</p>
+                <p className="gl-lead">年末にどうなっていたいか、その理由、数の目標、達成目標を書きます。名前を出さずに掲示して、全員で投票します。書いた数は、年間活動記録で実績とならべて見られます。</p>
 
                 {phase === null && <div className="gl-panel"><p className="gl-empty">読みこみ中…</p></div>}
                 {err && <div className="gl-err">{err}</div>}
@@ -93,9 +113,26 @@ export default function GoalsPage() {
 
                 {phase === "write" && <section className="gl-panel">
                     <h2>自分の目標を書く</h2>
-                    <label>仕事面の目標<textarea value={work} onChange={(e) => { setWork(e.target.value); setMsg(""); }} maxLength={200} /><small>{work.length} / 200</small></label>
-                    <label>プライベート面の目標<textarea value={priv} onChange={(e) => { setPriv(e.target.value); setMsg(""); }} maxLength={200} /><small>{priv.length} / 200</small></label>
-                    <button className="gl-btn" onClick={save} disabled={busy || !work.trim() || !priv.trim()}>{saved ? "書き直して保存する" : "保存する"}</button>
+                    <label>① 年末に、どんな状態になっていたいか<textarea value={plan.want} onChange={(e) => set({ want: e.target.value })} maxLength={200} placeholder="例：営業で安定して結果を出し、後輩に教えられる状態" /><small>{plan.want.length} / 200</small></label>
+                    <label>② その理由<textarea value={plan.why} onChange={(e) => set({ why: e.target.value })} maxLength={200} placeholder="例：就活で、自分の言葉で成果を話せるようになりたいから" /><small>{plan.why.length} / 200</small></label>
+                    <div className="gl-f"><b>③ 数の目標（今年やる数）</b>
+                        <div className="gl-nums">
+                            {([["learn", "学習コンテンツ", "本", 300], ["test", "テスト合格", "個", 50], ["life", "ライフチャレンジ", "個", 100]] as const).map(([k, l, u, mx]) => (
+                                <div key={k}><span>{l}</span>
+                                    <button type="button" onClick={() => set({ [k]: Math.max(0, plan[k] - 1) } as any)} aria-label="へらす">−</button>
+                                    <input inputMode="numeric" value={plan[k]} onChange={(e) => set({ [k]: Math.min(mx, Number(e.target.value.replace(/\D/g, "")) || 0) } as any)} />
+                                    <button type="button" onClick={() => set({ [k]: Math.min(mx, plan[k] + 1) } as any)} aria-label="ふやす">＋</button><i>{u}</i>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <div className="gl-f"><b>受けたいテスト（えらべる人だけ。いくつでも）</b>
+                        <div className="gl-chips">{TEST_NAMES.map((n) => { const on = plan.tests.includes(n); return <button key={n} type="button" className={on ? "on" : ""} onClick={() => set({ tests: on ? plan.tests.filter((x) => x !== n) : plan.tests.length >= 8 ? plan.tests : [...plan.tests, n] })}>{on ? "✓ " : ""}{n}</button>; })}</div>
+                    </div>
+                    {sentence(plan) && <p className="gl-sent">{sentence(plan)}</p>}
+                    <label>④ 具体的な達成目標<textarea value={plan.result} onChange={(e) => set({ result: e.target.value })} maxLength={200} placeholder="例：3か月連続で月の目標を達成する" /><small>{plan.result.length} / 200</small></label>
+                    <label>⑤ 最後に、意気込み<textarea value={plan.cheer} onChange={(e) => set({ cheer: e.target.value })} maxLength={200} /><small>{plan.cheer.length} / 200</small></label>
+                    <button className="gl-btn" onClick={save} disabled={busy || !canSave}>{saved ? "書き直して保存する" : "保存する"}</button>
                     {msg && <p className="gl-ok">{msg}</p>}
                     <p className="gl-note">名前を出さずに掲示されます。だれの目標かは、ほかの人には見えません（管理者には見えます）。名前や、自分だとわかることは書かないでください。</p>
                 </section>}
@@ -109,8 +146,7 @@ export default function GoalsPage() {
                         {posts.map((p) => (
                             <article key={p.id} className={(p.voted ? "voted" : "") + (p.mine ? " mine" : "")}>
                                 {p.mine && <em>あなたの目標</em>}
-                                <div><span>仕事面</span><p>{p.work}</p></div>
-                                <div><span>プライベート面</span><p>{p.private}</p></div>
+                                <PlanView p={p.plan} />
                                 {phase === "vote" && !p.mine && <button className="gl-btn" onClick={() => vote(p)} disabled={busy || p.voted}>{p.voted ? "✓ この目標に投票中" : "この目標に投票する"}</button>}
                                 {phase === "closed" && p.voted && <b className="vd">✓ あなたが投票した目標</b>}
                             </article>
@@ -124,8 +160,8 @@ export default function GoalsPage() {
                     <p className="gl-note">期間を切りかえると、全員の画面が変わります。「投票の期間」にすると、書いた目標が名前なしで掲示されます。</p>
                     <button className="gl-btn sub" onClick={showResult}>結果を見る（名前と票数）</button>
                     {result && (result.length === 0 ? <p className="gl-empty">まだ目標がありません。</p> : <div className="gl-scroll"><table>
-                        <thead><tr><th>票</th><th>名前</th><th>仕事面</th><th>プライベート面</th></tr></thead>
-                        <tbody>{result.map((r, i) => <tr key={i}><td className="v">{r.votes}</td><td className="n">{r.name ?? "（名前なし）"}</td><td>{r.work}</td><td>{r.private}</td></tr>)}</tbody>
+                        <thead><tr><th>票</th><th>名前</th><th>なっていたい状態</th><th>理由</th><th>学習</th><th>テスト</th><th>チャレンジ</th><th>受けたいテスト</th><th>達成目標</th><th>意気込み</th></tr></thead>
+                        <tbody>{result.map((r, i) => <tr key={i}><td className="v">{r.votes}</td><td className="n">{r.name ?? "（名前なし）"}</td><td>{r.plan.want}</td><td>{r.plan.why}</td><td className="n">{r.plan.learn ?? "—"}</td><td className="n">{r.plan.test ?? "—"}</td><td className="n">{r.plan.life ?? "—"}</td><td>{(r.plan.tests || []).join("、")}</td><td>{r.plan.result}</td><td>{r.plan.cheer}</td></tr>)}</tbody>
                     </table></div>)}
                 </section>}
             </div>
@@ -170,6 +206,23 @@ const CSS = `
 .gl-panel label{display:grid;gap:4px;font-size:13px;font-weight:900;color:#17397d}
 .gl-panel textarea{width:100%;min-height:92px;padding:10px 12px;border-radius:12px;border:2px solid #b9cdf6;background:#fff;color:#19356A;font-size:15px;font-weight:700;line-height:1.6;box-sizing:border-box;resize:vertical}
 .gl-panel label small{justify-self:end;font-size:11px;font-weight:700;color:#8a93a6}
+.gl-f{display:grid;gap:6px}
+.gl-f>b{font-size:13px;font-weight:900;color:#17397d}
+.gl-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:156px;overflow-y:auto;padding:8px;border:2px solid #d9dfeb;border-radius:12px;background:#fff}
+.gl-chips button{padding:6px 11px;border-radius:999px;border:2px solid #b9cdf6;background:#f4f7ff;color:#17397d;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.gl-chips button.on{background:linear-gradient(180deg,#4285E8,#2455B8);color:#fff;border-color:#D4A63C}
+.gl-sent{margin:0;padding:10px 12px;border-radius:12px;background:#fff6d8;border:1.5px solid #ead9a8;color:#19356A;font-size:13.5px;font-weight:800;line-height:1.7;overflow-wrap:anywhere}
+.gl-nums{display:grid;gap:8px}
+@media(min-width:760px){.gl-nums{grid-template-columns:1fr 1fr 1fr}}
+.gl-nums div{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #d9dfeb;border-radius:12px;padding:8px 10px}
+.gl-nums span{flex:1;font-size:13px;font-weight:900;color:#19356A}
+.gl-nums button{width:36px;height:36px;border-radius:50%;border:2px solid #b9cdf6;background:#f4f7ff;color:#17397d;font-size:18px;font-weight:900;cursor:pointer;line-height:1}
+.gl-nums input{width:58px;height:36px;border-radius:10px;border:2px solid #b9cdf6;text-align:center;font-size:17px;font-weight:900;color:#2455B8;font-family:inherit;box-sizing:border-box}
+.gl-nums i{font-style:normal;font-size:12px;font-weight:800;color:#66728e}
+.gl-list p.num{display:flex;flex-wrap:wrap;gap:2px 16px}
+.gl-list p.num i{font-style:normal;white-space:nowrap}
+.gl-list p.num b{font-size:17px;color:#2455B8}
+.gl-list p.sub{font-size:12.5px;color:#44506e}
 .gl-btn{min-height:46px;padding:8px 20px;border-radius:999px;border:2px solid #D4A63C;background:linear-gradient(180deg,#4285E8,#2455B8);color:#fff;font-size:14.5px;font-weight:900;cursor:pointer}
 .gl-btn:disabled{opacity:.55;cursor:default}
 .gl-btn.sub{background:#f4f7ff;color:#17397d;border-color:#b9cdf6}
@@ -190,7 +243,7 @@ const CSS = `
 .gl-ph button{min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #b9cdf6;background:#fff;color:#17397d;font-size:12.5px;font-weight:900;cursor:pointer}
 .gl-ph button.on{background:linear-gradient(180deg,#4285E8,#2455B8);color:#fff;border-color:#D4A63C}
 .gl-scroll{overflow:auto;max-height:60vh;border:2px solid #d9dfeb;border-radius:12px;background:#fff}
-.gl-scroll table{border-collapse:collapse;width:100%;min-width:520px}
+.gl-scroll table{border-collapse:collapse;width:100%;min-width:1100px}
 .gl-scroll th,.gl-scroll td{padding:8px;text-align:left;font-size:12.5px;font-weight:700;border-bottom:1px solid #e8edf6;vertical-align:top;line-height:1.5}
 .gl-scroll thead th{position:sticky;top:0;background:#eef4ff;font-weight:900;color:#17397d;font-size:11.5px}
 .gl-scroll td.v{font-size:17px;font-weight:900;color:#2455B8;text-align:center}

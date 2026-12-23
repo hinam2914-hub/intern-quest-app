@@ -30,6 +30,8 @@ export default function YearlyPage() {
     const [uid, setUid] = useState("");
     const [counts, setCounts] = useState<Counts | null>(null);
     const [kpiLabel, setKpiLabel] = useState<string | null>(null);
+    const [goal, setGoal] = useState<{ life: number; learn: number; test: number; want: string; result: string } | null>(null);   // 年間目標で自分が書いた数（あれば、実績とならべて出す）
+    useEffect(() => { if (!uid) return; setGoal(null); supabase.from("hr_goal_posts").select("plan").eq("year", year).eq("user_id", uid).maybeSingle().then(({ data }) => { const p = (data as any)?.plan; if (p) setGoal({ life: Number(p.life) || 0, learn: Number(p.learn) || 0, test: Number(p.test) || 0, want: String(p.want || ""), result: String(p.result || "") }); }); }, [uid, year]);
 
     useEffect(() => { supabase.auth.getUser().then(({ data: { user } }) => { if (!user) router.push("/login"); else setUid(user.id); }); }, [router]);
 
@@ -105,6 +107,16 @@ export default function YearlyPage() {
                         ); })}
                     </section>
 
+                    {goal && <section className="yr-goal">
+                        <h2>{year}年の目標と、いまの数</h2>
+                        {([["learn", "学習コンテンツ", "本", goal.learn], ["test", "テスト合格", "個", goal.test], ["challenge", "ライフチャレンジ", "個", goal.life]] as const).map(([k, l, u, g]) => { const v = sumOf(k) ?? 0; return g > 0 && (
+                            <div key={k} className="row"><span>{l}</span><i><em style={{ width: `${Math.min(100, (v / g) * 100)}%` }} /></i><b>{v} / {g}{u}</b></div>
+                        ); })}
+                        {goal.want && <p><span>年末になっていたい状態</span>{goal.want}</p>}
+                        {goal.result && <p><span>具体的な達成目標</span>{goal.result}</p>}
+                        <button onClick={() => router.push("/goals")}>年間目標を見る →</button>
+                    </section>}
+
                     <p className="yr-warn"><b>メンツナ・リファラル・入社報告について</b>ここに出るのは、アプリの「メンツナ報告（HRキャンペーン）」で報告して、承認されたぶんだけです。ランキングのメンツナ数（管理者が進捗表から入れている数字）とは別なので、アプリで報告していないぶんは0件のままになります。<button onClick={() => router.push("/recruit")}>メンツナ報告へ →</button></p>
 
                     <section className="yr-panel">
@@ -169,6 +181,16 @@ const CSS = `
 .yr-sum span{font-size:12px;font-weight:900;color:#8a6207}
 .yr-sum b{font-size:28px;font-weight:900;color:#2455B8;line-height:1.1}
 .yr-sum small{font-size:12px;margin-left:2px;color:#44506e}
+.yr-goal{background:#f8fbff;border:2.5px solid #9db7e8;border-radius:18px;padding:12px 14px;display:grid;gap:8px}
+.yr-goal h2{margin:0;font-size:13.5px;font-weight:900;color:#17397d}
+.yr-goal .row{display:flex;align-items:center;gap:10px}
+.yr-goal .row span{width:116px;flex-shrink:0;font-size:12.5px;font-weight:900;color:#19356A}
+.yr-goal .row i{flex:1;height:10px;border-radius:5px;background:#dfe8f8;overflow:hidden}
+.yr-goal .row em{display:block;height:100%;background:linear-gradient(90deg,#4285E8,#2455B8)}
+.yr-goal .row b{width:84px;flex-shrink:0;text-align:right;font-size:13px;font-weight:900;color:#2455B8}
+.yr-goal p{margin:0;font-size:13px;font-weight:800;color:#19356A;line-height:1.6;overflow-wrap:anywhere}
+.yr-goal p span{display:block;font-size:11px;font-weight:900;color:#8a6207}
+.yr-goal button{justify-self:start;border:none;background:none;color:#2455B8;font-weight:900;font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline;font-family:inherit}
 .yr-warn{margin:0;background:#fff6d8;border:2px solid #D4A63C;border-radius:16px;padding:10px 14px;font-size:12.5px;font-weight:700;color:#5a4a1a;line-height:1.7}
 .yr-warn b{display:block;font-weight:900;color:#6e4a00;margin-bottom:2px}
 .yr-warn button{display:inline-block;margin-left:6px;border:none;background:none;color:#2455B8;font-weight:900;font-size:12.5px;cursor:pointer;padding:0;text-decoration:underline}
