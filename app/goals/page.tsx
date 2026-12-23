@@ -48,6 +48,10 @@ function PlanView({ p }: { p: Partial<Plan> }) {
     </>);
 }
 
+/** その年の日程（決まっている年だけ）。期間の切りかえは管理者が手でする。ここは案内の表示だけ */
+const SCHEDULE: Record<number, { write: string; vote: string; closed: string; note: string; sw: string }> = {
+    2027: { write: "1/6〜1/15", vote: "1/16〜1/24", closed: "2/3 発表", note: "最多得票の人は、2/3の全体MTGで表彰・発表します。", sw: "切りかえる日：1/6に「目標を書く期間」、1/16に「投票の期間」、1/25に「終了」" },
+};
 const PHASES: { key: Phase; label: string }[] = [{ key: "ready", label: "準備中" }, { key: "write", label: "目標を書く期間" }, { key: "vote", label: "投票の期間" }, { key: "closed", label: "終了" }];
 
 export default function GoalsPage() {
@@ -127,7 +131,8 @@ export default function GoalsPage() {
                 {phase === null && <div className="gl-panel"><p className="gl-empty">読みこみ中…</p></div>}
                 {err && <div className="gl-err">{err}</div>}
 
-                {phase !== null && <div className="gl-steps">{PHASES.slice(1).map((p, i) => <span key={p.key} className={p.key === phase ? "on" : ""}><i>{i + 1}</i>{p.key === "write" ? "目標を書く" : p.key === "vote" ? "投票する" : "結果発表"}</span>)}</div>}
+                {phase !== null && <div className="gl-steps">{PHASES.slice(1).map((p, i) => <span key={p.key} className={p.key === phase ? "on" : ""}><i>{i + 1}</i>{p.key === "write" ? "目標を書く" : p.key === "vote" ? "投票する" : "結果発表"}{SCHEDULE[year] && <small>{SCHEDULE[year][p.key as "write" | "vote" | "closed"]}</small>}</span>)}</div>}
+                {phase !== null && SCHEDULE[year] && <p className="gl-sch">{SCHEDULE[year].note}</p>}
 
                 {phase === "ready" && <div className="gl-panel"><p className="gl-empty">{ok ? "まだ始まっていません。始まったら、ここに出ます。" : "この機能は準備中です。（データの置き場所がまだ作られていません）"}</p></div>}
 
@@ -181,6 +186,7 @@ export default function GoalsPage() {
                 {isAdmin && phase !== null && <section className="gl-panel adm">
                     <h2>管理者の操作</h2>
                     <div className="gl-ph">{PHASES.map((p) => <button key={p.key} className={p.key === phase ? "on" : ""} onClick={() => changePhase(p.key)} disabled={busy}>{p.label}</button>)}</div>
+                    {SCHEDULE[year] && <p className="gl-note" style={{ fontWeight: 900, color: "#17397d" }}>{SCHEDULE[year].sw}</p>}
                     <p className="gl-note">期間を切りかえると、全員の画面が変わります。「投票の期間」にすると、書いた目標が名前なしで掲示されます。</p>
                     <button className="gl-btn sub" onClick={showResult}>結果を見る（名前と票数）</button>
                     {result && (result.length === 0 ? <p className="gl-empty">まだ目標がありません。</p> : <div className="gl-scroll"><table>
@@ -222,6 +228,8 @@ const CSS = `
 .gl-steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
 .gl-steps span{display:flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:999px;background:rgba(255,255,255,.9);border:2px solid #d9dfeb;color:#8a93a6;font-size:12.5px;font-weight:900}
 .gl-steps i{width:22px;height:22px;border-radius:50%;background:#d9dfeb;color:#fff;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:12px}
+.gl-steps small{font-size:10.5px;font-weight:800;opacity:.85;margin-left:2px}
+.gl-sch{margin:-4px 0 0;text-align:center;font-size:12px;font-weight:800;color:#44506e;background:rgba(255,252,242,.94);border-radius:12px;padding:4px 10px;justify-self:center}
 .gl-steps span.on{border-color:#D4A63C;color:#19356A;background:#fff6d8}
 .gl-steps span.on i{background:#2455B8}
 .gl-panel{background:linear-gradient(180deg,#fffefa,#FFFCF2 60%,#fbf4e2);border:2.5px solid #e6cf8f;border-radius:20px;padding:14px;display:grid;gap:10px;box-shadow:0 4px 0 rgba(160,125,45,.2),0 10px 22px rgba(30,60,130,.14);min-width:0}
