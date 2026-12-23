@@ -115,7 +115,6 @@ export default function DiagnosisPage() {
                         {res.ai.good.length > 0 && <><h3>このまま続けるとよいこと</h3><ul className="dg-ul">{res.ai.good.map((g, i) => <li key={i}>{g}</li>)}</ul></>}
                         {res.ai.summary && <><h3>今の日報のようす</h3><p className="dg-say">{res.ai.summary}</p></>}
                         {res.ai.question && <div className="dg-q"><span>自分への問い</span><b>{res.ai.question}</b></div>}
-                        <p className="dg-note">日報の本数と言葉の数え方から、決まったルールで出しています（AIは使っていません）。性格や成績の評価ではありません。</p>
                     </section> : <section className="dg-panel ai">
                         <h2>これからのアドバイス</h2>
                         <p className="dg-empty">アドバイスは、まだ作られていません。下のボタンで作れます。</p>
