@@ -112,8 +112,8 @@ export default function YearlyPage() {
                         {([["learn", "学習コンテンツ", "本", goal.learn], ["test", "テスト合格", "個", goal.test], ["challenge", "ライフチャレンジ", "個", goal.life]] as const).map(([k, l, u, g]) => { const v = sumOf(k) ?? 0; return g > 0 && (
                             <div key={k} className="row"><span>{l}</span><i><em style={{ width: `${Math.min(100, (v / g) * 100)}%` }} /></i><b>{v} / {g}{u}</b></div>
                         ); })}
-                        {goal.want && <p><span>年末になっていたい状態</span>{goal.want}</p>}
-                        {goal.result && <p><span>具体的な達成目標</span>{goal.result}</p>}
+                        {goal.want && <p><span>やりたいこと</span>{goal.want}</p>}
+                        {goal.result && <p><span>今年のゴール</span>{goal.result}</p>}
                         <button onClick={() => router.push("/goals")}>年間目標を見る →</button>
                     </section>}
 
