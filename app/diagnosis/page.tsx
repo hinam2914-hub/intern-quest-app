@@ -10,7 +10,7 @@ import { supabase } from "../lib/supabase";
 // false のあいだは、メンバーには「準備中」とだけ出す。管理者だけが試せる（うまく動くのを確かめてから true にする）。
 const DIAGNOSIS_READY = true;
 // 文の作り方の版。保存してある結果がこれより古い作り方のときは、開いたときに自動で作り直す（サーバー側の by と同じ値）
-const RULE_VERSION = "rule5";
+const RULE_VERSION = "rule6";
 
 type W = { word: string; count: number };
 type D = { word: string; before: number; after: number };

@@ -48,14 +48,16 @@ export function analyzeReports(rows: ReportRow[]) {
 }
 
 // ───────── アドバイス（AIは使わない。数えた結果を7つの見方に分け、その組み合わせで文を選ぶ）─────────
-// ・見方ごとに段階があり、組み合わせは 4×3×4×3×3×3×2 ＝ 2,592通り。そこに本人の数字と言葉が入る。
+// ・アドバイスの文は reportAdvice.ts に用意してある（話題のカード52・書き方のカード16・いつでも使えるカード10）＋下の7つの見方のカード13。
+//   その中から、本人の日報に当てはまるものを「話題 → 弱い見方 → 書き方」の順に1つずつ取って、3つ出す。
 // ・書きはじめた時期は人によって違う（アプリの日報は年の途中から。入社したばかりの人もいる）ので、
 //   量は「本数」ではなく「書きはじめてからの週あたりの本数」で見る。書きはじめて日が浅い人には、前半・後半の比較や月ごとのムラは言わない。
 // ・アドバイスは「事実（数字）→ 理由 → やること」の3点で出す。人の性格や成績の評価はしない。
 const sec = (t: string, ...labels: string[]) => { for (const l of labels) { const v = sectionOf(t, l); if (v) return v; } return ""; };
 const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
-export type Advice = { title: string; fact: string; why: string; todo: string };
+import { TOPICS, habitCards, fillerCards, type Advice } from "./reportAdvice";
+export type { Advice };
 type Axis = { key: string; score: number; fact: string; strong: string; advice: Advice | null };
 
 export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { word: string; count: number }[]; up: { word: string }[] }, nowMs: number = Date.now()) {
@@ -151,14 +153,51 @@ export function ruleComment(rows: ReportRow[], a: { months: number[]; top: { wor
         todo: "次に課題を書くとき、「原因を1つ」と「ためすことを1つ」を足す。原因が分からないときは、うまくいった日の日報とくらべる。",
     } : null;
 
+    // ── 話題のカード：課題の欄（少なければ全文）に、どの話題が何本出てくるか
+    const bodyOf = (r: ReportRow) => r.content.replace(/【[^】]*】/g, " ");
+    const issueTexts = issueRows.length >= 5 ? issueRows.map((r) => sectionOf(r.content, "今日の課題")) : rows.map(bodyOf);
+    const topicHits = TOPICS.map((t) => { let c = 0, w = ""; issueTexts.forEach((x) => { const m = x.match(t.re); if (m) { c += 1; if (!w) w = m[0]; } }); return { t, c, w }; })
+        .filter((x) => x.c >= 3 && x.c >= issueTexts.length * 0.08).sort((x, y) => y.c - x.c);
+    const topicAdvice: Advice[] = topicHits.slice(0, 2).map((x) => { const c = x.t.cards[x.c % x.t.cards.length]; return { title: c.title, fact: `${issueRows.length >= 5 ? "課題の欄" : "日報"}に、「${x.t.label}」の話が${x.c}本出てきます（${issueRows.length >= 5 ? "課題を書いた日報" : "全体"}の${pct(x.c, issueTexts.length)}%）。`, why: c.why, todo: c.todo }; });
+
+    // ── 書き方のカード：書き方から分かること
+    const nextTexts = labeled.map((r) => sec(r.content, "明日の一手", "明日のQuest")).filter((x) => x.length >= 4);
+    const vagueN = nextTexts.filter((x) => /意識|頑張|がんば|しっかり|ちゃんと|気をつけ|心がけ|徹底/.test(x) && !hasNum(x)).length;
+    const nx: Record<string, number> = {};
+    nextTexts.forEach((x) => { const k = x.replace(/[\s、。,.!！・]/g, "").slice(0, 24); if (k.length >= 6) nx[k] = (nx[k] || 0) + 1; });
+    const sameTop = Object.entries(nx).sort((x, y) => y[1] - x[1])[0];
+    const learns = labeled.map((r) => sectionOf(r.content, "今日の学び")).filter((x) => x.length >= 4);
+    const wins = labeled.map((r) => sec(r.content, "今日の成果", "今日のGood")).filter(Boolean);
+    const issues = issueRows.map((r) => sectionOf(r.content, "今日の課題")).filter(Boolean);
+    const jstDay = (iso: string) => Math.floor((new Date(iso).getTime() + 9 * 3600000) / 86400000);
+    const dayset = [...new Set(rows.map((r) => jstDay(r.created_at)))].sort((x, y) => x - y);
+    let streak = dayset.length ? 1 : 0, run = 1;
+    for (let i = 1; i < dayset.length; i++) { run = dayset[i] === dayset[i - 1] + 1 ? run + 1 : 1; if (run > streak) streak = run; }
+    const recentN = counted.filter((r) => nowMs - new Date(r.created_at).getTime() <= 30 * 86400000).length;
+    const numRows = rows.filter((r) => hasNum(sec(r.content, "今日の成果", "今日のGood") || bodyOf(r)));
+    const habits = habitCards({
+        short, L, n, lenAll, perWeek,
+        vagueNext: pct(vagueN, nextTexts.length), sameNext: sameTop && sameTop[1] >= 4 && sameTop[1] >= nextTexts.length * 0.15 ? { text: sameTop[0].slice(0, 20), count: sameTop[1] } : null, nextN: nextTexts.length,
+        learnRate: pct(learns.length, L), learnLen: avg(learns.map((x) => x.replace(/\s+/g, "").length)),
+        causeRate: pct(issues.filter((x) => /ため|から|原因|理由|せい|ので/.test(x)).length, issues.length), issueN: issues.length,
+        quoteRate: pct(rows.filter((r) => /「[^」]{2,}」/.test(bodyOf(r))).length, n),
+        lateRate: pct(rows.filter((r) => { const h = (new Date(r.created_at).getUTCHours() + 9) % 24; return h < 4; }).length, n),
+        recentPerWeek: short || days < 90 ? null : Math.round((recentN / (30 / 7)) * 10) / 10,
+        issueRate: pct(issueRows.length, L), winLen: avg(wins.map((x) => x.length)), issueLen: avg(issues.map((x) => x.length)),
+        baseRate: pct(numRows.filter((r) => /[0-9０-９]+\s*(件|人|社|回|本|名)?\s*(中|分の)|[%％]|[0-9０-９]\s*[\/／]\s*[0-9０-９]|率/.test(bodyOf(r))).length, numRows.length), numN: numRows.length,
+        unlabeled: pct(n - L, n), streak, t1,
+    });
+
     const strongest = axes.filter((x) => x.strong).sort((x, y) => y.score - x.score);
-    const weakest = axes.filter((x) => x.advice).sort((x, y) => x.score - y.score);
-    const advice: Advice[] = [repeatAdvice, ...weakest.map((x) => x.advice)].filter((x): x is Advice => !!x);
-    for (const f of [
-        { title: "月に1回、読み返す", fact: "日報は、書いたあとに読み返してはじめて次の行動につながります。", why: "書きっぱなしだと、同じ気づきを何度も書くことになります。", todo: "月の終わりに、その月の日報を読み返し、いちばん大きな変化を1行で書く。" },
-        { title: "うまくいった理由を残す", fact: "うまくいった日は、理由を書かないまま終わりがちです。", why: "理由が言葉になっていないと、同じ結果をもう一度出せません。", todo: "結果がよかった日の日報に、「何がちがったか」を1つ書き足す。" },
-        { title: "一手をふり返る", fact: "「明日の一手」は、やれたかを確かめてはじめて意味が出ます。", why: "確かめないと、書くことが目的になってしまいます。", todo: "次の日の日報の最初に、前の日の一手をやれたかどうか一言書く。" },
-    ] as Advice[]) { if (advice.length >= 3) break; advice.push(f); }
+    const weakest = axes.filter((x) => x.advice).sort((x, y) => x.score - y.score).map((x) => x.advice as Advice);
+    // 同じ話を2回しない：話題のカードがあるなら「同じ課題をぬけ出す」は出さない。一手があいまい、のカードがあるなら、一手の見方のカードは出さない
+    const axisAdvice = weakest.filter((x) => !(habits.some((h) => h.title === "「意識する」を、動きに直す") && x.title === "明日の一手を、やれたか分かる形にする"));
+    const lead: Advice[] = repeatAdvice && topicAdvice.length === 0 ? [repeatAdvice] : [];
+    // 話題 → 弱い見方 → 書き方 の順に1つずつ取る（かたよらないように）
+    const lanes = [topicAdvice, axisAdvice, habits];
+    const advice: Advice[] = [...lead];
+    for (let i = 0; i < 6; i++) for (const lane of lanes) { const x = lane[i]; if (x && !advice.some((y) => y.title === x.title)) advice.push(x); }
+    for (const f of fillerCards(n * 7 + lenAll + firstMonth, t1)) { if (advice.length >= 3) break; if (!advice.some((y) => y.title === f.title)) advice.push(f); }
 
     const top1 = advice[0];
     const headline = short ? `まずは「${top1.title}」から始めよう` : `次は「${top1.title}」をやってみよう`;
