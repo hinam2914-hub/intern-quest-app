@@ -8,7 +8,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 
-type MonthRow = { year: number; month: number; theme: string | null; goal1: string | null; goal2: string | null };
+/** theme＝イベント名、category＝分類（短い）、summary＝実施内容 */
+type MonthRow = { year: number; month: number; theme: string | null; goal1: string | null; goal2: string | null; category?: string | null; summary?: string | null };
 type Item = { id: string; year: number; month: number; title: string; kind: "join" | "do"; sort: number; detail: string | null; deadline: string | null; link: string | null; self_report: boolean };
 type Mark = { item_id: string; user_id: string; done: boolean; status: string; note: string | null; comment: string | null };
 // つなぎ先に選べるのは、アプリに今ある画面だけ
@@ -38,6 +39,7 @@ export default function HrQuestPage() {
     const [marks, setMarks] = useState<Mark[]>([]);
     const [edit, setEdit] = useState(false);
     const [th, setTh] = useState("");
+    const [cat, setCat] = useState(""); const [sum, setSum] = useState("");
     const [nt, setNt] = useState(""); const [nk, setNk] = useState<"join" | "do">("do");
     const [nd, setNd] = useState(""); const [ndl, setNdl] = useState(""); const [nl, setNl] = useState(""); const [ns, setNs] = useState(false);
     const [repItem, setRepItem] = useState<Item | null>(null); const [repText, setRepText] = useState("");
@@ -49,7 +51,7 @@ export default function HrQuestPage() {
 
     const load = useCallback(async (me: string, y: number) => {
         const [m, it] = await Promise.all([
-            supabase.from("hr_quest_months").select("year, month, theme, goal1, goal2").eq("year", y),
+            supabase.from("hr_quest_months").select("*").eq("year", y),
             supabase.from("hr_quest_items").select("id, year, month, title, kind, sort, detail, deadline, link, self_report").eq("year", y).order("sort").order("created_at"),
         ]);
         if (m.error || it.error) { setReady(false); return; }
@@ -73,11 +75,11 @@ export default function HrQuestPage() {
     const doneOf = (id: string) => !!markOf(id)?.done;
     const stateOf = (m: number) => year < curY || (year === curY && m < curM) ? "past" : year === curY && m === curM ? "now" : "future";
 
-    const openMonth = (m: number) => { setOpen(m); setEdit(false); setErr(""); const r = monthOf(m); setTh(r?.theme ?? ""); };
+    const openMonth = (m: number) => { setOpen(m); setEdit(false); setErr(""); const r = monthOf(m); setTh(r?.theme ?? ""); setCat(r?.category ?? ""); setSum(r?.summary ?? ""); };
     const fail = (msg: string) => { setBusy(false); setErr("保存できませんでした：" + msg + "（管理者として登録されていない可能性があります）"); };
     const saveGoals = async () => {
         if (busy || open === null) return; setBusy(true); setErr("");
-        const { error } = await supabase.from("hr_quest_months").upsert({ year, month: open, theme: th.trim() || null, updated_at: new Date().toISOString() }, { onConflict: "year,month" });
+        const { error } = await supabase.from("hr_quest_months").upsert({ year, month: open, theme: th.trim() || null, category: cat.trim() || null, summary: sum.trim() || null, updated_at: new Date().toISOString() }, { onConflict: "year,month" });
         if (error) return fail(error.message);
         await load(uid, year); setBusy(false);
     };
@@ -150,7 +152,7 @@ export default function HrQuestPage() {
                         <button key={m} className={"hq-m " + st + (open === m ? " sel" : "")} onClick={() => openMonth(m)}>
                             <span className="n">{m}<small>月</small></span>
                             {st === "now" && <em>今月</em>}{st === "past" && <em className="g">終了</em>}
-                            {r?.theme && <span className="th">{r.theme}</span>}
+                            {(r?.category || r?.theme) && <span className="th">{r?.category || r?.theme}</span>}
                             {!has ? <span className="s tbd">準備中</span>
                                 : its.length === 0 ? <span className="s">クエストは準備中</span>
                                 : st === "future" ? <span className="s">クエスト {its.length}件</span>
@@ -163,13 +165,19 @@ export default function HrQuestPage() {
                     <div className="hq-ph"><h2>{open}月{curState === "now" && <em>今月</em>}{curState === "past" && <em className="g">終了</em>}</h2>
                         {isAdmin && <button className="hq-edit" onClick={() => { setEdit(!edit); setErr(""); }}>{edit ? "編集を終わる" : "編集する（管理者）"}</button>}</div>
                     {!edit && MONTH_IMG[`${year}-${open}`] && <div className="hq-hero"><img src={MONTH_IMG[`${year}-${open}`]} alt={`${open}月の人事クエスト ${cur?.theme ?? ""}`} /></div>}
-                    {!edit && !MONTH_IMG[`${year}-${open}`] && cur?.theme && <div className="hq-theme">{cur.theme}</div>}
+                    {!edit && cur?.theme && (cur.category || cur.summary || !MONTH_IMG[`${year}-${open}`]) && <div className="hq-theme">
+                        {cur.category && <em>{cur.category}</em>}
+                        <b>{cur.theme}</b>
+                        {cur.summary && <p>{cur.summary}</p>}
+                    </div>}
                     {!edit && curItems.length > 0 && curState !== "future" && <div className="hq-bar"><span>達成状況</span><i><u style={{ width: `${Math.round(curDone / curItems.length * 100)}%` }} /></i><b>{curDone}/{curItems.length}</b></div>}
                     {err && <div className="hq-err">{err}</div>}
 
                     {edit && <div className="hq-form">
-                        <input value={th} onChange={(e) => setTh(e.target.value)} placeholder="テーマ（例：THANKS MONTH）" maxLength={40} />
-                        <button onClick={saveGoals} disabled={busy}>テーマを保存</button>
+                        <input value={th} onChange={(e) => setTh(e.target.value)} placeholder="イベント名" maxLength={80} />
+                        <input value={cat} onChange={(e) => setCat(e.target.value)} placeholder="分類（例：目標設定）" maxLength={20} />
+                        <input value={sum} onChange={(e) => setSum(e.target.value)} placeholder="実施内容（例：年間目標の設定、匿名投票）" maxLength={80} />
+                        <button onClick={saveGoals} disabled={busy}>保存</button>
                     </div>}
                     {!edit && !cur?.theme && curItems.length === 0 && <p className="hq-empty" style={{ marginTop: 10 }}>準備中です。決まったら、ここに出ます。</p>}
 
@@ -302,6 +310,9 @@ const CSS = `
 .hq-list li.ng .st{background:#d92d20;color:#fff;font-size:15px;padding:6px 16px;box-shadow:0 0 0 3px rgba(217,45,32,.22)}
 .hq-hero{position:relative;margin-top:8px;border-radius:14px;overflow:hidden;border:2px solid #D4A63C;box-shadow:0 3px 10px rgba(30,60,130,.16)}
 .hq-hero img{display:block;width:100%;height:auto}
+.hq-theme em{display:inline-block;font-style:normal;font-size:11.5px;letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#4285E8,#2455B8);border:1.5px solid #D4A63C;border-radius:999px;padding:2px 12px;margin-bottom:4px}
+.hq-theme b{display:block;font-size:16.5px;line-height:1.5;letter-spacing:.02em;overflow-wrap:anywhere}
+.hq-theme p{margin:5px 0 0;font-size:12.5px;font-weight:800;letter-spacing:0;color:#44506e;line-height:1.6}
 .hq-theme{margin-top:8px;text-align:center;font-size:17px;font-weight:900;letter-spacing:.08em;color:#6e4a00;background:linear-gradient(180deg,#fff6d8,#f3dc95);border:2px solid #D4A63C;border-radius:12px;padding:6px 10px}
 .hq-bar{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;font-weight:900;color:#44506e}
 .hq-bar i{flex:1;height:12px;border-radius:999px;background:#e3e9f5;overflow:hidden;border:1.5px solid #c9d5ee}

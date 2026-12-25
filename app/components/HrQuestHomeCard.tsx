@@ -23,13 +23,13 @@ export default function HrQuestHomeCard() {
         const { data: { user } } = await supabase.auth.getUser(); if (!user) return;
         const now = new Date(Date.now() + 9 * 3600 * 1000); const y = now.getUTCFullYear(), m = now.getUTCMonth() + 1;
         const [mo, it] = await Promise.all([
-            supabase.from("hr_quest_months").select("theme, goal1, goal2").eq("year", y).eq("month", m).maybeSingle(),
+            supabase.from("hr_quest_months").select("*").eq("year", y).eq("month", m).maybeSingle(),
             supabase.from("hr_quest_items").select("id, title, kind, self_report, deadline, detail").eq("year", y).eq("month", m).order("sort").order("created_at"),
         ]);
         if (mo.error || it.error) return;
         const items = (it.data ?? []) as Item[];
         const goals = [(mo.data as any)?.goal1, (mo.data as any)?.goal2].filter((g) => typeof g === "string" && g.trim()) as string[];
-        const theme = String((mo.data as any)?.theme ?? "").trim();
+        const theme = String((mo.data as any)?.category || (mo.data as any)?.theme || "").trim();   // リボンは短い「分類」を出す（イベント名は長いので、年間人事クエストのページで見せる）
         if (items.length === 0 && goals.length === 0 && !theme) return;
         const mk = items.length ? await supabase.from("hr_quest_marks").select("item_id, done, status").eq("user_id", user.id).in("item_id", items.map((i) => i.id)) : { data: [] as any[] };
         const st: Record<string, string> = {}; (mk.data ?? []).forEach((k: any) => { st[k.item_id] = k.done ? "done" : k.status; });
