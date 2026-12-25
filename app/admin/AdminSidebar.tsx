@@ -58,14 +58,6 @@ const GROUPS: Group[] = [
         ],
     },
     {
-        id: "shop", icon: "🛍️", label: "ショップ管理", items: [
-            { key: "shop", label: "購入承認（全ショップ）", badge: "pendingShop" },
-            { key: "avatar_shop", label: "アバター景品" },
-            { key: "island_shop", label: "島の景品" },
-            { key: "gear_shop", label: "装備（アバター）" },
-        ],
-    },
-    {
         id: "others", icon: "⚙️", label: "その他の管理", items: [
             { key: "requests", label: "各種申請", badge: "pendingRequest" },
             { key: "task_management", label: "タスク管理", badge: "pendingTask" },
